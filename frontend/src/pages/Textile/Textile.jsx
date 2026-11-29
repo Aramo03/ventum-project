@@ -3,6 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import CatalogState from '../../components/CatalogState/CatalogState';
+import ProductCard from '../../components/ProductCard/ProductCard.jsx';
+import CatalogState from '../../components/CatalogState/CatalogState.jsx';
+import Wholesale from '../../components/Wholesale/Wholesale.jsx';
 import {
   TEXTILE_HIGHLIGHTS,
   TEXTILE_VISUAL_CATEGORIES,
@@ -282,6 +285,7 @@ export default function Textile() {
           </button>
         </div>
       </section>
+      <Wholesale brand={STORE_KEY} />
     </main>
   );
 }
