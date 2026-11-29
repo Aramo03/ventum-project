@@ -144,6 +144,7 @@ class GoogleAuthApiTests(TestCase):
                 format="json",
             )
         verify.assert_called_once()
+        self.assertEqual(verify.call_args.kwargs["clock_skew_in_seconds"], 60)
         return response
 
     def test_new_verified_email_creates_user_with_unusable_password(self):

@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 
 from django.conf import settings
@@ -139,13 +140,19 @@ class GoogleLoginView(APIView):
         serializer = GoogleCredentialSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        credential = serializer.validated_data["credential"]
         try:
             identity = id_token.verify_oauth2_token(
-                serializer.validated_data["credential"],
+                credential,
                 google_requests.Request(),
                 client_id,
+                clock_skew_in_seconds=60,
             )
-        except Exception:
+        except Exception as exc:
+            logging.getLogger("django.server").warning(
+                "Google sign-in rejected: %s",
+                exc,
+            )
             return coded_error("google_invalid", "Google credential could not be verified.", 400)
 
         if not isinstance(identity, dict):
