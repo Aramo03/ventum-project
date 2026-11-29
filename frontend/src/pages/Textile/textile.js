@@ -1,62 +1,74 @@
 import { api } from '../../api/client';
 
-export const STORE_KEY = 'textile';
-
-export const ASSURANCE_KEYS = [
-  { id: 'quality', titleKey: 'textile.assurances.qualityTitle', textKey: 'textile.assurances.qualityText' },
-  { id: 'delivery', titleKey: 'textile.assurances.deliveryTitle', textKey: 'textile.assurances.deliveryText' },
-  { id: 'care', titleKey: 'textile.assurances.careTitle', textKey: 'textile.assurances.careText' },
+export const TEXTILE_HIGHLIGHTS = [
+  { key: 'assurance1', icon: '✦' },
+  { key: 'assurance2', icon: '◈' },
+  { key: 'assurance3', icon: '◇' },
 ];
 
-export const CARE_PILLAR_KEYS = [
-  'textile.story.pillar1',
-  'textile.story.pillar2',
-  'textile.story.pillar3',
+export const TEXTILE_VISUAL_CATEGORIES = [
+  { slug: 'bed-linen', fallbackName: 'Bed Linen' },
+  { slug: 'natural-fabrics', fallbackName: 'Natural Fabrics' },
+  { slug: 'bath-towels', fallbackName: 'Bath Towels' },
+  { slug: 'duvet-covers', fallbackName: 'Duvet Covers' },
+  { slug: 'drapery-curtains', fallbackName: 'Drapery & Curtains' },
+  { slug: 'table-linen', fallbackName: 'Table Linen' },
+  { slug: 'fabrics-craft', fallbackName: 'Fabrics & Craft' },
+  { slug: 'home-blankets', fallbackName: 'Home Blankets' },
+  { slug: 'sleep-pillows', fallbackName: 'Sleep Pillows' },
+  { slug: 'mattress-protectors', fallbackName: 'Mattress Protectors' },
 ];
 
-function extractList(data) {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.results)) return data.results;
-  return [];
+export async function fetchTextileCategories() {
+  const response = await api.get('/api/catalog/categories/', {
+    params: { store: 'textile' },
+  });
+  const data = response.data;
+  return Array.isArray(data) ? data : data?.results || [];
 }
 
-export async function fetchTextileCatalog() {
-  const [categoriesRes, productsRes] = await Promise.all([
-    api.get('/api/catalog/categories/', { params: { store: STORE_KEY } }),
-    api.get('/api/catalog/products/', { params: { store: STORE_KEY } }),
-  ]);
-
-  const categories = extractList(categoriesRes.data).filter(
-    (item) => !item.store || item.store === STORE_KEY
-  );
-
-  const products = extractList(productsRes.data).filter(
-    (item) => item.store === STORE_KEY
-  );
-
-  return { categories, products };
+export async function fetchTextileProducts() {
+  const response = await api.get('/api/catalog/products/', {
+    params: { store: 'textile' },
+  });
+  const data = response.data;
+  const items = Array.isArray(data) ? data : data?.results || [];
+  return items.filter((item) => item?.store === 'textile');
 }
 
-export function filterTextileProducts(products, { category, q }) {
-  const normalizedCategory = (category || '').trim().toLowerCase();
-  const normalizedQuery = (q || '').trim().toLowerCase();
+export function filterTextileProducts(products, { q = '', category = '' } = {}) {
+  const normalizedQuery = q.trim().toLowerCase();
+  const normalizedCategory = category.trim().toLowerCase();
 
   return products.filter((product) => {
-    if (product.store !== STORE_KEY) return false;
+    if (!product || product.store !== 'textile') {
+      return false;
+    }
 
     if (normalizedCategory) {
-      const productSlug = (product.category?.slug || '').toLowerCase();
-      if (productSlug !== normalizedCategory) return false;
+      const catSlug =
+        typeof product.category === 'string'
+          ? product.category.toLowerCase()
+          : (product.category?.slug || '').toLowerCase();
+      const catName =
+        typeof product.category === 'object'
+          ? (product.category?.name || '').toLowerCase()
+          : '';
+
+      if (catSlug !== normalizedCategory && catName !== normalizedCategory) {
+        return false;
+      }
     }
 
     if (normalizedQuery) {
       const name = (product.name || '').toLowerCase();
       const sku = (product.sku || '').toLowerCase();
-      const catName = (product.category?.name || '').toLowerCase();
+      const description = (product.description || '').toLowerCase();
+
       return (
         name.includes(normalizedQuery) ||
         sku.includes(normalizedQuery) ||
-        catName.includes(normalizedQuery)
+        description.includes(normalizedQuery)
       );
     }
 
