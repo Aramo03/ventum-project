@@ -1,9 +1,8 @@
-
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import { mediaUrl } from '../../api/client.js'
+import { AUTH_CHANGED_EVENT, mediaUrl } from '../../api/client.js'
 import {
   checkout as startCheckout,
   deleteCartItem,
@@ -24,6 +23,10 @@ const EMPTY_CART = {
   total: '0.00',
 }
 
+function storeLabel(store, t) {
+  if (store === 'textile') return t('stores.textile')
+  if (store === 'baby') return t('stores.baby')
+  return store || ''
 const INITIAL_FORM = {
   firstName: '',
   lastName: '',
@@ -142,6 +145,8 @@ export default function Cart() {
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [images, setImages] = useState({})
 
+  const [isAuthenticated, setIsAuthenticated] = useState(() =>
+    Boolean(localStorage.getItem(TOKEN_KEY)),
   const [form, setForm] = useState(INITIAL_FORM)
   const [card, setCard] = useState(INITIAL_CARD)
   const [delivery, setDelivery] = useState('yerevan')
@@ -159,6 +164,7 @@ export default function Cart() {
   const loadCart = useCallback(async () => {
     if (!localStorage.getItem(TOKEN_KEY)) {
       setCart(EMPTY_CART)
+      setError('')
       setLoading(false)
       return
     }
@@ -182,6 +188,21 @@ export default function Cart() {
 
   useEffect(() => {
     loadCart()
+  }, [loadCart])
+
+  useEffect(() => {
+    const syncAuthentication = () => {
+      setIsAuthenticated(Boolean(localStorage.getItem(TOKEN_KEY)))
+      setLoading(true)
+      loadCart()
+    }
+
+    window.addEventListener(AUTH_CHANGED_EVENT, syncAuthentication)
+    window.addEventListener('storage', syncAuthentication)
+    return () => {
+      window.removeEventListener(AUTH_CHANGED_EVENT, syncAuthentication)
+      window.removeEventListener('storage', syncAuthentication)
+    }
   }, [loadCart])
 
   useEffect(() => {
@@ -362,6 +383,19 @@ export default function Cart() {
 
   return (
     <main className="cart-page">
+      <nav
+        className="cart-breadcrumbs"
+        aria-label={t('productDetails.breadcrumbs')}
+      >
+        <Link to="/">{t('nav.home')}</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{t('nav.cart')}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="step">{t('cartPage.checkoutStep')}</span>
+      </nav>
+
+      <header className="cart-heading">
+        <h1>{t('pageTitles.cart')}</h1>
       <header className="cart-page__header">
         <div className="cart-page__breadcrumbs">
           <Link to="/">Գլխավոր</Link>
@@ -399,6 +433,11 @@ export default function Cart() {
         </div>
       </header>
 
+      <ol className="cart-progress" aria-label={t('pageTitles.cart')}>
+        <li>{t('nav.cart')}</li>
+        <li aria-current="step">{t('cartPage.checkoutStep')}</li>
+      </ol>
+
       {paymentReturn && (
         <p className="vt-status" role="status">
           {t('cartPage.paymentReturn')}
@@ -421,9 +460,23 @@ export default function Cart() {
       )}
 
       {isAuthenticated && loading && (
-        <p className="vt-status" role="status">
-          {t('cartPage.loading')}
-        </p>
+        <section
+          className="cart-loading"
+          role="status"
+          aria-label={t('cartPage.loading')}
+          aria-busy="true"
+        >
+          <span className="sr-only">{t('cartPage.loading')}</span>
+          <div className="cart-loading__preview">
+            <span className="cart-loading__image ds-skeleton" />
+            <span className="cart-loading__line ds-skeleton" />
+          </div>
+          <div className="cart-loading__rows" aria-hidden="true">
+            <span className="cart-loading__row ds-skeleton" />
+            <span className="cart-loading__row ds-skeleton" />
+          </div>
+          <div className="cart-loading__summary ds-skeleton" aria-hidden="true" />
+        </section>
       )}
 
       {error && (
@@ -447,6 +500,9 @@ export default function Cart() {
 
       {isAuthenticated &&
         !loading &&
+        !error &&
+        cart.items.length === 0 && (
+          <section className="vt-status">
         cart.items.length === 0 &&
         !orderNotice && (
           <section className="vt-status cart-empty">
@@ -462,6 +518,57 @@ export default function Cart() {
       {isAuthenticated &&
         !loading &&
         cart.items.length > 0 && (
+          <div className="cart-layout">
+            <div className="cart-preview">
+              {cart.items.map((item) => {
+                const image = images[item.sku]
+                const storeName =
+                  storeLabel(item.store, t) || t('cartPage.noImage')
+                return (
+                  <article
+                    className="cart-preview__item"
+                    key={`preview-${item.sku}`}
+                  >
+                    {image ? (
+                      <img src={mediaUrl(image)} alt={item.name || item.sku} />
+                    ) : (
+                      <span
+                        className="cart-item__placeholder"
+                        role="img"
+                        aria-label={t('cartPage.noImage')}
+                      />
+                    )}
+                    <span>{storeName}</span>
+                  </article>
+                )
+              })}
+            </div>
+
+            <div className="cart-items">
+              {cart.items.map((item) => {
+                const sku = item.sku
+                const quantity = Number(item.qty ?? 1)
+                const name = item.name || sku
+                const price = item.price
+                const lineTotal = item.line_total
+
+                return (
+                  <article className="cart-item" key={sku}>
+                    <div className="cart-item__info">
+                      <h2>{name}</h2>
+                      <p>{t('cartPage.sku')}: {sku}</p>
+                      {item.store ? <p>{storeLabel(item.store, t)}</p> : null}
+                      {price !== undefined && (
+                        <p>
+                          {t('cartPage.price')}: {price} {t('checkout.currency')}
+                        </p>
+                      )}
+                      {lineTotal !== undefined && (
+                        <p>
+                          {t('cartPage.subtotal')}: {lineTotal} {t('checkout.currency')}
+                        </p>
+                      )}
+                    </div>
           <form
             className="checkout-layout"
             onSubmit={handleCheckout}
@@ -576,6 +683,24 @@ export default function Cart() {
                         Հեռացնել
                       </button>
                     </div>
+                  </article>
+                )
+              })}
+            </div>
+
+            <aside className="cart-summary">
+              <h2>{t('cartPage.summary')}</h2>
+              <div className="cart-summary__count">
+                <span>{t('cartPage.items', { count: cart.count })}</span>
+              </div>
+              <div className="cart-summary__amount">
+                <span>{t('cartPage.subtotal')}</span>
+                <strong>
+                  {cart.total} {t('checkout.currency')}
+                </strong>
+              </div>
+              <div className="cart-summary__amount cart-summary__amount--grand">
+                <span>{t('cartPage.total')}</span>
                   )
                 })}
               </div>
