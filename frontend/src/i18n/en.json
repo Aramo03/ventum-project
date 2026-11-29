@@ -126,7 +126,9 @@
     "visa": "Visa",
     "mastercard": "Mastercard",
     "sizes": "Size",
-    "details": "View details"
+    "details": "View details",
+    "inCart": "In the cart",
+    "remove": "Remove"
   },
   "catalogState": {
     "textileEmptyTitle": "No results found",
@@ -187,6 +189,10 @@
       "assurance1": "Free Delivery across Yerevan & Regions",
       "assurance2": "100% Certified Natural Fabrics",
       "assurance3": "Flexible Cash & Card Payment"
+    },
+    "categories": {
+      "heading": "Shop by category",
+      "subheading": "Choose a section to filter the collection"
     },
     "categoryNames": {
       "bed-linen": "Bed Linen",

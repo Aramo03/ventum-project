@@ -126,7 +126,9 @@
     "visa": "Visa",
     "mastercard": "Mastercard",
     "sizes": "Размер",
-    "details": "Подробнее"
+    "details": "Подробнее",
+    "inCart": "В корзине",
+    "remove": "Убрать"
   },
   "catalogState": {
     "textileEmptyTitle": "Ничего не найдено",
@@ -187,6 +189,10 @@
       "assurance1": "Бесплатная доставка по Еревану и регионам",
       "assurance2": "100% сертифицированные натуральные ткани",
       "assurance3": "Удобная оплата наличными и картой"
+    },
+    "categories": {
+      "heading": "Подборка по категориям",
+      "subheading": "Выберите раздел, чтобы отфильтровать коллекцию"
     },
     "categoryNames": {
       "bed-linen": "Постельное бельё",

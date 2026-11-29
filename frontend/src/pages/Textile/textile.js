@@ -1,5 +1,7 @@
 import { api } from '../../api/client';
 
+export const STORE_KEY = 'textile';
+
 export const TEXTILE_HIGHLIGHTS = [
   { key: 'assurance1', icon: '✦' },
   { key: 'assurance2', icon: '◈' },

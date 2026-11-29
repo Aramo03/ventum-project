@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import ProductCard from '../../components/ProductCard/ProductCard';
-import CatalogState from '../../components/CatalogState/CatalogState';
 import ProductCard from '../../components/ProductCard/ProductCard.jsx';
 import CatalogState from '../../components/CatalogState/CatalogState.jsx';
 import Wholesale from '../../components/Wholesale/Wholesale.jsx';
 import {
+  STORE_KEY,
   TEXTILE_HIGHLIGHTS,
   TEXTILE_VISUAL_CATEGORIES,
   fetchTextileCategories,
@@ -92,7 +91,7 @@ export default function Textile() {
     }
     return TEXTILE_VISUAL_CATEGORIES.map((item) => ({
       slug: item.slug,
-      name: t(`textile.categories.${item.slug}`, { defaultValue: item.fallbackName }),
+      name: t(`textile.categoryNames.${item.slug}`, { defaultValue: item.fallbackName }),
       image: null,
     }));
   }, [categories, t]);
@@ -243,21 +242,21 @@ export default function Textile() {
         </div>
 
         {status === 'loading' && (
-          <CatalogState store="textile" variant="loading" />
+          <CatalogState brand={STORE_KEY} state="loading" />
         )}
 
         {status === 'error' && (
           <CatalogState
-            store="textile"
-            variant="error"
+            brand={STORE_KEY}
+            state="error"
             onRetry={loadStorefront}
           />
         )}
 
         {status === 'ready' && filteredProducts.length === 0 && (
           <CatalogState
-            store="textile"
-            variant="empty"
+            brand={STORE_KEY}
+            state="empty"
             onReset={handleResetFilters}
           />
         )}
@@ -268,8 +267,7 @@ export default function Textile() {
               <ProductCard
                 key={product.sku || product.id}
                 product={product}
-                store="textile"
-                priceLabel={t('textile.currencyAmd')}
+                brand={STORE_KEY}
               />
             ))}
           </div>

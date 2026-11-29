@@ -126,7 +126,9 @@
     "visa": "Visa",
     "mastercard": "Mastercard",
     "sizes": "Չափս",
-    "details": "Մանրամասն"
+    "details": "Մանրամասն",
+    "inCart": "Զամբյուղում է",
+    "remove": "Հանել"
   },
   "catalogState": {
     "textileEmptyTitle": "Ոչ մի արդյունք չի գտնվել",
@@ -187,6 +189,10 @@
       "assurance1": "Անվճար առաքում Երևանում և մարզերում",
       "assurance2": "100% հավաստագրված բնական գործվածքներ",
       "assurance3": "Ճկուն վճարում՝ կանխիկ և քարտով"
+    },
+    "categories": {
+      "heading": "Գնումներ ըստ բաժնի",
+      "subheading": "Ընտրեք բաժինը՝ հավաքածուն զտելու համար"
     },
     "categoryNames": {
       "bed-linen": "Անկողնային սպիտակեղեն",

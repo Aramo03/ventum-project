@@ -62,7 +62,11 @@
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    transform var(--ds-duration-fast, 120ms) var(--ds-ease-standard, ease);
 }
 
 .textile-btn--primary {
@@ -70,10 +74,22 @@
   color: #ffffff;
 }
 
+.textile-btn--primary:hover {
+  background-color: var(--ds-action-hover, #5fad15);
+}
+
 .textile-btn--secondary {
   background-color: transparent;
   color: var(--textile-ink);
   border-color: var(--textile-border);
+}
+
+.textile-btn--secondary:hover {
+  background-color: color-mix(in srgb, var(--textile-ink) 6%, transparent);
+}
+
+.textile-btn:active {
+  transform: scale(var(--ds-motion-scale, 0.98));
 }
 
 /* 1. Seasonal editorial */
@@ -175,6 +191,14 @@
   background-color: var(--textile-surface);
   cursor: pointer;
   overflow: hidden;
+  transition:
+    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    box-shadow var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    transform var(--ds-duration-fast, 120ms) var(--ds-ease-standard, ease);
+}
+
+.textile-category-tile:active {
+  transform: scale(var(--ds-motion-scale, 0.98));
 }
 
 .textile-category-tile.is-active {
@@ -278,6 +302,15 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  transition:
+    background-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    transform var(--ds-duration-fast, 120ms) var(--ds-ease-standard, ease);
+}
+
+.textile-pill:active {
+  transform: scale(var(--ds-motion-scale, 0.98));
 }
 
 .textile-pill.is-active {
@@ -294,6 +327,15 @@
   background-color: var(--textile-surface);
   color: var(--textile-ink);
   font-size: 14px;
+  transition:
+    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    box-shadow var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease);
+}
+
+.textile-search-input:focus {
+  outline: none;
+  border-color: var(--textile-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--textile-accent) 25%, transparent);
 }
 
 .textile-products-grid {
@@ -356,5 +398,18 @@
   .textile-search-wrap,
   .textile-search-input {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .textile-btn,
+  .textile-btn:active,
+  .textile-pill,
+  .textile-pill:active,
+  .textile-category-tile,
+  .textile-category-tile:active,
+  .textile-search-input {
+    transform: none;
+    transition: none;
   }
 }

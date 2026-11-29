@@ -12,7 +12,6 @@ import {
 
 import {
   getCart,
-  updateCartItem,
   deleteCartItem,
   CART_UPDATED_EVENT,
 } from '../../pages/Cart/cart.js'
@@ -147,26 +146,15 @@ export default function ProductCard({ product, brand }) {
     }
   }
 
-  // Change cart quantity or remove product
-  async function handleQuantityChange(nextQuantity) {
-    if (
-      pendingRef.current ||
-      locked ||
-      nextQuantity < 0 ||
-      nextQuantity === quantity
-    ) return
+  async function handleRemove() {
+    if (pendingRef.current || locked || quantity < 1) return
 
     pendingRef.current = true
-    setPending('quantity')
+    setPending('remove')
 
     try {
-      if (nextQuantity === 0) {
-        await deleteCartItem(product.sku)
-        setQuantity(0)
-      } else {
-        await updateCartItem(product.sku, nextQuantity)
-        setQuantity(nextQuantity)
-      }
+      await deleteCartItem(product.sku)
+      setQuantity(0)
     } catch {
       showNote('error', 'productCard.failed')
     } finally {
@@ -328,40 +316,31 @@ export default function ProductCard({ product, brand }) {
               {pending === 'add' ? (
                 <>
                   <span className="ds-btn__spinner" aria-hidden="true" />
-                  Ավելացվում է...
+                  {t('productCard.adding')}
                 </>
               ) : (
-                <>
-                  <span aria-hidden="true">＋</span>
-                  Ավելացնել զամբյուղ
-                </>
+                t('productCard.addToCart')
               )}
             </button>
           ) : (
-            <div
-              className="product-card__quantity"
-              aria-label="Ապրանքի քանակ"
-            >
-              <button
-                type="button"
-                aria-label="Նվազեցնել քանակը"
-                disabled={pending !== null}
-                onClick={() => handleQuantityChange(quantity - 1)}
-              >
-                −
-              </button>
-
-              <span aria-live="polite">
-                {quantity}
+            <div className="product-card__in-cart">
+              <span className="product-card__in-cart-label">
+                {t('productCard.inCart')}
               </span>
-
               <button
                 type="button"
-                aria-label="Ավելացնել քանակը"
+                className="product-card__remove"
                 disabled={pending !== null}
-                onClick={() => handleQuantityChange(quantity + 1)}
+                onClick={handleRemove}
               >
-                +
+                {pending === 'remove' ? (
+                  <>
+                    <span className="ds-btn__spinner" aria-hidden="true" />
+                    {t('productCard.remove')}
+                  </>
+                ) : (
+                  t('productCard.remove')
+                )}
               </button>
             </div>
           )}
