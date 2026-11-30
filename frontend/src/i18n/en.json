@@ -114,11 +114,6 @@
   "common": {
     "loading": "Loading..."
   },
-  "catalogState": {
-    "errorTitle": "Failed to load",
-    "errorText": "Check your internet connection and try again",
-    "errorAction": "Try again"
-  },
   "productCard": {
     "addToCart": "Add to cart",
     "adding": "Adding...",
@@ -154,16 +149,10 @@
     "emptyText": "Try changing your search term or category.",
     "error": "Network error. Failed to load data.",
     "currency": "AMD",
-    "addToCart": "Add to cart",
+    "addToCart": "Add to Cart",
     "cartSuccess": "Added to cart",
     "cartSignIn": "Sign in required",
-    "heroTitle": "Woven for quiet, sunlit mornings",
-    "heroText": "Linen and cotton for a slower start to the day.",
-    "quote": "Quality you feel at the very first touch",
-    "collectionTitle": "The Gentle Collection",
-    "noteTitle": "A slower note on linen for your bedside",
-    "noteText": "Soft cloth, quiet colours, and mornings that take their time.",
-  "heroEyebrow": "VENTUM TEXTILE · NATURAL HOME SANCTUARY",
+    "heroEyebrow": "VENTUM TEXTILE · NATURAL HOME SANCTUARY",
     "heroTitle": "Woven for quiet, sunlit mornings.",
     "heroSubtitle": "Experience breathable organic cottons, artisanal weaves, and timeless textures crafted to bring effortless serenity to every corner of your home.",
     "exploreCollection": "Explore the Collection",
@@ -187,18 +176,18 @@
     "sortFeatured": "Sort by: Featured",
     "sortPriceAsc": "Price: Low to High",
     "sortPriceDesc": "Price: High to Low",
-    "addToCart": "Add to Cart",
     "addingToCart": "Adding...",
     "addedToCart": "Added to cart",
     "signInRequired": "Sign in required to add items to cart.",
     "addError": "Could not add item to cart.",
-    "loading": "Loading products...",
-    "empty": "No textile products found.",
     "errorLoad": "Could not load Textile catalog. Please try again.",
     "noImage": "No image",
     "viewAll": "View All Products",
     "showLess": "Show Less",
     "currencyAmd": "AMD",
+    "quote": "Quality you feel at the very first touch",
+    "noteTitle": "A slower note on linen for your bedside",
+    "noteText": "Soft cloth, quiet colours, and mornings that take their time.",
     "editorial": {
       "eyebrow": "Ventum Textile",
       "title": "Woven for quiet, sunlit mornings.",
@@ -275,7 +264,6 @@
     "showAll": "Show all products",
     "backToTop": "Back to collection top"
   },
-  
   "baby": {
     "loading": "Loading Baby products...",
     "error": "Failed to load products. Please try again.",
@@ -299,6 +287,17 @@
     "giftText": "A small set, chosen for softness and slow mornings.",
     "noteTitle": "A soft note for the bedside",
     "noteText": "Breathable cotton, calm colours, and room to grow.",
+    "slider": {
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "cart": {
+      "add": "Add to cart",
+      "adding": "Adding...",
+      "addedLabel": "Added",
+      "success": "Added to cart.",
+      "signInRequired": "Sign in is required to add items to the cart."
+    },
     "editorial": {
       "eyebrow": "Ventum Baby",
       "title": "Big love for the littlest people",
@@ -498,7 +497,6 @@
     "processing": "Processing…",
     "checkout": "Checkout"
   },
-  
   "smallComforts": "Little comforts. Made with love.",
   "allProducts": "All products",
   "ourStory": "Our story",
@@ -511,5 +509,4 @@
   "productCount_few": "{{count}} products",
   "productCount_many": "{{count}} products",
   "productCount_other": "{{count}} products"
-
 }
