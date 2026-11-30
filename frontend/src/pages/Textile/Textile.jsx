@@ -99,7 +99,7 @@ export default function Textile() {
   return (
     <main className="textile-page" data-store="textile">
       {/* 1. Seasonal editorial */}
-      <section className="textile-editorial" aria-labelledby="textile-hero-title">
+      <section className="textile-editorial ds-reveal" aria-labelledby="textile-hero-title">
         <div className="textile-editorial__inner">
           <div className="textile-editorial__content">
             <p className="textile-eyebrow">{t('textile.editorial.eyebrow')}</p>
@@ -121,7 +121,7 @@ export default function Textile() {
       </section>
 
       {/* 2. Shopping assurances */}
-      <section className="textile-assurances" aria-label={t('textile.assurances.label')}>
+      <section className="textile-assurances ds-reveal" aria-label={t('textile.assurances.label')}>
         <div className="textile-assurances__inner">
           {TEXTILE_HIGHLIGHTS.map((item) => (
             <div key={item.key} className="textile-assurance-item">
@@ -137,7 +137,7 @@ export default function Textile() {
       </section>
 
       {/* 3. Shop by category */}
-      <section className="textile-categories" aria-labelledby="textile-categories-title">
+      <section className="textile-categories ds-reveal" aria-labelledby="textile-categories-title">
         <div className="textile-section-head">
           <div>
             <h2 id="textile-categories-title" className="textile-section-title">
@@ -173,7 +173,7 @@ export default function Textile() {
       </section>
 
       {/* 4. Brand story and care */}
-      <section className="textile-story" aria-labelledby="textile-story-title">
+      <section id="brand-story" className="textile-story ds-reveal" aria-labelledby="textile-story-title">
         <div className="textile-story__inner">
           <div className="textile-story__media">
             <div className="textile-story__photo-placeholder" aria-hidden="true" />
@@ -192,7 +192,7 @@ export default function Textile() {
       {/* 5. Shoppable product collection */}
       <section
         id="textile-collection"
-        className="textile-collection"
+        className="textile-collection ds-reveal"
         aria-labelledby="textile-collection-title"
       >
         <div className="textile-collection__top">

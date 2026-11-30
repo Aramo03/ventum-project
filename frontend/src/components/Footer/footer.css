@@ -57,9 +57,17 @@
 }
 
 .vt-newsletter__input:focus-visible,
-.vt-newsletter__submit:focus-visible {
+.vt-newsletter__submit:focus-visible,
+.vt-newsletter__row.is-focused .vt-newsletter__input {
   outline: 2px solid var(--ds-focus-ring, #181818);
   outline-offset: 2px;
+}
+
+.vt-newsletter[data-state="loading"] .vt-newsletter__submit,
+.vt-newsletter[data-state="disabled"] .vt-newsletter__input,
+.vt-newsletter[data-state="disabled"] .vt-newsletter__submit {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .vt-newsletter[data-state="invalid"] .vt-newsletter__input {

@@ -2,29 +2,58 @@
 
 **Номер ученика:** 1. Тот же номер в [TASK.md](../../../TASK.md) и в разделе «1 — Lead» файла [task-wave3.md](../../../task-wave3.md).  
 **Ветка:** `feat/lead`  
-**Задание:** волна 6 — [task-wave6.md](../../../task-wave6.md), раздел «1 — Lead». Волна 5 закрыта: [task-wave5.md](../../../task-wave5.md). Волна 4 закрыта: [task-wave4.md](../../../task-wave4.md). Контракт покупки — [task-wave3.md](../../../task-wave3.md).  
+**Задание:** волна 7, последняя — [task-wave7.md](../../../task-wave7.md), раздел «1 — Lead». Волна 6 закрыта: [task-wave6.md](../../../task-wave6.md). Волна 5 закрыта: [task-wave5.md](../../../task-wave5.md). Волна 4 закрыта: [task-wave4.md](../../../task-wave4.md). Контракт покупки — [task-wave3.md](../../../task-wave3.md).  
 **Агент:** [docs/agents/01-lead.md](../../agents/01-lead.md). Отдай агенту файл целиком.
 
 Wave 1 и Wave 2 закрыты. Чужие фичи волны 3 не писать. PR принимать только по очереди ниже. **Срок волны 3:** до конца января 2027. Postgres не поднимать.
 
-## Доска merge — Wave 6
+## Доска merge — Wave 7
 
-Текущая доска. Оба файла Figma, CSS-движение, оболочка с `main` по контенту. Волна 5 закрыта и этой таблицей не открывается. Волна 3 этой таблицей не закрывается. Регистрацию и Google снова не поручать.
+Последняя волна. Покупка и движение к deploy. Волна 6 закрыта и этой таблицей не открывается. Экраны не рисовать. В `main` не пушить. Библиотеку анимации, библиотеку слайдера и номер карты не принимать.
 
 | # | Имя | Ветка | Зона | После кого | PR | Статус |
 |---|-----|--------|------|------------|----|--------|
 | 1 | Lead | `feat/lead` | lead | — | — | не начато |
 | 2 | Suro | `feat/suro-api` | gateway | Mariam | — | не начато |
 | 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | не начато |
-| 4 | Hayk | `feat/hayk-gateway` | wholesale-cart | Daniel | — | не начато |
+| 4 | Hayk | `feat/hayk-gateway` | checkout-cart-account | Svet | — | не начато |
 | 5 | Mariam | `feat/mariam-header` | header | Vach | — | не начато |
-| 6 | Daniel | `feat/daniel-footer` | footer | Svet | — | не начато |
+| 6 | Daniel | `feat/daniel-footer` | orders-footer | Ashot | — | не начато |
 | 7 | Karen | `feat/karen-textile` | textile | Suro | — | не начато |
 | 8 | Svet | `feat/svet-baby` | baby | Karen | — | не начато |
-| 9 | Vach | `feat/vach-catalog` | product | Ashot | — | не начато |
-| 10 | Ashot | `feat/ashot-ui` | design-shell | Lead | — | не начато |
+| 9 | Vach | `feat/vach-catalog` | product | Daniel | — | не начато |
+| 10 | Ashot | `feat/ashot-ui` | slider-tokens | Lead | — | не начато |
+
+Очередь именами: **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**.
+
+Номера PR не выдуманы: колонка PR остаётся `—`, пока merge не случился.
+
+Текущие PR волны 7 мержить по этой очереди. Base — `dev`. Ворота — строка «Lead не мержит, пока» в [task-wave7.md](../../../task-wave7.md).
+
+**Не открывать волну 7, пока:** волна 6 лежит в `dev`.
+
+**Не закрывать волну 7, пока:** на `/account` у вошедшего есть сводка и история, Card и Cash кладут товар в корзину, наличный заказ остаётся `pending` без Idram и без слова «оплачено», заказ картой уходит на Idram и остаётся `pending`, сумма без 3000, `/textile` и `/baby` листают hero, категории и ещё один ряд, у каждой кнопки есть hover и active, результат клика тоже двигается, reduced motion убирает сдвиг и масштаб, `python manage.py test` зелёный, три JSON разбираются, в diff нет Postgres, библиотеки анимации, библиотеки слайдера и сохранённого номера карты.
+
+## Доска merge — Wave 6
+
+Волна 6 закрыта. Оба файла Figma, CSS-движение, оболочка с `main` по контенту. Волна 5 закрыта и этой таблицей не открывается. Волна 3 этой таблицей не закрывается. Регистрацию и Google снова не поручать.
+
+| # | Имя | Ветка | Зона | После кого | PR | Статус |
+|---|-----|--------|------|------------|----|--------|
+| 1 | Lead | `feat/lead` | lead | — | — | в dev |
+| 2 | Suro | `feat/suro-api` | gateway | Mariam | — | в dev |
+| 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | в dev |
+| 4 | Hayk | `feat/hayk-gateway` | wholesale-cart | Daniel | — | в dev |
+| 5 | Mariam | `feat/mariam-header` | header | Vach | — | в dev |
+| 6 | Daniel | `feat/daniel-footer` | footer | Svet | — | в dev |
+| 7 | Karen | `feat/karen-textile` | textile | Suro | — | в dev |
+| 8 | Svet | `feat/svet-baby` | baby | Karen | — | в dev |
+| 9 | Vach | `feat/vach-catalog` | product | Ashot | — | в dev |
+| 10 | Ashot | `feat/ashot-ui` | design-shell | Lead | — | в dev |
 
 Очередь именами: **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet → Daniel → Hayk → Artush**.
+
+Десять строк в этом дереве. Номера PR не выдуманы: колонка PR остаётся `—`. Три JSON открываются. `/`, `/textile`, `/baby`, `/product/:sku`, `/cart` и `/account` открываются. `main` короткой страницы доходит до низа окна, `main` длинной страницы не обрезан. `python manage.py test` зелёный: 40 тестов. В diff нет Postgres и нового способа оплаты. Волна 3 остаётся открытой.
 
 Текущие PR волны 6 мержить по этой очереди. Base — `dev`. Ворота — строка «Lead не мержит, пока» в [task-wave6.md](../../../task-wave6.md).
 
@@ -82,18 +111,20 @@ Wave 1 и Wave 2 закрыты. Чужие фичи волны 3 не писа�
 
 Колонка `#` — номер ученика, не шаг очереди. Колонка «После кого» — кто уже должен лежать в `dev`, прежде чем мержить эту строку.
 
+Волна 3 закрыта в этом дереве: корзина, заказ, Idram и одно письмо. Номера PR не выдуманы, колонка PR остаётся `—`. Волна 4 и волна 6 этой таблицей не открываются заново.
+
 | # | Имя | Ветка | Зона | После кого | PR | Статус |
 |---|-----|--------|------|------------|----|--------|
-| 1 | Lead | `feat/lead` | lead | — | — | в ревью |
+| 1 | Lead | `feat/lead` | lead | — | — | в dev |
 | 2 | Suro | `feat/suro-api` | api | Lead | — | в dev |
 | 3 | Artush | `feat/artush-i18n` | i18n | Suro | — | в dev |
-| 4 | Hayk | `feat/hayk-gateway` | payments | Daniel | — | не начато |
-| 5 | Mariam | `feat/mariam-header` | cart-page | Hayk | — | не начато |
-| 6 | Daniel | `feat/daniel-footer` | orders | Svet | — | не начато |
-| 7 | Karen | `feat/karen-textile` | textile | Vach | — | не начато |
-| 8 | Svet | `feat/svet-baby` | baby | Karen | — | не начато |
+| 4 | Hayk | `feat/hayk-gateway` | payments | Daniel | — | в dev |
+| 5 | Mariam | `feat/mariam-header` | cart-page | Hayk | — | в dev |
+| 6 | Daniel | `feat/daniel-footer` | orders | Svet | — | в dev |
+| 7 | Karen | `feat/karen-textile` | textile | Vach | — | в dev |
+| 8 | Svet | `feat/svet-baby` | baby | Karen | — | в dev |
 | 9 | Vach | `feat/vach-catalog` | cart | Artush | — | в dev |
-| 10 | Ashot | `feat/ashot-ui` | ui | Mariam | — | не начато |
+| 10 | Ashot | `feat/ashot-ui` | ui | Mariam | — | в dev |
 
 Очередь именами: **Lead → Suro → Artush → Vach → Karen → Svet → Daniel → Hayk → Mariam → Ashot**.
 
@@ -124,36 +155,65 @@ Wave 1 и Wave 2 закрыты. Чужие фичи волны 3 не писа�
 
 Этот список не отмечать, пока ученик 10 не в `dev`. Wave 3 этим коммитом не закрывается.
 
-- [ ] `/api/health/` отвечает `{"status":"ok"}`
-- [ ] Swagger показывает корзину, checkout, callback Idram и заказ
-- [ ] `/`, `/textile` и `/baby` по-прежнему читают API
-- [ ] `/cart`, `/account` и `/checkout/success` открываются
-- [ ] повторный callback Idram не шлёт второе письмо
-- [ ] `python manage.py test` зелёный целиком
-- [ ] Postgres в diff волны нет
+- [x] `/api/health/` отвечает `{"status":"ok"}`
+- [x] Swagger показывает корзину, checkout, callback Idram и заказ
+- [x] `/`, `/textile` и `/baby` по-прежнему читают API
+- [x] `/cart`, `/account` и `/checkout/success` открываются
+- [x] повторный callback Idram не шлёт второе письмо
+- [x] `python manage.py test` зелёный целиком
+- [x] Postgres в diff волны нет
+
+Ученик 10 в `dev`. Список отмечен. `python manage.py test` — 40 тестов, зелёный. Повторный callback не шлёт второе письмо. «Оплачено» только при `status=paid`.
 
 ## English
 
-Student **1**, branch `feat/lead`. The `#` column is the student number and matches [TASK.md](../../../TASK.md) and the headings in [task-wave3.md](../../../task-wave3.md). “After” is the person who must already be in `dev`. Current task: [task-wave6.md](../../../task-wave6.md), section “1 — Lead”. Wave 5 is closed: [task-wave5.md](../../../task-wave5.md). Give your agent [01-lead.md](../../agents/01-lead.md) in full.
+Student **1**, branch `feat/lead`. The `#` column is the student number and matches [TASK.md](../../../TASK.md) and the headings in [task-wave3.md](../../../task-wave3.md). “After” is the person who must already be in `dev`. Current task: [task-wave7.md](../../../task-wave7.md), section “1 — Lead”. Wave 6 is closed: [task-wave6.md](../../../task-wave6.md). Wave 5 is closed: [task-wave5.md](../../../task-wave5.md). Give your agent [01-lead.md](../../agents/01-lead.md) in full.
 
-### Wave 6 board
+### Wave 7 board
 
-Current board. Both Figma files, CSS motion, shell with `main` by content. Wave 5 is closed and is not reopened by this table. Wave 3 is not closed by this table. Do not reassign registration or Google.
+The last wave. Purchase and motion, ready to deploy. Wave 6 stays closed. Do not draw screens. Do not push `main`. Do not accept an animation library, a slider library, or a stored card number.
 
 | # | Name | Branch | Zone | After | PR | Status |
 |---|------|--------|------|-------|----|--------|
 | 1 | Lead | `feat/lead` | lead | — | — | not started |
 | 2 | Suro | `feat/suro-api` | gateway | Mariam | — | not started |
 | 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | not started |
-| 4 | Hayk | `feat/hayk-gateway` | wholesale-cart | Daniel | — | not started |
+| 4 | Hayk | `feat/hayk-gateway` | checkout-cart-account | Svet | — | not started |
 | 5 | Mariam | `feat/mariam-header` | header | Vach | — | not started |
-| 6 | Daniel | `feat/daniel-footer` | footer | Svet | — | not started |
+| 6 | Daniel | `feat/daniel-footer` | orders-footer | Ashot | — | not started |
 | 7 | Karen | `feat/karen-textile` | textile | Suro | — | not started |
 | 8 | Svet | `feat/svet-baby` | baby | Karen | — | not started |
-| 9 | Vach | `feat/vach-catalog` | product | Ashot | — | not started |
-| 10 | Ashot | `feat/ashot-ui` | design-shell | Lead | — | not started |
+| 9 | Vach | `feat/vach-catalog` | product | Daniel | — | not started |
+| 10 | Ashot | `feat/ashot-ui` | slider-tokens | Lead | — | not started |
+
+Name queue: **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**.
+
+Merge Wave 7 in this order. Base — `dev`. Gates — the “Lead does not merge until” line in [task-wave7.md](../../../task-wave7.md).
+
+**Do not open Wave 7 until:** Wave 6 is in `dev`.
+
+**Do not close Wave 7 until:** a signed-in `/account` shows the summary and the history, Card and Cash add to the cart, cash stays `pending` without Idram and without the word paid, card leaves for Idram and stays `pending`, the amount has no 3000, `/textile` and `/baby` slide the hero, the categories, and one more row, every button has hover and active, the result of the click also moves, reduced motion removes shift and scale, `python manage.py test` is green, the three JSON files parse, and the diff has no Postgres, no animation library, no slider library, and no stored card number.
+
+### Wave 6 board
+
+Wave 6 is closed. Both Figma files, CSS motion, shell with `main` by content. Wave 5 is closed and is not reopened by this table. Wave 3 is not closed by this table. Do not reassign registration or Google.
+
+| # | Name | Branch | Zone | After | PR | Status |
+|---|------|--------|------|-------|----|--------|
+| 1 | Lead | `feat/lead` | lead | — | — | in dev |
+| 2 | Suro | `feat/suro-api` | gateway | Mariam | — | in dev |
+| 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | in dev |
+| 4 | Hayk | `feat/hayk-gateway` | wholesale-cart | Daniel | — | in dev |
+| 5 | Mariam | `feat/mariam-header` | header | Vach | — | in dev |
+| 6 | Daniel | `feat/daniel-footer` | footer | Svet | — | in dev |
+| 7 | Karen | `feat/karen-textile` | textile | Suro | — | in dev |
+| 8 | Svet | `feat/svet-baby` | baby | Karen | — | in dev |
+| 9 | Vach | `feat/vach-catalog` | product | Ashot | — | in dev |
+| 10 | Ashot | `feat/ashot-ui` | design-shell | Lead | — | in dev |
 
 Name queue: **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet → Daniel → Hayk → Artush**.
+
+Ten rows are in this tree. Pull request numbers are not invented: the PR column stays `—`. The three JSON files parse. `/`, `/textile`, `/baby`, `/product/:sku`, `/cart`, and `/account` open. A short page’s `main` reaches the bottom of the window, and a long page’s `main` is not clipped. `python manage.py test` is green: 40 tests. The diff has no Postgres and no new payment method. Wave 3 stays open.
 
 Merge Wave 6 PRs in this order. Base — `dev`. Gates — the “Lead does not merge until” line in [task-wave6.md](../../../task-wave6.md).
 
@@ -211,18 +271,20 @@ Merge current screen pull requests in this order. Base is `dev`.
 
 ### Wave 3 board
 
+Wave 3 is closed in this tree: the cart, the order, Idram, and one email. Pull request numbers are not invented, so the PR column stays `—`. This table does not reopen Wave 4 or Wave 6.
+
 | # | Name | Branch | Zone | After | PR | Status |
 |---|------|--------|------|-------|----|--------|
-| 1 | Lead | `feat/lead` | lead | — | — | in review |
+| 1 | Lead | `feat/lead` | lead | — | — | in dev |
 | 2 | Suro | `feat/suro-api` | api | Lead | — | in dev |
 | 3 | Artush | `feat/artush-i18n` | i18n | Suro | — | in dev |
-| 4 | Hayk | `feat/hayk-gateway` | payments | Daniel | — | not started |
-| 5 | Mariam | `feat/mariam-header` | cart-page | Hayk | — | not started |
-| 6 | Daniel | `feat/daniel-footer` | orders | Svet | — | not started |
-| 7 | Karen | `feat/karen-textile` | textile | Vach | — | not started |
-| 8 | Svet | `feat/svet-baby` | baby | Karen | — | not started |
+| 4 | Hayk | `feat/hayk-gateway` | payments | Daniel | — | in dev |
+| 5 | Mariam | `feat/mariam-header` | cart-page | Hayk | — | in dev |
+| 6 | Daniel | `feat/daniel-footer` | orders | Svet | — | in dev |
+| 7 | Karen | `feat/karen-textile` | textile | Vach | — | in dev |
+| 8 | Svet | `feat/svet-baby` | baby | Karen | — | in dev |
 | 9 | Vach | `feat/vach-catalog` | cart | Artush | — | in dev |
-| 10 | Ashot | `feat/ashot-ui` | ui | Mariam | — | not started |
+| 10 | Ashot | `feat/ashot-ui` | ui | Mariam | — | in dev |
 
 Queue: **Lead → Suro → Artush → Vach → Karen → Svet → Daniel → Hayk → Mariam → Ashot**.
 
@@ -253,38 +315,67 @@ One pull request is one zone. Base is `dev`. Each gate is the “Lead does not m
 
 Leave every box empty until student 10 is in `dev`. This commit does not close Wave 3.
 
-- [ ] `/api/health/` returns `{"status":"ok"}`
-- [ ] Swagger lists cart, checkout, the Idram callback, and the order
-- [ ] `/`, `/textile`, and `/baby` still read the API
-- [ ] `/cart`, `/account`, and `/checkout/success` open
-- [ ] a duplicate Idram callback does not send a second email
-- [ ] `python manage.py test` is green end to end
-- [ ] the wave diff has no Postgres
+- [x] `/api/health/` returns `{"status":"ok"}`
+- [x] Swagger lists cart, checkout, the Idram callback, and the order
+- [x] `/`, `/textile`, and `/baby` still read the API
+- [x] `/cart`, `/account`, and `/checkout/success` open
+- [x] a duplicate Idram callback does not send a second email
+- [x] `python manage.py test` is green end to end
+- [x] the wave diff has no Postgres
+
+Student 10 is in `dev`. The list above is checked. `python manage.py test` is 40 tests, green. A repeated callback does not send a second email. “Paid” appears only when `status` is `paid`.
 
 ## Հայերեն
 
-Աշակերտ **1**, ճյուղը՝ `feat/lead`։ `#` սյունը աշակերտի համարն է և համընկնում է [TASK.md](../../../TASK.md)-ի ու [task-wave3.md](../../../task-wave3.md)-ի վերնագրերի հետ։ «Ումից հետո» նշանակում է՝ ով արդեն պետք է լինի `dev`-ում։ Ընթացիկ առաջադրանք՝ [task-wave6.md](../../../task-wave6.md), բաժին «1 — Lead»։ Wave 5-ը փակ է՝ [task-wave5.md](../../../task-wave5.md)։ Գործակալին տուր ամբողջ [01-lead.md](../../agents/01-lead.md) ֆայլը։
+Աշակերտ **1**, ճյուղը՝ `feat/lead`։ `#` սյունը աշակերտի համարն է և համընկնում է [TASK.md](../../../TASK.md)-ի ու [task-wave3.md](../../../task-wave3.md)-ի վերնագրերի հետ։ «Ումից հետո» նշանակում է՝ ով արդեն պետք է լինի `dev`-ում։ Ընթացիկ առաջադրանք՝ [task-wave7.md](../../../task-wave7.md), բաժին «1 — Lead»։ Wave 6-ը փակ է՝ [task-wave6.md](../../../task-wave6.md)։ Wave 5-ը փակ է՝ [task-wave5.md](../../../task-wave5.md)։ Գործակալին տուր ամբողջ [01-lead.md](../../agents/01-lead.md) ֆայլը։
 
 Wave 1-ը և Wave 2-ը փակ են։ Wave 3-ի ֆիչերն ինքդ չգրել։ **Wave 3-ն ավարտել մինչև 2027-ի հունվարի վերջ։** Postgres չբարձրացնել։
 
-### Wave 6-ի տախտակ
+### Wave 7-ի տախտակ
 
-Ընթացիկ տախտակ։ Երկու Figma ֆայլ, CSS շարժում, պատյան՝ `main`-ով ըստ բովանդակության։ Wave 5-ը փակ է և այս աղյուսակով չի բացվում։ Wave 3-ը այս աղյուսակով չի փակվում։ Գրանցումը և Google-ը նորից մի հանձնարարիր։
+Վերջին ալիքը. գնում և շարժում՝ deploy-ի համար։ Wave 6-ը փակ է մնում։ Էկրաններ չնկարել։ `main` չpush անել։ Անիմացիայի գրադարան, սլայդերի գրադարան և պահված քարտի համար չընդունել։
 
 | # | Անուն | Ճյուղ | Գոտի | Ումից հետո | PR | Կարգավիճակ |
 |---|------|--------|------|------------|----|------------|
 | 1 | Lead | `feat/lead` | lead | — | — | չսկսված |
 | 2 | Suro | `feat/suro-api` | gateway | Mariam | — | չսկսված |
 | 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | չսկսված |
-| 4 | Hayk | `feat/hayk-gateway` | wholesale-cart | Daniel | — | չսկսված |
+| 4 | Hayk | `feat/hayk-gateway` | checkout-cart-account | Svet | — | չսկսված |
 | 5 | Mariam | `feat/mariam-header` | header | Vach | — | չսկսված |
-| 6 | Daniel | `feat/daniel-footer` | footer | Svet | — | չսկսված |
+| 6 | Daniel | `feat/daniel-footer` | orders-footer | Ashot | — | չսկսված |
 | 7 | Karen | `feat/karen-textile` | textile | Suro | — | չսկսված |
 | 8 | Svet | `feat/svet-baby` | baby | Karen | — | չսկսված |
-| 9 | Vach | `feat/vach-catalog` | product | Ashot | — | չսկսված |
-| 10 | Ashot | `feat/ashot-ui` | design-shell | Lead | — | չսկսված |
+| 9 | Vach | `feat/vach-catalog` | product | Daniel | — | չսկսված |
+| 10 | Ashot | `feat/ashot-ui` | slider-tokens | Lead | — | չսկսված |
+
+Հերթը՝ **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**։
+
+Wave 7-ի PR-ները միավորել այս հերթով։ Base-ը `dev` է։ Դուռը [task-wave7.md](../../../task-wave7.md)-ի «Lead-ը չի merge անում, քանի դեռ» տողն է։
+
+**Wave 7-ը մի բացիր, քանի դեռ.** Wave 6-ը `dev`-ում է։
+
+**Wave 7-ը մի փակիր, քանի դեռ.** մուտք գործած `/account`-ը ցույց է տալիս ամփոփում և պատմություն, Card-ը և Cash-ը ապրանք են դնում զամբյուղ, կանխիկը մնում է `pending` առանց Idram-ի և առանց «վճարված» բառի, քարտը գնում է Idram և մնում է `pending`, գումարում 3000 չկա, `/textile`-ը և `/baby`-ն սահեցնում են hero-ն, կատեգորիաները և ևս մի շարք, ամեն կոճակ ունի hover և active, կտտոցի արդյունքը նույնպես շարժվում է, reduced motion-ը հանում է շեղումն ու մասշտաբը, թեստերը կանաչ են, երեք JSON-ը վերլուծվում են, diff-ում չկա Postgres, անիմացիայի գրադարան, սլայդերի գրադարան և պահված քարտի համար։
+
+### Wave 6-ի տախտակ
+
+Wave 6-ը փակ է։ Երկու Figma ֆայլ, CSS շարժում, պատյան՝ `main`-ով ըստ բովանդակության։ Wave 5-ը փակ է և այս աղյուսակով չի բացվում։ Wave 3-ը այս աղյուսակով չի փակվում։ Գրանցումը և Google-ը նորից մի հանձնարարիր։
+
+| # | Անուն | Ճյուղ | Գոտի | Ումից հետո | PR | Կարգավիճակ |
+|---|------|--------|------|------------|----|------------|
+| 1 | Lead | `feat/lead` | lead | — | — | dev-ում |
+| 2 | Suro | `feat/suro-api` | gateway | Mariam | — | dev-ում |
+| 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | dev-ում |
+| 4 | Hayk | `feat/hayk-gateway` | wholesale-cart | Daniel | — | dev-ում |
+| 5 | Mariam | `feat/mariam-header` | header | Vach | — | dev-ում |
+| 6 | Daniel | `feat/daniel-footer` | footer | Svet | — | dev-ում |
+| 7 | Karen | `feat/karen-textile` | textile | Suro | — | dev-ում |
+| 8 | Svet | `feat/svet-baby` | baby | Karen | — | dev-ում |
+| 9 | Vach | `feat/vach-catalog` | product | Ashot | — | dev-ում |
+| 10 | Ashot | `feat/ashot-ui` | design-shell | Lead | — | dev-ում |
 
 Հերթը՝ **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet → Daniel → Hayk → Artush**։
+
+Տասը տողն այս ծառում է։ PR համարներ չեն հորինվել. PR սյունը մնում է `—`։ Երեք JSON-ը բացվում են։ `/`, `/textile`, `/baby`, `/product/:sku`, `/cart` և `/account` բացվում են։ Կարճ էջի `main`-ը հասնում է պատուհանի ներքևը, երկար էջի `main`-ը չի կտրվում։ `python manage.py test`-ը կանաչ է՝ 40 թեստ։ Diff-ում Postgres և նոր վճարման եղանակ չկա։ Wave 3-ը բաց է մնում։
 
 Wave 6-ի PR-ները միավորել այս հերթով։ Base-ը `dev` է։ Դուռը [task-wave6.md](../../../task-wave6.md)-ի «Lead-ը չի merge անում, քանի դեռ» տողն է։
 
@@ -340,18 +431,20 @@ Wave 4-ը այս ծառում փակ է. տասը էկրանը `dev`-ում են
 
 ### Wave 3-ի տախտակ
 
+Wave 3-ը փակ է այս ծառում՝ զամբյուղ, պատվեր, Idram և մեկ նամակ։ PR համարներ չեն հորինվել, PR սյունը մնում է `—`։ Այս աղյուսակը Wave 4-ը և Wave 6-ը նորից չի բացում։
+
 | # | Անուն | Ճյուղ | Գոտի | Ումից հետո | PR | Կարգավիճակ |
 |---|------|--------|------|------------|----|------------|
-| 1 | Lead | `feat/lead` | lead | — | — | գրախոսության մեջ |
+| 1 | Lead | `feat/lead` | lead | — | — | dev-ում |
 | 2 | Suro | `feat/suro-api` | api | Lead | — | dev-ում |
 | 3 | Artush | `feat/artush-i18n` | i18n | Suro | — | dev-ում |
-| 4 | Hayk | `feat/hayk-gateway` | payments | Daniel | — | չի սկսվել |
-| 5 | Mariam | `feat/mariam-header` | cart-page | Hayk | — | չի սկսվել |
-| 6 | Daniel | `feat/daniel-footer` | orders | Svet | — | չի սկսվել |
-| 7 | Karen | `feat/karen-textile` | textile | Vach | — | չի սկսվել |
-| 8 | Svet | `feat/svet-baby` | baby | Karen | — | չի սկսվել |
+| 4 | Hayk | `feat/hayk-gateway` | payments | Daniel | — | dev-ում |
+| 5 | Mariam | `feat/mariam-header` | cart-page | Hayk | — | dev-ում |
+| 6 | Daniel | `feat/daniel-footer` | orders | Svet | — | dev-ում |
+| 7 | Karen | `feat/karen-textile` | textile | Vach | — | dev-ում |
+| 8 | Svet | `feat/svet-baby` | baby | Karen | — | dev-ում |
 | 9 | Vach | `feat/vach-catalog` | cart | Artush | — | dev-ում |
-| 10 | Ashot | `feat/ashot-ui` | ui | Mariam | — | չի սկսվել |
+| 10 | Ashot | `feat/ashot-ui` | ui | Mariam | — | dev-ում |
 
 Հերթը՝ **Lead → Suro → Artush → Vach → Karen → Svet → Daniel → Hayk → Mariam → Ashot**։
 
@@ -382,13 +475,15 @@ Wave 4-ը այս ծառում փակ է. տասը էկրանը `dev`-ում են
 
 Բոլոր վանդակները թող դատարկ, քանի դեռ 10-րդ աշակերտը `dev`-ում չէ։ Այս կոմիտը Wave 3-ը չի փակում։
 
-- [ ] `/api/health/`-ը վերադարձնում է `{"status":"ok"}`
-- [ ] Swagger-ում երևում են զամբյուղը, checkout-ը, Idram callback-ը և պատվերը
-- [ ] `/`, `/textile` և `/baby` առաջվա պես կարդում են API-ն
-- [ ] `/cart`, `/account` և `/checkout/success` բացվում են
-- [ ] Idram-ի կրկնակի callback-ը երկրորդ նամակ չի ուղարկում
-- [ ] `python manage.py test`-ը ամբողջովին կանաչ է
-- [ ] ալիքի diff-ում Postgres չկա
+- [x] `/api/health/`-ը վերադարձնում է `{"status":"ok"}`
+- [x] Swagger-ում երևում են զամբյուղը, checkout-ը, Idram callback-ը և պատվերը
+- [x] `/`, `/textile` և `/baby` առաջվա պես կարդում են API-ն
+- [x] `/cart`, `/account` և `/checkout/success` բացվում են
+- [x] Idram-ի կրկնակի callback-ը երկրորդ նամակ չի ուղարկում
+- [x] `python manage.py test`-ը ամբողջովին կանաչ է
+- [x] ալիքի diff-ում Postgres չկա
+
+10-րդ աշակերտը `dev`-ում է։ Ցանկը նշված է։ `python manage.py test`-ը 40 թեստ է, կանաչ։ Կրկնակի callback-ը երկրորդ նամակ չի ուղարկում։ «Վճարված» կա միայն `status=paid` դեպքում։
 
 ---
 

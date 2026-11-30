@@ -22,12 +22,17 @@ export function resolveFooterVariant(pathname, shop) {
   return "gateway";
 }
 
+const SHOP_NAMES = {
+  textile: "Ventum Textile",
+  baby: "Ventum Baby",
+};
+
 export function resolveBrandName(shop) {
   if (!shop) {
     return "Ventum";
   }
   if (typeof shop === "string") {
-    return shop;
+    return SHOP_NAMES[shop] || shop;
   }
-  return shop.name || shop.label || shop.slug || "Ventum";
+  return shop.name || shop.label || SHOP_NAMES[shop.slug] || shop.slug || "Ventum";
 }

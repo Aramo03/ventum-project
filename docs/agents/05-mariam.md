@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #5 Mariam
 
+**Волна 7.** Каждый контрол шапки, кроме `.ds-btn`, получает `.ds-hit`. Счётчик сумки двигается на `cart-updated` через `.ds-swap`. Длинный ряд категорий становится `Slider` и по-прежнему пишет `?category=`. Индикатор магазина и мобильное меню берут токены Ashot. Края равны `--ds-page-x`. `?success=1` не называется оплатой. Удалить `LANGUAGE_FADE_MS = 150`. Ветка `feat/mariam-header`, после Vach. Раздел «5 — Mariam» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
+
+**Wave 7.** Every header control that is not `.ds-btn` uses `.ds-hit`. The bag count swaps on `cart-updated` with `.ds-swap`. An overflowing category row becomes a `Slider` and still writes `?category=`. The shop indicator and the mobile menu use Ashot’s tokens. Edges equal `--ds-page-x`. `?success=1` is not called paid. Delete `LANGUAGE_FADE_MS = 150`. Branch `feat/mariam-header`, after Vach. Section “5 — Mariam” in [task-wave7.md](../../task-wave7.md). The text below stays.
+
+**Wave 7.** Գլխամասի ամեն կառավարում, բացի `.ds-btn`-ից, ստանում է `.ds-hit`։ Պայուսակի թիվը շարժվում է `cart-updated`-ով՝ `.ds-swap`։ Չտեղավորվող կատեգորիաների շարքը դառնում է `Slider` և շարունակում է գրել `?category=`։ Խանութի ցուցիչը և բջջային մենյուն վերցնում են Ashot-ի token-ները։ Եզրերը հավասար են `--ds-page-x`։ `?success=1`-ը վճարված չի կոչվում։ Ջնջել `LANGUAGE_FADE_MS = 150`։ Ճյուղ `feat/mariam-header`, Vach-ից հետո։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «5 — Mariam»։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** Навигация, папка `frontend/src/components/Header/`, ветка `feat/mariam-header`, после Vach. Gateway, Store navigation включая `6-12495`, Product `8-512`, Checkout `3-1158`. Магазин из `useShop()`. Раздел «5 — Mariam · навигация» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
 
 **Wave 6.** Navigation, folder `frontend/src/components/Header/`, branch `feat/mariam-header`, after Vach. Gateway, Store navigation including `6-12495`, Product `8-512`, Checkout `3-1158`. Shop from `useShop()`. Section “5 — Mariam · navigation” in [task-wave6.md](../../task-wave6.md). The text below stays.

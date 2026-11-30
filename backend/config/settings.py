@@ -194,9 +194,14 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Ventum API",
     "DESCRIPTION": (
         "Ventum storefront catalog, homepage content blocks, lead submissions, "
-        "and email-based authentication."
+        "and email-based authentication. "
+        "The purchase contract adds the cart, checkout, the Idram callback, and the order."
     ),
     "VERSION": "0.1.0",
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "apps.orders.schema.include_idram_callback",
+    ],
 }
 
 EMAIL_BACKEND = env.str(

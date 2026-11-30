@@ -124,6 +124,7 @@
     "adding": "Adding...",
     "added": "Added to cart",
     "signIn": "Sign in to add this item to your cart.",
+    "signInNeed": "You need to sign in.",
     "failed": "Could not add this item. Try again.",
     "currency": "AMD",
     "card": "Card",
@@ -161,7 +162,7 @@
     "quote": "Quality you feel at the very first touch",
     "collectionTitle": "The Gentle Collection",
     "noteTitle": "A slower note on linen for your bedside",
-    "noteText": "Soft cloth, quiet colours, and mornings that take their time."
+    "noteText": "Soft cloth, quiet colours, and mornings that take their time.",
   "heroEyebrow": "VENTUM TEXTILE · NATURAL HOME SANCTUARY",
     "heroTitle": "Woven for quiet, sunlit mornings.",
     "heroSubtitle": "Experience breathable organic cottons, artisanal weaves, and timeless textures crafted to bring effortless serenity to every corner of your home.",

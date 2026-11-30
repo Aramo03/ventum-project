@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #9 Vach
 
+**Волна 7.** Галерея товара — `Slider`. Миниатюра меняет индекс. Card и Cash остаются `POST /api/cart/items/` с `{ sku, qty: 1 }`. Cash не вызывает checkout. Второй POST заблокирован, пока идёт первый. Строка «добавлено» — `.ds-result`. 401 ведёт на `/account` со `state.from`. Поля — токены Ashot. Без цвета, wishlist, share и блока 3000. Ветка `feat/vach-catalog`, после Daniel. Раздел «9 — Vach» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
+
+**Wave 7.** The gallery is `Slider`. A thumbnail changes the index. Card and Cash stay `POST /api/cart/items/` with `{ sku, qty: 1 }`. Cash does not call checkout. A second POST is blocked while the first runs. The added line uses `.ds-result`. 401 goes to `/account` with `state.from`. Padding uses Ashot’s tokens. No color, wishlist, share, or 3000 block. Branch `feat/vach-catalog`, after Daniel. Section “9 — Vach” in [task-wave7.md](../../task-wave7.md). The text below stays.
+
+**Wave 7.** Պատկերասրահը `Slider` է։ Մանրապատկերը փոխում է ինդեքսը։ Card-ը և Cash-ը մնում են `POST /api/cart/items/` `{ sku, qty: 1 }`։ Cash-ը checkout չի կանչում։ Առաջին հարցման ընթացքում երկրորդ POST-ը արգելված է։ «Ավելացված է» տողը՝ `.ds-result`։ 401-ը տանում է `/account`՝ `state.from`։ Դաշտերը՝ Ashot-ի token-ներ։ Առանց գույնի, wishlist-ի, share-ի և 3000 բլոկի։ Ճյուղ `feat/vach-catalog`, Daniel-ից հետո։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «9 — Vach»։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** Карточка, CatalogState и `/product/:sku`, папки `frontend/src/components/ProductCard/`, `CatalogState/`, `pages/ProductDetails/`, ветка `feat/vach-catalog`, после Ashot. Product content `8-528`. Без цвета, wishlist, share и доставки 3000. Раздел «9 — Vach · карточка, каталог и `/product/:sku`» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
 
 **Wave 6.** Card, CatalogState, and `/product/:sku`, folders `frontend/src/components/ProductCard/`, `CatalogState/`, `pages/ProductDetails/`, branch `feat/vach-catalog`, after Ashot. Product content `8-528`. No color, wishlist, share, or delivery 3000. Section “9 — Vach · card, catalog, and `/product/:sku`” in [task-wave6.md](../../task-wave6.md). The text below stays.

@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #2 Suro
 
+**Волна 7.** Два рассказа — слайдер ниже 1440 и рядом с 1440. Выбор магазина — `.ds-hit`. Смена рассказа — `.ds-swap`. Поля — токены Ashot. Корзину и заказы не открывать. Ветка `feat/suro-api`, после Mariam. Раздел «2 — Suro» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
+
+**Wave 7.** The two stories are a slider below 1440 and side by side from 1440. The store choice uses `.ds-hit`. A story change uses `.ds-swap`. Padding uses Ashot’s tokens. Do not open cart or orders. Branch `feat/suro-api`, after Mariam. Section “2 — Suro” in [task-wave7.md](../../task-wave7.md). The text below stays.
+
+**Wave 7.** Երկու պատմությունը 1440-ից ցածր սլայդեր են, 1440-ից՝ կողք կողքի։ Խանութի ընտրությունը՝ `.ds-hit`։ Պատմության փոխումը՝ `.ds-swap`։ Դաշտերը՝ Ashot-ի token-ներ։ Զամբյուղ և պատվերներ չբացել։ Ճյուղ `feat/suro-api`, Mariam-ից հետո։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «2 — Suro»։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** Середина `/`, папка `frontend/src/pages/Gateway/`, ветка `feat/suro-api`, после Mariam. Слои Brand gateway `178-48` и Stacked brand gateway `181-89`. Токены движения Ashot, `ds-reveal`, без фиксированной высоты на `main`. Раздел «2 — Suro · главная» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
 
 **Wave 6.** Middle of `/`, folder `frontend/src/pages/Gateway/`, branch `feat/suro-api`, after Mariam. Layers Brand gateway `178-48` and Stacked brand gateway `181-89`. Ashot’s motion tokens, `ds-reveal`, no fixed height on `main`. Section “2 — Suro · home” in [task-wave6.md](../../task-wave6.md). The text below stays.

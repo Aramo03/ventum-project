@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #1 Lead
 
+**Волна 7, последняя.** Доска и смоук к deploy. Экраны не рисовать. Очередь [task-wave7.md](../../task-wave7.md): **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**. Ворота — «Lead не мержит, пока» / «Lead не открывает волну 7, пока» / «Lead не закрывает волну 7, пока», раздел «1 — Lead». Волна 6 закрыта. Текст ниже не стирать.
+
+**Wave 7, last.** Board and the deploy smoke. Do not draw screens. Queue in [task-wave7.md](../../task-wave7.md): **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**. Gates are the “Lead does not merge until” / “Lead does not open Wave 7 until” / “Lead does not close Wave 7 until” lines in section “1 — Lead”. Wave 6 is closed. The text below stays.
+
+**Wave 7, վերջին.** Տախտակ և deploy-ի ստուգում։ Էկրաններ մի նկարիր։ Հերթը [task-wave7.md](../../task-wave7.md)-ում՝ **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**։ Դռները՝ «1 — Lead» բաժնում։ Wave 6-ը փակ է։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** Доска и ворота. Экраны не рисовать. Очередь [task-wave6.md](../../task-wave6.md): **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet → Daniel → Hayk → Artush**. Ворота — «Lead не мержит, пока» / «Lead не открывает волну 6, пока» / «Lead не закрывает волну 6, пока», раздел «1 — Lead». Волна 5 закрыта. Текст ниже не стирать.
 
 **Wave 6.** Board and gates. Do not draw screens. Queue in [task-wave6.md](../../task-wave6.md): **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet → Daniel → Hayk → Artush**. Gates are the “Lead does not merge until” / “Lead does not open Wave 6 until” / “Lead does not close Wave 6 until” lines in section “1 — Lead”. Wave 5 is closed. The text below stays.

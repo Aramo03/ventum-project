@@ -175,7 +175,10 @@ export default function ProductCard({ product, brand }) {
             {note.type === 'ok' ? '✓' : '!'}
           </span>
 
-          <span>{t(note.key)}</span>
+          <span>
+            {t(note.key)}
+            {note.key === 'productCard.signIn' ? ` ${t('productCard.signInNeed')}` : ''}
+          </span>
         </div>
       )}
 
@@ -307,6 +310,7 @@ export default function ProductCard({ product, brand }) {
 
         <div className="product-card__actions">
           {quantity === 0 ? (
+            <>
             <button
               type="button"
               className="product-card__add-button"
@@ -322,6 +326,23 @@ export default function ProductCard({ product, brand }) {
                 t('productCard.addToCart')
               )}
             </button>
+            <div className="product-card__pay">
+              <button
+                type="button"
+                disabled={locked || pending !== null}
+                onClick={handleAddToCart}
+              >
+                {pending === 'add' ? t('productCard.adding') : t('productCard.card')}
+              </button>
+              <button
+                type="button"
+                disabled={locked || pending !== null}
+                onClick={handleAddToCart}
+              >
+                {pending === 'add' ? t('productCard.adding') : t('productCard.cash')}
+              </button>
+            </div>
+            </>
           ) : (
             <div className="product-card__in-cart">
               <span className="product-card__in-cart-label">

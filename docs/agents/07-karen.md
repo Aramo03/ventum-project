@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #7 Karen
 
+**Волна 7.** `/textile`: слайдер hero, если кадров больше одного; гарантии слайдером только ниже 1024; категории слайдером; лента избранных над сеткой; история бренда слайдером, если кадров несколько. Сетка и фильтр остаются. Кнопки и чипы — `.ds-hit`. Смена фильтра — `.ds-swap`. Сырые 64px, 56px и 20px полей заменить токенами. Опт не перекрашивать. Ветка `feat/karen-textile`, после Suro. Раздел «7 — Karen» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
+
+**Wave 7.** `/textile`: slider for the hero when there is more than one frame; assurances slide only below 1024; categories slide; a featured strip above the grid; the brand story slides when it has several frames. The grid and the filter stay. Buttons and chips use `.ds-hit`. A filter change uses `.ds-swap`. Replace raw 64px, 56px, and 20px padding with the tokens. Do not restyle wholesale. Branch `feat/karen-textile`, after Suro. Section “7 — Karen” in [task-wave7.md](../../task-wave7.md). The text below stays.
+
+**Wave 7.** `/textile`. hero-ի սլայդեր, երբ կադրերը մեկից ավելի են. երաշխիքները սահում են միայն 1024-ից ցածր. կատեգորիաները սահում են. ընտրված շերտը ցանցից վերև. ապրանքանիշի պատմությունը սահում է, երբ կադրերը մի քանիսն են։ Ցանցը և ֆիլտրը մնում են։ Կոճակներն ու չիպերը՝ `.ds-hit`։ Ֆիլտրի փոխումը՝ `.ds-swap`։ Հում 64px, 56px և 20px դաշտերը փոխարինել token-ներով։ Մեծածախը չվերաձևել։ Ճյուղ `feat/karen-textile`, Suro-ից հետո։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «7 — Karen»։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** `/textile`, папка `frontend/src/pages/Textile/`, ветка `feat/karen-textile`, после Suro. Секции desktop и mobile; `6-12495` — шапка Mariam; `id="brand-story"`; движение на токенах Ashot. Раздел «7 — Karen · textile» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
 
 **Wave 6.** `/textile`, folder `frontend/src/pages/Textile/`, branch `feat/karen-textile`, after Suro. Desktop and mobile sections; `6-12495` is Mariam’s header; `id="brand-story"`; motion on Ashot’s tokens. Section “7 — Karen · textile” in [task-wave6.md](../../task-wave6.md). The text below stays.

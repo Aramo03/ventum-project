@@ -361,6 +361,23 @@
 }
 
 @media (max-width: 768px) {
+  .textile-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .textile-collection {
+    order: 1;
+  }
+
+  .textile-story {
+    order: 2;
+  }
+
+  .textile-page > .wholesale-block {
+    order: 3;
+  }
+
   .textile-editorial,
   .textile-assurances,
   .textile-categories,

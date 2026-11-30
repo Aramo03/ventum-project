@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #10 Ashot
 
+**Волна 7, первым среди кода.** Слайдер `frontend/src/components/Slider/`, токены `--ds-page-x` и `--ds-section-y`, классы `.ds-hit`, `.ds-result`, `.ds-swap`, образцы на `/design`. Ветка `feat/ashot-ui`, после Lead. Без библиотеки слайдера. Витрины не править. Раздел «10 — Ashot» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
+
+**Wave 7, first of the code.** Slider in `frontend/src/components/Slider/`, tokens `--ds-page-x` and `--ds-section-y`, classes `.ds-hit`, `.ds-result`, `.ds-swap`, samples on `/design`. Branch `feat/ashot-ui`, after Lead. No slider library. Do not edit the storefront. Section “10 — Ashot” in [task-wave7.md](../../task-wave7.md). The text below stays.
+
+**Wave 7, կոդից առաջինը.** Slider՝ `frontend/src/components/Slider/`, token-ներ `--ds-page-x` և `--ds-section-y`, դասեր `.ds-hit`, `.ds-result`, `.ds-swap`, նմուշներ `/design`-ում։ Ճյուղ `feat/ashot-ui`, Lead-ից հետո։ Խանութի էջերը չփոխել։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «10 — Ashot»։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** Первым среди экранов. Оболочка `shell.css`, токены движения, `motion.css`, `useShop()`, `/design` по `6-12117`, ветка `feat/ashot-ui`. `main` с `min-height: min-content`. Живую карточку, рассылку и корзину не собирать. Раздел «10 — Ashot · оболочка, движение и дизайн-система» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
 
 **Wave 6.** First among the screens. Shell `shell.css`, motion tokens, `motion.css`, `useShop()`, `/design` from `6-12117`, branch `feat/ashot-ui`. `main` with `min-height: min-content`. Do not build the live card, newsletter, or cart. Section “10 — Ashot · shell, motion, and design system” in [task-wave6.md](../../task-wave6.md). The text below stays.

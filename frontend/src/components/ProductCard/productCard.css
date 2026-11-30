@@ -145,6 +145,29 @@
     transform var(--ds-duration-fast, 120ms) var(--ds-ease-standard, ease);
 }
 
+.product-card__pay {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.product-card__pay button {
+  min-height: 40px;
+  border: 1px solid var(--ds-action, #65c313);
+  border-radius: 7px;
+  background: #fff;
+  color: #26351e;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.product-card__pay button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
 .product-card__add-button {
   display: flex;
   align-items: center;

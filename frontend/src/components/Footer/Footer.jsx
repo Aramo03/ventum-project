@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { api } from "../../api/client";
+import { useShop } from "../../design/useShop.js";
 import {
   NEWSLETTER_STATES,
   isValidEmail,
@@ -11,9 +12,11 @@ import "./footer.css";
 
 export default function Footer({ shop, t, children }) {
   const { pathname } = useLocation();
+  const routeShop = useShop();
+  const activeShop = shop || routeShop;
   const inputId = useId();
-  const variant = resolveFooterVariant(pathname, shop);
-  const brandName = resolveBrandName(shop);
+  const variant = resolveFooterVariant(pathname, activeShop);
+  const brandName = resolveBrandName(activeShop);
 
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState(NEWSLETTER_STATES.IDLE);
@@ -48,7 +51,9 @@ export default function Footer({ shop, t, children }) {
       await api.post("/api/leads/newsletter/", {
         email: trimmedEmail,
         store:
-          typeof shop === "string" ? shop : shop?.slug || shop?.store || "",
+          typeof activeShop === "string"
+            ? activeShop
+            : activeShop?.slug || activeShop?.store || "",
       });
       setStatus(NEWSLETTER_STATES.SUCCESS);
       setEmail("");
@@ -86,7 +91,7 @@ export default function Footer({ shop, t, children }) {
               <p className="vt-footer__brand">{brandName}</p>
               <p className="vt-footer__tagline">
                 {translate(
-                  "footer.careInEveryThread",
+                  "careInEveryThread",
                   "Հոգածություն ամեն թելում։",
                 )}
               </p>
@@ -171,7 +176,7 @@ export default function Footer({ shop, t, children }) {
           <div className="vt-footer__compact">
             <p className="vt-footer__tagline">
               {translate(
-                "footer.careInEveryThread",
+                "careInEveryThread",
                 "Հոգածություն ամեն թելում։",
               )}
             </p>

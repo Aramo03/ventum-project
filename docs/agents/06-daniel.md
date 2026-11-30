@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #6 Daniel
 
+**Волна 7.** `GET /api/orders/` для JWT, новые сверху, пустой список `200 []`, без токена `401`, чужой счёт `404`. Подвал на `--ds-page-x` / `--ds-section-y`, кнопки `.ds-hit`, ответ рассылки `.ds-result`. Ветка `feat/daniel-footer`, после Ashot. `checkout.py` не открывать. 3000 не добавлять. Раздел «6 — Daniel» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
+
+**Wave 7.** `GET /api/orders/` for the JWT user, newest first, empty is `200 []`, no token is `401`, another user’s bill stays `404`. Footer on the padding tokens, buttons `.ds-hit`, newsletter result `.ds-result`. Branch `feat/daniel-footer`, after Ashot. Do not edit `checkout.py`. Do not add 3000. Section “6 — Daniel” in [task-wave7.md](../../task-wave7.md). The text below stays.
+
+**Wave 7.** `GET /api/orders/` JWT-ի համար, նորերը վերևում, դատարկը `200 []`, առանց token-ի `401`, ուրիշի հաշիվը `404`։ Ստորոտը token-ներով, կոճակները `.ds-hit`, պատասխանը `.ds-result`։ Ճյուղ `feat/daniel-footer`, Ashot-ից հետո։ `checkout.py` չբացել։ 3000 չավելացնել։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «6 — Daniel»։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** Подвал и рассылка, папка `frontend/src/components/Footer/`, ветка `feat/daniel-footer`, после Svet. Store footer, компактный `8-653` / `3-1393`, шесть состояний `65-1209` на токенах. Раздел «6 — Daniel · подвал и рассылка» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
 
 **Wave 6.** Footer and newsletter, folder `frontend/src/components/Footer/`, branch `feat/daniel-footer`, after Svet. Store footer, compact `8-653` / `3-1393`, six states `65-1209` on tokens. Section “6 — Daniel · footer and newsletter” in [task-wave6.md](../../task-wave6.md). The text below stays.

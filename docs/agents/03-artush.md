@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #3 Artush
 
+**Волна 7, последний.** Три JSON. Вынести оставшийся армянский из `Cart.jsx` в `t()`. Добавить ключи счёта, слайдера и покупки. `en` и `ru` — перевод. «Paid» не стоит на возврате Idram и на наличных. Страницы и checkout не править, кроме замены оставшейся строки на `t()`. Перед PR разобрать три файла. Ветка `feat/artush-i18n`, после Hayk. Раздел «3 — Artush» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
+
+**Wave 7, last.** Three JSON files. Move the remaining Armenian out of `Cart.jsx` into `t()`. Add the account, slider, and purchase keys. `en` and `ru` are translations. “Paid” is not used for the Idram return or for cash. Do not edit pages or checkout, except replacing a leftover string with `t()`. Parse the three files before the PR. Branch `feat/artush-i18n`, after Hayk. Section “3 — Artush” in [task-wave7.md](../../task-wave7.md). The text below stays.
+
+**Wave 7, վերջինը.** Երեք JSON։ `Cart.jsx`-ից մնացած հայերենը տեղափոխել `t()`-ի մեջ։ Ավելացնել հաշվի, սլայդերի և գնման բանալիները։ `en`-ը և `ru`-ն թարգմանություն են։ «Paid»-ը չի դրվում Idram-ի վերադարձին և կանխիկին։ Էջերը և checkout-ը չփոխել, բացի մնացած տողի փոխարինումից `t()`-ով։ PR-ից առաջ վերլուծել երեք ֆայլը։ Ճյուղ `feat/artush-i18n`, Hayk-ից հետո։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «3 — Artush»։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** Три JSON, папка `frontend/src/i18n/`, ветка `feat/artush-i18n`, после Hayk. Подписи волны, единая «։» для «Հոգածություն ամեն թելում։», plurals для числа товаров. Перед PR — `json.loads`. Раздел «3 — Artush · подписи» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
 
 **Wave 6.** Three JSON files, folder `frontend/src/i18n/`, branch `feat/artush-i18n`, after Hayk. Wave copy, a single «։» for «Հոգածություն ամեն թելում։», plurals for the item count. Before the PR — `json.loads`. Section “3 — Artush · copy” in [task-wave6.md](../../task-wave6.md). The text below stays.

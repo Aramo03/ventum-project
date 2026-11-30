@@ -1,5 +1,11 @@
 # Agent brief — Wave 3 — #8 Svet
 
+**Волна 7.** Те же слайдеры, что у Karen, на `/baby`, плюс Parent care guide карточками: несколько с 1440, одна ниже 1024. Пусто, загрузка и ошибка остаются текстом, не пустым слайдером. Кнопки и чипы — `.ds-hit`. Смена фильтра — `.ds-swap`. Поля — токены. Diff Textile пустой. Ветка `feat/svet-baby`, после Karen. Раздел «8 — Svet» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
+
+**Wave 7.** The same sliders as Karen on `/baby`, plus the Parent care guide as cards: several from 1440, one below 1024. Empty, loading, and error stay written states, not an empty slider. Buttons and chips use `.ds-hit`. A filter change uses `.ds-swap`. Padding uses the tokens. The Textile diff stays empty. Branch `feat/svet-baby`, after Karen. Section “8 — Svet” in [task-wave7.md](../../task-wave7.md). The text below stays.
+
+**Wave 7.** Նույն սլայդերները, ինչ Karen-ինը, `/baby`-ում, գումարած Parent care guide-ը քարտերով. մի քանիսը 1440-ից, մեկը՝ 1024-ից ցածր։ Դատարկը, բեռնումը և սխալը մնում են գրված վիճակ, ոչ թե դատարկ սլայդեր։ Կոճակներն ու չիպերը՝ `.ds-hit`։ Ֆիլտրի փոխումը՝ `.ds-swap`։ Դաշտերը՝ token-ներ։ Textile-ի diff-ը դատարկ է։ Ճյուղ `feat/svet-baby`, Karen-ից հետո։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «8 — Svet»։ Ներքևի տեքստը մնում է։
+
 **Волна 6.** `/baby`, папка `frontend/src/pages/Baby/`, ветка `feat/svet-baby`, после Karen. Секции включая Parent care guide `6-13287` / `6-13550`, `id="brand-story"`, движение на токенах. Diff Textile пустой. Раздел «8 — Svet · baby» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
 
 **Wave 6.** `/baby`, folder `frontend/src/pages/Baby/`, branch `feat/svet-baby`, after Karen. Sections including Parent care guide `6-13287` / `6-13550`, `id="brand-story"`, motion on tokens. Empty Textile diff. Section “8 — Svet · baby” in [task-wave6.md](../../task-wave6.md). The text below stays.

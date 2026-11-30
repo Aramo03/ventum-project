@@ -11,6 +11,7 @@ import {
 } from './header.js'
 
 import { api, AUTH_CHANGED_EVENT } from '../../api/client'
+import { useShop } from '../../design/useShop.js'
 import { CART_UPDATED_EVENT } from '../../pages/Cart/cart.js'
 
 import './header.css'
@@ -24,8 +25,12 @@ export default function Header() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
+  const shop = useShop()
   const isGateway = pathname === '/'
-  const isBaby = pathname.startsWith('/baby')
+  const isProductPage = pathname.startsWith('/product/')
+  const isCartPage = pathname === '/cart'
+  const isBaby = shop === 'baby' || pathname.startsWith('/baby')
+  const storePath = shop === 'baby' ? '/baby' : shop === 'textile' ? '/textile' : '/'
   const currentNavItems = isBaby ? BABY_NAV_ITEMS : NAV_ITEMS
   const shopPath = shopPathname(pathname)
 
@@ -34,6 +39,8 @@ export default function Header() {
 
   const [query, setQuery] = useState(urlQuery)
   const [cartCount, setCartCount] = useState(null)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
   const languageTransitionInProgress = useRef(false)
   const pendingLanguage = useRef('')
 
@@ -198,7 +205,11 @@ export default function Header() {
         isBaby
           ? 'site-header--baby'
           : 'site-header--textile'
-      } ${isScrolled ? 'is-scrolled' : ''}`}
+      } ${isGateway ? 'site-header--gateway' : ''} ${
+        isProductPage ? 'site-header--product' : ''
+      } ${isCartPage ? 'site-header--checkout' : ''} ${
+        isScrolled ? 'is-scrolled' : ''
+      }`}
     >
       {/* TOP BAR */}
       <div className="site-header__top">
@@ -226,10 +237,20 @@ export default function Header() {
           </div>
 
           <p className="site-header__tagline">
-            {isBaby
-              ? t('header.babyTagline')
-              : t('header.textileTagline')}
+            {isGateway
+              ? t('gateway.identitiesLead')
+              : isBaby
+                ? t('header.babyTagline')
+                : t('header.textileTagline')}
           </p>
+          {isProductPage ? (
+            <p className="site-header__tagline">{t('smallComforts')}</p>
+          ) : null}
+          {isCartPage ? (
+            <p className="site-header__tagline">
+              <Link to={storePath}>{t('continueShopping')}</Link>
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -283,23 +304,36 @@ export default function Header() {
             />
           </form>
 
-          <div
-            className="site-header__languages"
-            role="group"
-            aria-label="Language"
-            style={{ '--language-index': activeLanguageIndex }}
-          >
-            <span className="site-header__language-indicator" aria-hidden="true" />
-            {LANGUAGES.map((language) => (
-              <button
-                key={language.code}
-                type="button"
-                className="site-header__lang"
-                aria-pressed={activeLanguage === language.code}
-                aria-label={`Switch language to ${language.label}`}
-                onClick={() => selectLanguage(language.code)}
+          <div className="site-header__tools">
+            <div
+              className="site-header__languages"
+              role="group"
+              aria-label="Language"
+              style={{ '--language-index': activeLanguageIndex }}
+            >
+              <span className="site-header__language-indicator" aria-hidden="true" />
+              {LANGUAGES.map((language) => (
+                <button
+                  key={language.code}
+                  type="button"
+                  className="site-header__lang"
+                  aria-pressed={activeLanguage === language.code}
+                  aria-label={`Switch language to ${language.label}`}
+                  onClick={() => selectLanguage(language.code)}
+                >
+                  {language.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="site-header__actions">
+              <Link
+                to="/account"
+                className="site-header__account"
+                aria-label={t('pageTitles.account')}
+                title={t('pageTitles.account')}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <circle cx="12" cy="8" r="3.5" />
                   <path d="M5 21c0-4 2.8-6.5 7-6.5s7 2.5 7 6.5" />
                 </svg>
@@ -414,6 +448,21 @@ export default function Header() {
             >
               {t('wholesale')}
             </Link>
+            {isProductPage ? (
+              <>
+                <Link className="site-header__nav-item" to={storePath}>
+                  {t('allProducts')}
+                </Link>
+                <Link className="site-header__nav-item" to={`${storePath}#brand-story`}>
+                  {t('ourStory')}
+                </Link>
+              </>
+            ) : null}
+            {isCartPage ? (
+              <Link className="site-header__nav-item" to={storePath}>
+                {t('continueShopping')}
+              </Link>
+            ) : null}
           </div>
         </div>
       </nav>

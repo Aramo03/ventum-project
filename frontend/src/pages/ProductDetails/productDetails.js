@@ -33,7 +33,7 @@ export function galleryImages(product) {
   if (product?.image) {
     return [{ url: product.image, thumb: product.image, alt: product.name || '' }]
   }
-  return STUDIO
+  return []
 }
 
 export function moneyLabel(price) {

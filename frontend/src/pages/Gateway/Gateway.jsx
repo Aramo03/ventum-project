@@ -55,7 +55,7 @@ function StoryPanel({ store, t }) {
 
   return (
     <section
-      className={`gateway-panel gateway-panel--${story.kind}`}
+      className={`gateway-panel gateway-panel--${story.kind} ds-reveal`}
       data-brand={story.kind}
       aria-labelledby={`gateway-${story.kind}-title`}
     >

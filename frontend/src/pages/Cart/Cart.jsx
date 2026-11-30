@@ -287,40 +287,19 @@ export default function Cart() {
   }
 
   const handleCheckout = async (event) => {
-    event.preventDefault()
-
-    if (!acceptedTerms) return
-
-    const payByCard = delivery === 'yerevan' && payment === 'card'
-
-    if (payByCard) {
-      const problem = cardProblem(card)
-      if (problem) {
-        setError(problem)
-        return
-      }
-    }
+    event?.preventDefault?.()
 
     try {
       setCheckoutLoading(true)
       setError('')
 
-      const code = (i18n.language || 'am').split('-')[0]
+      const code = (i18n.resolvedLanguage || i18n.language || 'am').split('-')[0]
       const language = code === 'hy' ? 'am' : code
-      const data = await startCheckout({
-        payment: payByCard ? 'card' : 'cash',
-        fulfillment: delivery === 'pickup' ? 'pickup' : 'yerevan',
-        ...(language === 'am' || language === 'en' || language === 'ru'
+      const data = await startCheckout(
+        language === 'am' || language === 'en' || language === 'ru'
           ? { language }
-          : {}),
-      })
-
-      if (!payByCard) {
-        setOrderNotice(form.phone.trim())
-        setCart(EMPTY_CART)
-        setCheckoutLoading(false)
-        return
-      }
+          : {},
+      )
 
       const paymentUrl = data?.payment_url
       const fields = data?.fields
@@ -348,9 +327,8 @@ export default function Cart() {
   }
 
   const goodsTotal = Number(cart.total)
-  const deliveryFee = delivery === 'yerevan' ? DELIVERY_FEE : 0
   const payable = (
-    (Number.isFinite(goodsTotal) ? goodsTotal : 0) + deliveryFee
+    Number.isFinite(goodsTotal) ? goodsTotal : 0
   ).toFixed(2)
   const payByCard = delivery === 'yerevan' && payment === 'card'
   const confirmationPhone = form.phone.trim()
@@ -409,6 +387,7 @@ export default function Cart() {
         <section className="vt-status">
           <h2>{t('cartPage.signInTitle')}</h2>
           <p>{t('cartPage.signInMessage')}</p>
+          <p>{t('productCard.signInNeed')}</p>
 
           <Link
             className="vt-button"
@@ -453,9 +432,19 @@ export default function Cart() {
             <h2>{t('cartPage.emptyTitle')}</h2>
             <p>{t('cartPage.emptyMessage')}</p>
 
-            <Link className="vt-button" to="/shop">
+            <Link className="vt-button" to="/">
               Շարունակել գնումները
             </Link>
+            <button
+              type="button"
+              className="vt-button"
+              onClick={handleCheckout}
+              disabled={checkoutLoading}
+            >
+              {checkoutLoading
+                ? t('cartPage.processing')
+                : t('cartPage.checkout')}
+            </button>
           </section>
         )}
 
@@ -532,8 +521,17 @@ export default function Cart() {
                           {item.name || sku}
                         </strong>
 
+                        <span>{sku}</span>
+
+                        {item.store ? <span>{item.store}</span> : null}
+
                         <span>
                           {item.price}{' '}
+                          {t('checkout.currency')}
+                        </span>
+
+                        <span>
+                          {item.line_total ?? item.price}{' '}
                           {t('checkout.currency')}
                         </span>
                       </div>
@@ -606,7 +604,6 @@ export default function Cart() {
                       value={form.firstName}
                       onChange={handleChange}
                       placeholder="Անուն"
-                      required
                     />
                   </label>
 
@@ -617,7 +614,6 @@ export default function Cart() {
                       value={form.lastName}
                       onChange={handleChange}
                       placeholder="Ազգանուն"
-                      required
                     />
                   </label>
 
@@ -629,7 +625,6 @@ export default function Cart() {
                       value={form.phone}
                       onChange={handleChange}
                       placeholder="+374 00 000 000"
-                      required
                     />
                   </label>
 
@@ -641,7 +636,6 @@ export default function Cart() {
                       value={form.email}
                       onChange={handleChange}
                       placeholder="email@example.com"
-                      required
                     />
                   </label>
                 </div>
@@ -685,7 +679,7 @@ export default function Cart() {
                     <span>
                       <strong>Առաքում Երևանում</strong>
                       <small>
-                        3,000 ֏ · 2-3 աշխատանքային օր
+                        2-3 աշխատանքային օր
                       </small>
                     </span>
                   </label>
@@ -728,7 +722,6 @@ export default function Cart() {
                           value={form.address}
                           onChange={handleChange}
                           placeholder="Աբովյան փողոց, շենք 24"
-                          required
                         />
                       </label>
 
@@ -750,7 +743,6 @@ export default function Cart() {
                           value={form.city}
                           onChange={handleChange}
                           placeholder="Երևան"
-                          required
                         />
                       </label>
 
@@ -766,7 +758,7 @@ export default function Cart() {
                     </div>
 
                     <p className="checkout-callout">
-                      Առաքման արժեքը՝ 3,000 ֏ · 2-3 աշխատանքային օր
+                      2-3 աշխատանքային օր
                     </p>
                   </>
                 ) : (
@@ -867,7 +859,6 @@ export default function Cart() {
                         value={card.number}
                         onChange={handleCardChange}
                         placeholder="0000 0000 0000 0000"
-                        required
                       />
                     </label>
 
@@ -880,7 +871,6 @@ export default function Cart() {
                         value={card.expiry}
                         onChange={handleCardChange}
                         placeholder="ԱԱ/ՏՏ"
-                        required
                       />
                     </label>
 
@@ -893,7 +883,6 @@ export default function Cart() {
                         value={card.cvc}
                         onChange={handleCardChange}
                         placeholder="000"
-                        required
                       />
                     </label>
 
@@ -905,7 +894,6 @@ export default function Cart() {
                         value={card.name}
                         onChange={handleCardChange}
                         placeholder="ANUN AZGANUN"
-                        required
                       />
                     </label>
                   </div>
@@ -973,15 +961,6 @@ export default function Cart() {
                 </strong>
               </div>
 
-              <div className="checkout-summary__line">
-                <span>Առաքում</span>
-                <strong>
-                  {delivery === 'yerevan'
-                    ? `3000.00 ${t('checkout.currency')}`
-                    : 'Անվճար'}
-                </strong>
-              </div>
-
               <div className="checkout-summary__total">
                 <span>Ընդհանուր</span>
                 <strong>
@@ -996,7 +975,6 @@ export default function Cart() {
                   onChange={(event) =>
                     setAcceptedTerms(event.target.checked)
                   }
-                  required
                 />
 
                 <span>
@@ -1008,16 +986,11 @@ export default function Cart() {
               <button
                 type="submit"
                 className="checkout-submit"
-                disabled={
-                  checkoutLoading ||
-                  cart.items.length === 0
-                }
+                disabled={checkoutLoading}
               >
                 {checkoutLoading
                   ? t('cartPage.processing')
-                  : payByCard
-                    ? 'Անցնել վճարման'
-                    : 'Հաստատել պատվերը'}
+                  : 'Անցնել վճարման'}
 
                 <span>→</span>
               </button>
