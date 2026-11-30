@@ -65,9 +65,6 @@ class CheckoutView(APIView):
                 amount += line_total
                 order_lines.append((product, qty, price, line_total))
 
-            if fulfillment == "yerevan":
-                amount += Decimal("3000.00")
-
             order = Order.objects.create(
                 user=request.user,
                 bill_no=f"VNT-TMP-{uuid4().hex}",
