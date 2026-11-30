@@ -123,10 +123,19 @@ html.is-language-transitioning #root *:not(.site-header__languages):not(.site-he
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    filter var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard),
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard);
 }
 
 .vt-button:hover {
   filter: brightness(0.96);
+}
+
+.vt-button:active:not(:disabled) {
+  transform: scale(var(--ds-motion-scale));
 }
 
 .vt-button:disabled {
