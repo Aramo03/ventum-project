@@ -1,5 +1,11 @@
+
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -10,6 +16,7 @@ import {
   shopPathname,
 } from './header.js'
 
+import Slider from './Slider'
 import { api, AUTH_CHANGED_EVENT } from '../../api/client'
 import { useShop } from '../../design/useShop.js'
 import { CART_UPDATED_EVENT } from '../../pages/Cart/cart.js'
@@ -17,7 +24,21 @@ import { CART_UPDATED_EVENT } from '../../pages/Cart/cart.js'
 import './header.css'
 
 const TOKEN_KEY = 'ventum_access_token'
-const LANGUAGE_FADE_MS = 150
+
+function getCssDurationMs(element, tokenName) {
+  const value = window
+    .getComputedStyle(element)
+    .getPropertyValue(tokenName)
+    .trim()
+
+  const match = value.match(/^([\d.]+)(ms|s)$/)
+
+  if (!match) return 0
+
+  const duration = Number(match[1])
+
+  return match[2] === 's' ? duration * 1000 : duration
+}
 
 export default function Header() {
   const { t, i18n } = useTranslation()
@@ -26,11 +47,19 @@ export default function Header() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const shop = useShop()
+
   const isGateway = pathname === '/'
   const isProductPage = pathname.startsWith('/product/')
   const isCartPage = pathname === '/cart'
   const isBaby = shop === 'baby' || pathname.startsWith('/baby')
-  const storePath = shop === 'baby' ? '/baby' : shop === 'textile' ? '/textile' : '/'
+
+  const storePath =
+    shop === 'baby'
+      ? '/baby'
+      : shop === 'textile'
+        ? '/textile'
+        : '/'
+
   const currentNavItems = isBaby ? BABY_NAV_ITEMS : NAV_ITEMS
   const shopPath = shopPathname(pathname)
 
@@ -41,13 +70,22 @@ export default function Header() {
   const [cartCount, setCartCount] = useState(null)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+
   const languageTransitionInProgress = useRef(false)
   const pendingLanguage = useRef('')
 
-  const activeLanguage = knownLanguage(i18n.resolvedLanguage || i18n.language)
+  const mobileToggleRef = useRef(null)
+  const mobileMenuRef = useRef(null)
+
+  const activeLanguage = knownLanguage(
+    i18n.resolvedLanguage || i18n.language,
+  )
+
   const activeLanguageIndex = Math.max(
     0,
-    LANGUAGES.findIndex((language) => language.code === activeLanguage),
+    LANGUAGES.findIndex(
+      (language) => language.code === activeLanguage,
+    ),
   )
 
   // SCROLL EFFECT
@@ -105,6 +143,35 @@ export default function Header() {
     }
   }, [pathname])
 
+  // MOBILE MENU: ESCAPE AND FOCUS
+  useEffect(() => {
+    if (!isMobileNavOpen) {
+      if (mobileMenuRef.current?.contains(document.activeElement)) {
+        mobileToggleRef.current?.focus()
+      }
+
+      return
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setIsMobileNavOpen(false)
+        mobileToggleRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isMobileNavOpen])
+
+  function closeMobileMenu() {
+    setIsMobileNavOpen(false)
+    mobileToggleRef.current?.focus()
+  }
+
   // SEARCH
   function writeShopQuery(value) {
     const next = new URLSearchParams(searchParams)
@@ -139,6 +206,7 @@ export default function Header() {
       : translated
   }
 
+  // CATEGORY QUERY
   function categoryTo(slug) {
     const next = new URLSearchParams(searchParams)
     next.set('category', slug)
@@ -149,29 +217,51 @@ export default function Header() {
     }
   }
 
+  // LANGUAGE SWITCH
   async function selectLanguage(code) {
     const next = knownLanguage(code)
 
     if (!next) return
 
-    const current = knownLanguage(i18n.resolvedLanguage || i18n.language)
-    if (!languageTransitionInProgress.current && next === current) return
+    const current = knownLanguage(
+      i18n.resolvedLanguage || i18n.language,
+    )
+
+    if (
+      !languageTransitionInProgress.current &&
+      next === current
+    ) {
+      return
+    }
 
     pendingLanguage.current = next
+
     if (languageTransitionInProgress.current) return
 
     languageTransitionInProgress.current = true
+
     const root = document.documentElement
+
     const reducedMotion = window.matchMedia
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches
       : false
 
     try {
       if (!reducedMotion) {
-        root.classList.add('is-language-transitioning')
-        await new Promise((resolve) =>
-          window.setTimeout(resolve, LANGUAGE_FADE_MS),
+        const duration = getCssDurationMs(
+          root,
+          '--ds-duration-base',
         )
+
+        if (duration > 0) {
+          root.classList.add('is-language-transitioning')
+
+          await new Promise((resolve) => {
+            window.setTimeout(resolve, duration)
+          })
+        }
       }
 
       while (pendingLanguage.current) {
@@ -181,15 +271,18 @@ export default function Header() {
         try {
           localStorage.setItem('i18nextLng', target)
         } catch {
-          /* the switcher still changes the current view */
+          // Language switch still works without localStorage.
         }
 
-        const active = knownLanguage(i18n.resolvedLanguage || i18n.language)
+        const active = knownLanguage(
+          i18n.resolvedLanguage || i18n.language,
+        )
+
         if (target !== active) {
           try {
             await i18n.changeLanguage(target)
           } catch {
-            /* keep the current language visible if a change cannot complete */
+            // Keep the current language if switching fails.
           }
         }
       }
@@ -217,7 +310,7 @@ export default function Header() {
           <div className="site-header__switch">
             <Link
               to="/textile"
-              className={`site-header__switch-item ${
+              className={`site-header__switch-item ds-hit ${
                 !isBaby ? 'is-active' : ''
               }`}
             >
@@ -227,7 +320,7 @@ export default function Header() {
 
             <Link
               to="/baby"
-              className={`site-header__switch-item ${
+              className={`site-header__switch-item ds-hit ${
                 isBaby ? 'is-active' : ''
               }`}
             >
@@ -243,28 +336,41 @@ export default function Header() {
                 ? t('header.babyTagline')
                 : t('header.textileTagline')}
           </p>
-          {isProductPage ? (
-            <p className="site-header__tagline">{t('smallComforts')}</p>
-          ) : null}
-          {isCartPage ? (
+
+          {isProductPage && (
             <p className="site-header__tagline">
-              <Link to={storePath}>{t('continueShopping')}</Link>
+              {t('smallComforts')}
             </p>
-          ) : null}
+          )}
+
+          {isCartPage && (
+            <p className="site-header__tagline">
+              <Link to={storePath}>
+                {t('continueShopping')}
+              </Link>
+            </p>
+          )}
         </div>
       </div>
 
       {/* MAIN HEADER */}
       <div className="site-header__main">
         <div className="site-header__main-inner">
-
           {/* BRAND */}
           <Link
-            to={isGateway ? '/' : isBaby ? '/baby' : '/textile'}
+            to={
+              isGateway
+                ? '/'
+                : isBaby
+                  ? '/baby'
+                  : '/textile'
+            }
             className="site-header__brand"
           >
             <strong>VENTUM</strong>
-            {!isGateway && <span>{isBaby ? 'BABY' : 'textile'}</span>}
+            {!isGateway && (
+              <span>{isBaby ? 'BABY' : 'textile'}</span>
+            )}
           </Link>
 
           {/* SEARCH */}
@@ -305,35 +411,55 @@ export default function Header() {
           </form>
 
           <div className="site-header__tools">
+            {/* LANGUAGES */}
             <div
               className="site-header__languages"
               role="group"
               aria-label="Language"
-              style={{ '--language-index': activeLanguageIndex }}
+              style={{
+                '--language-index': activeLanguageIndex,
+              }}
             >
-              <span className="site-header__language-indicator" aria-hidden="true" />
+              <span
+                className="site-header__language-indicator"
+                aria-hidden="true"
+              />
+
               {LANGUAGES.map((language) => (
                 <button
                   key={language.code}
                   type="button"
-                  className="site-header__lang"
-                  aria-pressed={activeLanguage === language.code}
+                  className="site-header__lang ds-hit"
+                  aria-pressed={
+                    activeLanguage === language.code
+                  }
                   aria-label={`Switch language to ${language.label}`}
-                  onClick={() => selectLanguage(language.code)}
+                  onClick={() =>
+                    selectLanguage(language.code)
+                  }
                 >
                   {language.label}
                 </button>
               ))}
             </div>
 
+            {/* ACCOUNT AND CART */}
             <div className="site-header__actions">
               <Link
                 to="/account"
-                className="site-header__account"
+                className="site-header__account ds-hit"
                 aria-label={t('pageTitles.account')}
                 title={t('pageTitles.account')}
               >
-                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="21"
+                  height="21"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
+                >
                   <circle cx="12" cy="8" r="3.5" />
                   <path d="M5 21c0-4 2.8-6.5 7-6.5s7 2.5 7 6.5" />
                 </svg>
@@ -341,7 +467,7 @@ export default function Header() {
 
               <Link
                 to="/cart"
-                className="site-header__cart"
+                className="site-header__cart ds-hit"
                 aria-label={`${t('cart')} ${cartCount ?? ''}`}
                 title={t('cart')}
               >
@@ -361,7 +487,10 @@ export default function Header() {
                 </svg>
 
                 {cartCount !== null && (
-                  <span className="site-header__cart-count">
+                  <span
+                    key={cartCount}
+                    className="ds-swap site-header__cart-count"
+                  >
                     {cartCount}
                   </span>
                 )}
@@ -377,12 +506,13 @@ export default function Header() {
         aria-label="Main navigation"
       >
         <div className="site-header__nav-inner">
-
           {/* MOBILE TOGGLE */}
           <button
+            ref={mobileToggleRef}
             type="button"
-            className="site-header__mobile-toggle"
+            className="site-header__mobile-toggle ds-hit"
             aria-expanded={isMobileNavOpen}
+            aria-controls="site-header-category-menu"
             onClick={() =>
               setIsMobileNavOpen((previous) => !previous)
             }
@@ -424,45 +554,72 @@ export default function Header() {
 
           {/* CATEGORY LINKS */}
           <div
+            ref={mobileMenuRef}
+            id="site-header-category-menu"
             className={`site-header__category-list ${
               isMobileNavOpen ? 'is-open' : ''
             }`}
+            aria-hidden={
+              window.matchMedia &&
+              window.matchMedia('(max-width: 767px)').matches
+                ? !isMobileNavOpen
+                : undefined
+            }
           >
-            {currentNavItems.map((item) => (
-              <Link
-                key={item.key}
-                to={categoryTo(item.slug)}
-                className={`site-header__nav-item${
-                  activeCategory === item.slug
-                    ? ' is-active'
-                    : ''
-                }`}
-              >
-                {navLabel(item)}
-              </Link>
-            ))}
+            <Slider className="site-header__category-slider">
+              {currentNavItems.map((item) => (
+                <Link
+                  key={item.key}
+                  to={categoryTo(item.slug)}
+                  className={`site-header__nav-item ds-hit${
+                    activeCategory === item.slug
+                      ? ' is-active'
+                      : ''
+                  }`}
+                  onClick={closeMobileMenu}
+                >
+                  {navLabel(item)}
+                </Link>
+              ))}
+            </Slider>
 
             <Link
               to={`${shopPath}#wholesale`}
-              className="site-header__wholesale"
+              className="site-header__wholesale ds-hit"
+              onClick={closeMobileMenu}
             >
               {t('wholesale')}
             </Link>
-            {isProductPage ? (
+
+            {isProductPage && (
               <>
-                <Link className="site-header__nav-item" to={storePath}>
+                <Link
+                  className="site-header__nav-item ds-hit"
+                  to={storePath}
+                  onClick={closeMobileMenu}
+                >
                   {t('allProducts')}
                 </Link>
-                <Link className="site-header__nav-item" to={`${storePath}#brand-story`}>
+
+                <Link
+                  className="site-header__nav-item ds-hit"
+                  to={`${storePath}#brand-story`}
+                  onClick={closeMobileMenu}
+                >
                   {t('ourStory')}
                 </Link>
               </>
-            ) : null}
-            {isCartPage ? (
-              <Link className="site-header__nav-item" to={storePath}>
+            )}
+
+            {isCartPage && (
+              <Link
+                className="site-header__nav-item ds-hit"
+                to={storePath}
+                onClick={closeMobileMenu}
+              >
                 {t('continueShopping')}
               </Link>
-            ) : null}
+            )}
           </div>
         </div>
       </nav>

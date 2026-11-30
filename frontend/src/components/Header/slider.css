@@ -1,0 +1,63 @@
+
+.category-slider {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.category-slider__track {
+  display: flex;
+  width: max-content;
+  animation: category-scroll 45s linear infinite;
+  will-change: transform;
+}
+
+.category-slider__group {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 28px;
+  padding-right: 28px;
+  white-space: nowrap;
+}
+
+/* Կանգնում է մկնիկը պահելիս */
+.category-slider:hover .category-slider__track,
+.category-slider:focus-within .category-slider__track {
+  animation-play-state: paused;
+}
+
+@keyframes category-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Փոքր էկրաններ */
+@media (max-width: 768px) {
+  .category-slider__group {
+    gap: 20px;
+    padding-right: 20px;
+  }
+
+  .category-slider__track {
+    animation-duration: 55s;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .category-slider__track {
+    animation: none;
+    transform: none;
+  }
+
+  .category-slider {
+    overflow-x: auto;
+  }
+}
