@@ -97,10 +97,10 @@
     "contactTitle": "Contact",
     "payments": "Payment marks",
     "newsletterEmail": "Email",
-    "newsletterPlaceholder": "Your email",
+    "newsletterPlaceholder": "Your email address",
     "newsletterInvalid": "Enter a valid email address.",
     "newsletterSubmit": "Subscribe",
-    "newsletterSuccess": "The subscription is complete.",
+    "newsletterSuccess": "Subscription complete",
     "wholesaleTitle": "Wholesale",
     "wholesaleName": "Name",
     "wholesalePhone": "Phone",
@@ -113,6 +113,11 @@
   },
   "common": {
     "loading": "Loading..."
+  },
+  "catalogState": {
+    "errorTitle": "Failed to load",
+    "errorText": "Check your internet connection and try again",
+    "errorAction": "Try again"
   },
   "productCard": {
     "addToCart": "Add to cart",
@@ -141,6 +146,22 @@
     "retry": "Try again"
   },
   "textile": {
+    "title": "Ventum Textile",
+    "allCategories": "All",
+    "loading": "Loading...",
+    "empty": "No results found",
+    "emptyText": "Try changing your search term or category.",
+    "error": "Network error. Failed to load data.",
+    "currency": "AMD",
+    "addToCart": "Add to cart",
+    "cartSuccess": "Added to cart",
+    "cartSignIn": "Sign in required",
+    "heroTitle": "Woven for quiet, sunlit mornings",
+    "heroText": "Linen and cotton for a slower start to the day.",
+    "quote": "Quality you feel at the very first touch",
+    "collectionTitle": "The Gentle Collection",
+    "noteTitle": "A slower note on linen for your bedside",
+    "noteText": "Soft cloth, quiet colours, and mornings that take their time."
   "heroEyebrow": "VENTUM TEXTILE · NATURAL HOME SANCTUARY",
     "heroTitle": "Woven for quiet, sunlit mornings.",
     "heroSubtitle": "Experience breathable organic cottons, artisanal weaves, and timeless textures crafted to bring effortless serenity to every corner of your home.",
@@ -257,14 +278,16 @@
   "baby": {
     "loading": "Loading Baby products...",
     "error": "Failed to load products. Please try again.",
-    "empty": "No Baby products available at the moment.",
+    "empty": "No products found",
+    "emptyText": "Try selecting a different category.",
+    "categories": "Categories",
     "products": "Our Products",
     "addToCart": "Add to cart",
     "cartAdding": "Adding...",
     "cartSuccess": "Product added to cart.",
     "cartSignIn": "Please sign in to add items to your cart.",
     "cartError": "Failed to add product to cart.",
-    "allCategories": "All",
+    "allCategories": "All categories",
     "heroTitle": "Big love for the littlest people",
     "heroText": "Soft cotton for quiet naps, first mornings, and small hands.",
     "favoritesTitle": "Little Favorites",
@@ -476,5 +499,19 @@
     "total": "Total",
     "processing": "Processing…",
     "checkout": "Checkout"
-  }
+  },
+  
+  "smallComforts": "Little comforts. Made with love.",
+  "allProducts": "All products",
+  "ourStory": "Our story",
+  "continueShopping": "Continue shopping",
+  "careInEveryThread": "Care in every thread.",
+  "yourOrder": "Your order",
+  "addToCart": "Add to cart",
+  "productDescription": "Product description",
+  "productCount_one": "{{count}} product",
+  "productCount_few": "{{count}} products",
+  "productCount_many": "{{count}} products",
+  "productCount_other": "{{count}} products"
+
 }
