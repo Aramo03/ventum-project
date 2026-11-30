@@ -1,4 +1,91 @@
-# Ventum — Wave 5
+# Ventum — Wave 7 (последняя, к deploy)
+
+**Подробно:** [task-wave7.md](task-wave7.md)  
+**Экран волны 6, закрыт:** [task-wave6.md](task-wave6.md)  
+**Экран волны 5, закрыт:** [task-wave5.md](task-wave5.md)  
+**Экран волны 4, закрыт:** [task-wave4.md](task-wave4.md)  
+**Покупка, контракт волны 3:** [task-wave3.md](task-wave3.md)  
+**Git:** [CONTRIBUTING.md](CONTRIBUTING.md)  
+**Доска Lead:** [docs/zones/lead/README.md](docs/zones/lead/README.md)
+
+Текущая работа — последняя волна. Закрыть дыры покупки и довести движение до deploy: слайдер без библиотеки, список заказов, наличные без Idram, карта только через Idram, сумма без 3000 ֏, hover и active на каждой кнопке, движение результата клика, reduced motion. Один кусок на ученика. Волна 6 закрыта. Ветки прежние. В `main` не пушить. Postgres не поднимать. Номер карты не хранить.
+
+| # | Имя | Ветка | Зона | Агент |
+|---|-----|--------|------|--------|
+| 1 | Lead | `feat/lead` | Доска волны 7. Экраны не рисует. Смоук к deploy | [01-lead.md](docs/agents/01-lead.md) |
+| 2 | Suro | `feat/suro-api` | Середина `/`: рассказы слайдером ниже 1440 | [02-suro.md](docs/agents/02-suro.md) |
+| 3 | Artush | `feat/artush-i18n` | Ключи счёта, слайдера и покупки в трёх JSON | [03-artush.md](docs/agents/03-artush.md) |
+| 4 | Hayk | `feat/hayk-gateway` | checkout без 3000, `/cart` без карты, история на `/account` | [04-hayk.md](docs/agents/04-hayk.md) |
+| 5 | Mariam | `feat/mariam-header` | Шапка: `.ds-hit`, счётчик, слайдер категорий | [05-mariam.md](docs/agents/05-mariam.md) |
+| 6 | Daniel | `feat/daniel-footer` | `GET /api/orders/` и подвал на токенах | [06-daniel.md](docs/agents/06-daniel.md) |
+| 7 | Karen | `feat/karen-textile` | `/textile`: слайдеры рядов, сетка остаётся | [07-karen.md](docs/agents/07-karen.md) |
+| 8 | Svet | `feat/svet-baby` | `/baby`: те же слайдеры и Parent care guide | [08-svet.md](docs/agents/08-svet.md) |
+| 9 | Vach | `feat/vach-catalog` | Галерея-слайдер, Card и Cash только в корзину | [09-vach.md](docs/agents/09-vach.md) |
+| 10 | Ashot | `feat/ashot-ui` | `Slider`, `--ds-page-x`, `--ds-section-y`, `.ds-hit` | [10-ashot.md](docs/agents/10-ashot.md) |
+
+Очередь merge: **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**.
+
+## English
+
+**Detail:** [task-wave7.md](task-wave7.md). **Wave 6 screens, closed:** [task-wave6.md](task-wave6.md). **Wave 5 screens, closed:** [task-wave5.md](task-wave5.md). **Wave 4 screens, closed:** [task-wave4.md](task-wave4.md). **Wave 3 purchase contract:** [task-wave3.md](task-wave3.md). **Git:** [CONTRIBUTING.md](CONTRIBUTING.md). **Lead board:** [docs/zones/lead/README.md](docs/zones/lead/README.md).
+
+The current work is the last wave: close the purchase holes and finish motion so the shop can be deployed. Slider with no library, order list, cash without Idram, card only through Idram, amount with no 3000 ֏, hover and active on every button, a moving result after the click, reduced motion. One piece per student. Wave 6 is closed. Branches stay. Do not push `main`. Do not start Postgres. Do not store a card number.
+
+| # | Name | Branch | Zone | Agent |
+|---|------|--------|------|--------|
+| 1 | Lead | `feat/lead` | Wave 7 board. Does not draw. Deploy smoke | [01-lead.md](docs/agents/01-lead.md) |
+| 2 | Suro | `feat/suro-api` | Middle of `/`: stories slide below 1440 | [02-suro.md](docs/agents/02-suro.md) |
+| 3 | Artush | `feat/artush-i18n` | Account, slider, and purchase keys in three JSON files | [03-artush.md](docs/agents/03-artush.md) |
+| 4 | Hayk | `feat/hayk-gateway` | Checkout without 3000, cart without a card form, history on `/account` | [04-hayk.md](docs/agents/04-hayk.md) |
+| 5 | Mariam | `feat/mariam-header` | Header: `.ds-hit`, bag count, category slider | [05-mariam.md](docs/agents/05-mariam.md) |
+| 6 | Daniel | `feat/daniel-footer` | `GET /api/orders/` and footer on the tokens | [06-daniel.md](docs/agents/06-daniel.md) |
+| 7 | Karen | `feat/karen-textile` | `/textile`: row sliders, grid stays | [07-karen.md](docs/agents/07-karen.md) |
+| 8 | Svet | `feat/svet-baby` | `/baby`: the same sliders and Parent care guide | [08-svet.md](docs/agents/08-svet.md) |
+| 9 | Vach | `feat/vach-catalog` | Gallery slider, Card and Cash only add to cart | [09-vach.md](docs/agents/09-vach.md) |
+| 10 | Ashot | `feat/ashot-ui` | `Slider`, `--ds-page-x`, `--ds-section-y`, `.ds-hit` | [10-ashot.md](docs/agents/10-ashot.md) |
+
+Merge queue: **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**.
+
+## Հայերեն
+
+**Մանրամասն՝** [task-wave7.md](task-wave7.md)։ **Wave 6-ի էկրանները, փակ են՝** [task-wave6.md](task-wave6.md)։ **Wave 5-ի էկրանները, փակ են՝** [task-wave5.md](task-wave5.md)։ **Wave 4-ի էկրանները, փակ են՝** [task-wave4.md](task-wave4.md)։ **Wave 3-ի գնման պայմանագիր՝** [task-wave3.md](task-wave3.md)։ **Git՝** [CONTRIBUTING.md](CONTRIBUTING.md)։ **Տախտակ՝** [docs/zones/lead/README.md](docs/zones/lead/README.md)։
+
+Ընթացիկ աշխատանքը վերջին ալիքն է. փակել գնման անցքերը և շարժումը հասցնել deploy-ի։ Սլայդեր առանց գրադարանի, պատվերների ցանկ, կանխիկ առանց Idram-ի, քարտ միայն Idram-ով, գումար առանց 3000 ֏, hover և active ամեն կոճակին, կտտոցից հետո շարժվող արդյունք, reduced motion։ Մեկ կտոր ամեն աշակերտի։ Wave 6-ը փակ է։ Ճյուղերը նույնն են։ `main` չpush անել։ Postgres չբարձրացնել։ Քարտի համարը չպահել։
+
+| # | Անուն | Ճյուղ | Գոտի | Գործակալ |
+|---|------|--------|------|-----------|
+| 1 | Lead | `feat/lead` | Wave 7-ի տախտակ։ Էկրաններ չի նկարում։ Deploy-ի ստուգում | [01-lead.md](docs/agents/01-lead.md) |
+| 2 | Suro | `feat/suro-api` | `/`-ի մեջտեղը. պատմությունները սլայդեր են 1440-ից ցածր | [02-suro.md](docs/agents/02-suro.md) |
+| 3 | Artush | `feat/artush-i18n` | Հաշվի, սլայդերի և գնման բանալիները երեք JSON-ում | [03-artush.md](docs/agents/03-artush.md) |
+| 4 | Hayk | `feat/hayk-gateway` | checkout առանց 3000-ի, `/cart` առանց քարտի, պատմություն `/account`-ում | [04-hayk.md](docs/agents/04-hayk.md) |
+| 5 | Mariam | `feat/mariam-header` | Գլխամաս՝ `.ds-hit`, հաշվիչ, կատեգորիաների սլայդեր | [05-mariam.md](docs/agents/05-mariam.md) |
+| 6 | Daniel | `feat/daniel-footer` | `GET /api/orders/` և ստորոտ token-ներով | [06-daniel.md](docs/agents/06-daniel.md) |
+| 7 | Karen | `feat/karen-textile` | `/textile`. շարքերի սլայդերներ, ցանցը մնում է | [07-karen.md](docs/agents/07-karen.md) |
+| 8 | Svet | `feat/svet-baby` | `/baby`. նույն սլայդերները և Parent care guide | [08-svet.md](docs/agents/08-svet.md) |
+| 9 | Vach | `feat/vach-catalog` | Պատկերասրահ-սլայդեր, Card և Cash միայն զամբյուղ | [09-vach.md](docs/agents/09-vach.md) |
+| 10 | Ashot | `feat/ashot-ui` | `Slider`, `--ds-page-x`, `--ds-section-y`, `.ds-hit` | [10-ashot.md](docs/agents/10-ashot.md) |
+
+Merge-ի հերթը՝ **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**։
+
+---
+
+# Архив — Wave 6 (закрыта)
+
+**Подробно:** [task-wave6.md](task-wave6.md)
+
+Очередь была: **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet → Daniel → Hayk → Artush**. Оба файла Figma, оболочка, движение. Этой таблицей не открывается.
+
+## English
+
+**Detail:** [task-wave6.md](task-wave6.md). Queue was **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet → Daniel → Hayk → Artush**. Closed. Do not reopen.
+
+## Հայերեն
+
+**Մանրամասն՝** [task-wave6.md](task-wave6.md)։ Հերթը եղել է **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet → Daniel → Hayk → Artush**։ Փակ է։ Նորից չբացել։
+
+---
+
+# Архив — Wave 5 (закрыта)
 
 **Подробно:** [task-wave5.md](task-wave5.md)  
 **Экран волны 4, закрыт:** [task-wave4.md](task-wave4.md)  
@@ -6,7 +93,7 @@
 **Git:** [CONTRIBUTING.md](CONTRIBUTING.md)  
 **Доска Lead:** [docs/zones/lead/README.md](docs/zones/lead/README.md)
 
-Текущая работа — полный кадр Figma: главная, дизайн-система, Textile и Baby, desktop и mobile. Один кусок на ученика. Волна 4 закрыта. Волна 3 не закрыта: корзина, заказ, Idram и письмо остаются контрактом. Ветки прежние. В `main` не пушить.
+Волна 5 закрыта: полный кадр Figma — главная, дизайн-система, Textile и Baby, desktop и mobile. Один кусок на ученика. Волна 4 закрыта. Волна 3 не закрыта этой волной. Ветки прежние. В `main` не пушить.
 
 Макет: [страница Untitled](https://www.figma.com/design/0eqS5GfJPjqqiUD2uLVCPK/Untitled?node-id=0-1).
 
@@ -29,7 +116,7 @@
 
 **Detail:** [task-wave5.md](task-wave5.md). **Wave 4 screens, closed:** [task-wave4.md](task-wave4.md). **Wave 3 purchase contract:** [task-wave3.md](task-wave3.md). **Git:** [CONTRIBUTING.md](CONTRIBUTING.md). **Lead board:** [docs/zones/lead/README.md](docs/zones/lead/README.md).
 
-The current work is the full Figma frame: home, the design system, Textile, and Baby, desktop and mobile. One piece per student. Wave 4 is closed. Wave 3 is not closed: the cart, the order, Idram, and the shop email stay the contract. Branches stay. Do not push `main`.
+Wave 5 is closed: the full Figma frame — home, the design system, Textile, and Baby, desktop and mobile. One piece per student. Wave 4 is closed. Wave 3 is not closed by this wave. Branches stay. Do not push `main`.
 
 Design: [Untitled page](https://www.figma.com/design/0eqS5GfJPjqqiUD2uLVCPK/Untitled?node-id=0-1).
 
@@ -52,7 +139,7 @@ Merge queue: **Lead → Ashot → Vach → Mariam → Suro → Karen → Svet �
 
 **Մանրամասն՝** [task-wave5.md](task-wave5.md)։ **Wave 4-ի էկրանները, փակ են՝** [task-wave4.md](task-wave4.md)։ **Wave 3-ի գնման պայմանագիր՝** [task-wave3.md](task-wave3.md)։ **Git՝** [CONTRIBUTING.md](CONTRIBUTING.md)։ **Տախտակ՝** [docs/zones/lead/README.md](docs/zones/lead/README.md)։
 
-Ընթացիկ աշխատանքը Figma-ի լրիվ կադրն է՝ գլխավոր, դիզայն-համակարգ, Textile և Baby, desktop և mobile։ Մեկ կտոր ամեն աշակերտի։ Wave 4-ը փակ է։ Wave 3-ը փակ չէ. զամբյուղը, պատվերը, Idram-ը և նամակը մնում են պայմանագիր։ Ճյուղերը նույնն են։ `main` չpush անել։
+Wave 5-ը փակ է. Figma-ի լրիվ կադրը՝ գլխավոր, դիզայն-համակարգ, Textile և Baby, desktop և mobile։ Մեկ կտոր ամեն աշակերտի։ Wave 4-ը փակ է։ Wave 3-ը այս ալիքով չի փակվում։ Ճյուղերը նույնն են։ `main` չpush անել։
 
 Մակետ՝ [Untitled էջ](https://www.figma.com/design/0eqS5GfJPjqqiUD2uLVCPK/Untitled?node-id=0-1)։
 

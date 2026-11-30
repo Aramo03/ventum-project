@@ -178,7 +178,13 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 12,
+    "DEFAULT_THROTTLE_RATES": {
+        "register": "5/hour",
+        "google_login": "10/hour",
+    },
 }
+
+GOOGLE_CLIENT_ID = env.str("GOOGLE_CLIENT_ID", default="")
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=4),
@@ -188,9 +194,14 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Ventum API",
     "DESCRIPTION": (
         "Ventum storefront catalog, homepage content blocks, lead submissions, "
-        "and email-based authentication."
+        "and email-based authentication. "
+        "The purchase contract adds the cart, checkout, the Idram callback, and the order."
     ),
     "VERSION": "0.1.0",
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "apps.orders.schema.include_idram_callback",
+    ],
 }
 
 EMAIL_BACKEND = env.str(

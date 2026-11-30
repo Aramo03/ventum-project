@@ -1,10 +1,22 @@
 # Agent brief — Wave 3 — #8 Svet
 
-**Волна 5.** Полный `/baby`, кадры `6-13059` и `6-13319`. Папка `frontend/src/pages/Baby/`, ветка `feat/svet-baby`, после Karen. Те же секции витрины плюс отдельный Parent care guide. Карточка Vach, без товара Textile. Diff Textile пустой. Опт не собирать. Раздел «8 — Svet · baby» в [task-wave5.md](../../task-wave5.md). Текст ниже не стирать.
+**Волна 7.** Те же слайдеры, что у Karen, на `/baby`, плюс Parent care guide карточками: несколько с 1440, одна ниже 1024. Пусто, загрузка и ошибка остаются текстом, не пустым слайдером. Кнопки и чипы — `.ds-hit`. Смена фильтра — `.ds-swap`. Поля — токены. Diff Textile пустой. Ветка `feat/svet-baby`, после Karen. Раздел «8 — Svet» в [task-wave7.md](../../task-wave7.md). Текст ниже не стирать.
 
-**Wave 5.** The full `/baby`, frames `6-13059` and `6-13319`. Folder `frontend/src/pages/Baby/`, branch `feat/svet-baby`, after Karen. The same shop sections plus a separate Parent care guide. Vach’s card. No Textile product. The Textile diff stays empty. Do not build wholesale. Section “8 — Svet · baby” in [task-wave5.md](../../task-wave5.md). The text below stays.
+**Wave 7.** The same sliders as Karen on `/baby`, plus the Parent care guide as cards: several from 1440, one below 1024. Empty, loading, and error stay written states, not an empty slider. Buttons and chips use `.ds-hit`. A filter change uses `.ds-swap`. Padding uses the tokens. The Textile diff stays empty. Branch `feat/svet-baby`, after Karen. Section “8 — Svet” in [task-wave7.md](../../task-wave7.md). The text below stays.
 
-**Wave 5.** Լրիվ `/baby`, կադրեր `6-13059` և `6-13319`։ Պանակ `frontend/src/pages/Baby/`, ճյուղ `feat/svet-baby`, Karen-ից հետո։ Խանութի նույն սեկցիաները, գումարած առանձին Parent care guide։ Vach-ի քարտ, առանց Textile ապրանքի։ Textile-ի diff-ը դատարկ է։ Մեծածախը չհավաքել։ Բաժինը՝ [task-wave5.md](../../task-wave5.md), «8 — Svet · baby»։ Ներքևի տեքստը մնում է։
+**Wave 7.** Նույն սլայդերները, ինչ Karen-ինը, `/baby`-ում, գումարած Parent care guide-ը քարտերով. մի քանիսը 1440-ից, մեկը՝ 1024-ից ցածր։ Դատարկը, բեռնումը և սխալը մնում են գրված վիճակ, ոչ թե դատարկ սլայդեր։ Կոճակներն ու չիպերը՝ `.ds-hit`։ Ֆիլտրի փոխումը՝ `.ds-swap`։ Դաշտերը՝ token-ներ։ Textile-ի diff-ը դատարկ է։ Ճյուղ `feat/svet-baby`, Karen-ից հետո։ Բաժինը՝ [task-wave7.md](../../task-wave7.md), «8 — Svet»։ Ներքևի տեքստը մնում է։
+
+**Волна 6.** `/baby`, папка `frontend/src/pages/Baby/`, ветка `feat/svet-baby`, после Karen. Секции включая Parent care guide `6-13287` / `6-13550`, `id="brand-story"`, движение на токенах. Diff Textile пустой. Раздел «8 — Svet · baby» в [task-wave6.md](../../task-wave6.md). Текст ниже не стирать.
+
+**Wave 6.** `/baby`, folder `frontend/src/pages/Baby/`, branch `feat/svet-baby`, after Karen. Sections including Parent care guide `6-13287` / `6-13550`, `id="brand-story"`, motion on tokens. Empty Textile diff. Section “8 — Svet · baby” in [task-wave6.md](../../task-wave6.md). The text below stays.
+
+**Wave 6.** `/baby`, պանակ `frontend/src/pages/Baby/`, ճյուղ `feat/svet-baby`, Karen-ից հետո։ Սեկցիաներ՝ ներառյալ Parent care guide `6-13287` / `6-13550`, `id="brand-story"`, շարժում՝ token-ներով։ Textile diff-ը դատարկ է։ Բաժինը՝ [task-wave6.md](../../task-wave6.md), «8 — Svet · baby»։ Ներքևի տեքստը մնում է։
+
+**Волна 5 (закрыта).** Полный `/baby`, кадры `6-13059` и `6-13319`. Папка `frontend/src/pages/Baby/`, ветка `feat/svet-baby`, после Karen. Те же секции витрины плюс отдельный Parent care guide. Карточка Vach, без товара Textile. Diff Textile пустой. Опт не собирать. Раздел «8 — Svet · baby» в [task-wave5.md](../../task-wave5.md). Текст ниже не стирать.
+
+**Wave 5 (closed).** The full `/baby`, frames `6-13059` and `6-13319`. Folder `frontend/src/pages/Baby/`, branch `feat/svet-baby`, after Karen. The same shop sections plus a separate Parent care guide. Vach’s card. No Textile product. The Textile diff stays empty. Do not build wholesale. Section “8 — Svet · baby” in [task-wave5.md](../../task-wave5.md). The text below stays.
+
+**Wave 5 (փակ).** Լրիվ `/baby`, կադրեր `6-13059` և `6-13319`։ Պանակ `frontend/src/pages/Baby/`, ճյուղ `feat/svet-baby`, Karen-ից հետո։ Խանութի նույն սեկցիաները, գումարած առանձին Parent care guide։ Vach-ի քարտ, առանց Textile ապրանքի։ Textile-ի diff-ը դատարկ է։ Մեծածախը չհավաքել։ Բաժինը՝ [task-wave5.md](../../task-wave5.md), «8 — Svet · baby»։ Ներքևի տեքստը մնում է։
 
 **Волна 4.** Текущий экран — [task-wave4.md](../../task-wave4.md), раздел «8 — Svet · baby». Только `frontend/src/pages/Baby/` по кадру, та же карточка Vach, без товара Textile. Текст ниже не стирать.
 

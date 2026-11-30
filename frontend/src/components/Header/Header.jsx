@@ -1,37 +1,78 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import {
   LANGUAGES,
   NAV_ITEMS,
   BABY_NAV_ITEMS,
+  knownLanguage,
+  shopPathname,
 } from './header.js'
 
 import { api, AUTH_CHANGED_EVENT } from '../../api/client'
+import { useShop } from '../../design/useShop.js'
 import { CART_UPDATED_EVENT } from '../../pages/Cart/cart.js'
 
 import './header.css'
 
 const TOKEN_KEY = 'ventum_access_token'
+const LANGUAGE_FADE_MS = 150
 
 export default function Header() {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const isBaby = pathname.startsWith('/baby')
+  const shop = useShop()
+  const isGateway = pathname === '/'
+  const isProductPage = pathname.startsWith('/product/')
+  const isCartPage = pathname === '/cart'
+  const isBaby = shop === 'baby' || pathname.startsWith('/baby')
+  const storePath = shop === 'baby' ? '/baby' : shop === 'textile' ? '/textile' : '/'
   const currentNavItems = isBaby ? BABY_NAV_ITEMS : NAV_ITEMS
+  const shopPath = shopPathname(pathname)
 
-  const [query, setQuery] = useState('')
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const urlQuery = searchParams.get('q') || ''
+  const activeCategory = searchParams.get('category') || ''
+
+  const [query, setQuery] = useState(urlQuery)
   const [cartCount, setCartCount] = useState(null)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+  const languageTransitionInProgress = useRef(false)
+  const pendingLanguage = useRef('')
 
-  const activeLanguage =
-    i18n.resolvedLanguage || i18n.language || 'en'
+  const activeLanguage = knownLanguage(i18n.resolvedLanguage || i18n.language)
+  const activeLanguageIndex = Math.max(
+    0,
+    LANGUAGES.findIndex((language) => language.code === activeLanguage),
+  )
 
-  // Load cart count
+  // SCROLL EFFECT
+  useEffect(() => {
+    function handleScroll() {
+      setIsScrolled(window.scrollY > 20)
+    }
+
+    handleScroll()
+
+    window.addEventListener('scroll', handleScroll, {
+      passive: true,
+    })
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [])
+
+  // SEARCH QUERY SYNC
+  useEffect(() => {
+    setQuery(urlQuery)
+  }, [urlQuery])
+
+  // CART COUNT
   useEffect(() => {
     let cancelled = false
 
@@ -48,9 +89,7 @@ export default function Header() {
           setCartCount(response.data?.count ?? 0)
         }
       } catch {
-        if (!cancelled) {
-          setCartCount(null)
-        }
+        if (!cancelled) setCartCount(null)
       }
     }
 
@@ -66,62 +105,110 @@ export default function Header() {
     }
   }, [pathname])
 
-  // Wave 2 product search
-  useEffect(() => {
-    const search = query.trim()
+  // SEARCH
+  function writeShopQuery(value) {
+    const next = new URLSearchParams(searchParams)
+    const trimmed = value.trim()
 
-    if (!search) {
-      setProducts([])
-      setLoading(false)
-      setError('')
-      return undefined
+    if (trimmed) {
+      next.set('q', trimmed)
+    } else {
+      next.delete('q')
     }
 
-    let cancelled = false
-
-    const timer = setTimeout(async () => {
-      try {
-        setLoading(true)
-        setError('')
-
-        const response = await api.get('/api/catalog/products/', {
-          params: { q: search },
-        })
-
-        if (cancelled) return
-
-        const data = response.data
-
-        setProducts(
-          Array.isArray(data) ? data : data.results || []
-        )
-      } catch {
-        if (!cancelled) {
-          setProducts([])
-          setError(t('searchError'))
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false)
-        }
-      }
-    }, 300)
-
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
+    if (pathname === shopPath) {
+      setSearchParams(next, { replace: true })
+      return
     }
-  }, [query, t])
 
+    navigate(
+      {
+        pathname: shopPath,
+        search: next.toString(),
+      },
+      { replace: true },
+    )
+  }
+
+  // NAVIGATION LABELS
   function navLabel(item) {
     const translated = t(item.key)
-    return translated === item.key ? item.label : translated
+
+    return translated === item.key
+      ? item.label
+      : translated
+  }
+
+  function categoryTo(slug) {
+    const next = new URLSearchParams(searchParams)
+    next.set('category', slug)
+
+    return {
+      pathname: shopPath,
+      search: next.toString(),
+    }
+  }
+
+  async function selectLanguage(code) {
+    const next = knownLanguage(code)
+
+    if (!next) return
+
+    const current = knownLanguage(i18n.resolvedLanguage || i18n.language)
+    if (!languageTransitionInProgress.current && next === current) return
+
+    pendingLanguage.current = next
+    if (languageTransitionInProgress.current) return
+
+    languageTransitionInProgress.current = true
+    const root = document.documentElement
+    const reducedMotion = window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+
+    try {
+      if (!reducedMotion) {
+        root.classList.add('is-language-transitioning')
+        await new Promise((resolve) =>
+          window.setTimeout(resolve, LANGUAGE_FADE_MS),
+        )
+      }
+
+      while (pendingLanguage.current) {
+        const target = pendingLanguage.current
+        pendingLanguage.current = ''
+
+        try {
+          localStorage.setItem('i18nextLng', target)
+        } catch {
+          /* the switcher still changes the current view */
+        }
+
+        const active = knownLanguage(i18n.resolvedLanguage || i18n.language)
+        if (target !== active) {
+          try {
+            await i18n.changeLanguage(target)
+          } catch {
+            /* keep the current language visible if a change cannot complete */
+          }
+        }
+      }
+    } finally {
+      root.classList.remove('is-language-transitioning')
+      languageTransitionInProgress.current = false
+    }
   }
 
   return (
     <header
       className={`site-header ${
-        isBaby ? 'site-header--baby' : 'site-header--textile'
+        isBaby
+          ? 'site-header--baby'
+          : 'site-header--textile'
+      } ${isGateway ? 'site-header--gateway' : ''} ${
+        isProductPage ? 'site-header--product' : ''
+      } ${isCartPage ? 'site-header--checkout' : ''} ${
+        isScrolled ? 'is-scrolled' : ''
       }`}
     >
       {/* TOP BAR */}
@@ -129,7 +216,7 @@ export default function Header() {
         <div className="site-header__top-inner">
           <div className="site-header__switch">
             <Link
-              to="/"
+              to="/textile"
               className={`site-header__switch-item ${
                 !isBaby ? 'is-active' : ''
               }`}
@@ -150,32 +237,50 @@ export default function Header() {
           </div>
 
           <p className="site-header__tagline">
-            {isBaby
-              ? 'Purest organic touch · Crafted with love for little ones'
-              : 'Crafted for serene living · Direct from our atelier'}
+            {isGateway
+              ? t('gateway.identitiesLead')
+              : isBaby
+                ? t('header.babyTagline')
+                : t('header.textileTagline')}
           </p>
+          {isProductPage ? (
+            <p className="site-header__tagline">{t('smallComforts')}</p>
+          ) : null}
+          {isCartPage ? (
+            <p className="site-header__tagline">
+              <Link to={storePath}>{t('continueShopping')}</Link>
+            </p>
+          ) : null}
         </div>
       </div>
 
       {/* MAIN HEADER */}
       <div className="site-header__main">
         <div className="site-header__main-inner">
-          {/* LOGO */}
+
+          {/* BRAND */}
           <Link
-            to={isBaby ? '/baby' : '/'}
+            to={isGateway ? '/' : isBaby ? '/baby' : '/textile'}
             className="site-header__brand"
           >
             <strong>VENTUM</strong>
-            <span>{isBaby ? 'BABY' : 'textile'}</span>
+            {!isGateway && <span>{isBaby ? 'BABY' : 'textile'}</span>}
           </Link>
 
           {/* SEARCH */}
-          <div className="site-header__search">
+          <form
+            className="site-header__search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault()
+              writeShopQuery(query)
+            }}
+          >
             <span className="site-header__search-icon">
               <svg
                 viewBox="0 0 24 24"
-                width="17"
-                height="17"
+                width="18"
+                height="18"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.7"
@@ -189,133 +294,176 @@ export default function Header() {
             <input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                setQuery(value)
+                writeShopQuery(value)
+              }}
               placeholder={t('searchPlaceholder')}
               aria-label={t('searchPlaceholder')}
             />
+          </form>
 
-            {query.trim() !== '' && (
-              <div className="site-header__search-results">
-                {loading && (
-                  <p>{t('searchLoading')}</p>
-                )}
-
-                {!loading && error && (
-                  <p>{error}</p>
-                )}
-
-                {!loading && !error && products.length === 0 && (
-                  <p>{t('searchEmpty')}</p>
-                )}
-
-                {!loading && !error && products.map((product) => (
-                  <Link
-                    to={`/product/${encodeURIComponent(product.sku)}`}
-                    className="site-header__search-product"
-                    key={product.sku}
-                    onClick={() => {
-                      setQuery('')
-                      setProducts([])
-                    }}
-                  >
-                    <strong>{product.name}</strong>
-                    <span>SKU: {product.sku}</span>
-                    <span>{product.price} AMD</span>
-                    <span>
-                      {product.store?.name ||
-                        product.store_name ||
-                        product.store ||
-                        ''}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* LANGUAGES */}
-          <div className="site-header__languages">
-            {LANGUAGES.map((language) => (
-              <button
-                key={language.code}
-                type="button"
-                className="site-header__lang"
-                aria-pressed={activeLanguage.startsWith(language.code)}
-                onClick={() => i18n.changeLanguage(language.code)}
-              >
-                {language.label}
-              </button>
-            ))}
-          </div>
-
-          {/* ACCOUNT AND CART */}
-          <div className="site-header__actions">
-            <Link
-              to="/account"
-              className="site-header__account"
-              aria-label={t('accountLink')}
-              title={t('accountLink')}
+          <div className="site-header__tools">
+            <div
+              className="site-header__languages"
+              role="group"
+              aria-label="Language"
+              style={{ '--language-index': activeLanguageIndex }}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="8" r="3.5" />
-                <path d="M5 21c0-4 2.8-6.5 7-6.5s7 2.5 7 6.5" />
-              </svg>
-            </Link>
+              <span className="site-header__language-indicator" aria-hidden="true" />
+              {LANGUAGES.map((language) => (
+                <button
+                  key={language.code}
+                  type="button"
+                  className="site-header__lang"
+                  aria-pressed={activeLanguage === language.code}
+                  aria-label={`Switch language to ${language.label}`}
+                  onClick={() => selectLanguage(language.code)}
+                >
+                  {language.label}
+                </button>
+              ))}
+            </div>
 
-            <Link
-              to="/cart"
-              className="site-header__cart"
-              aria-label={`${t('cart')} ${cartCount ?? ''}`}
-              title={t('cart')}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="21"
-                height="21"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            <div className="site-header__actions">
+              <Link
+                to="/account"
+                className="site-header__account"
+                aria-label={t('pageTitles.account')}
+                title={t('pageTitles.account')}
               >
-                <path d="M5.5 8h13l1 12h-15l1-12Z" />
-                <path d="M9 9V6a3 3 0 0 1 6 0v3" />
-              </svg>
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.5" />
+                  <path d="M5 21c0-4 2.8-6.5 7-6.5s7 2.5 7 6.5" />
+                </svg>
+              </Link>
 
-              {cartCount !== null && (
-                <span className="site-header__cart-count">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
+              <Link
+                to="/cart"
+                className="site-header__cart"
+                aria-label={`${t('cart')} ${cartCount ?? ''}`}
+                title={t('cart')}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="21"
+                  height="21"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5.5 8h13l1 12h-15l1-12Z" />
+                  <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+                </svg>
+
+                {cartCount !== null && (
+                  <span className="site-header__cart-count">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* NAVIGATION */}
+      {/* CATEGORY NAVIGATION */}
       <nav
         className="site-header__nav"
         aria-label="Main navigation"
       >
         <div className="site-header__nav-inner">
-          {currentNavItems.map((item) => (
-            <span
-              key={item.key}
-              className="site-header__nav-item"
-            >
-              {navLabel(item)}
-            </span>
-          ))}
 
-          {!isBaby && (
+          {/* MOBILE TOGGLE */}
+          <button
+            type="button"
+            className="site-header__mobile-toggle"
+            aria-expanded={isMobileNavOpen}
+            onClick={() =>
+              setIsMobileNavOpen((previous) => !previous)
+            }
+          >
+            <span className="site-header__mobile-toggle-label">
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+
+              {t('allCategories', 'All categories')}
+            </span>
+
+            <svg
+              className={`site-header__mobile-chevron ${
+                isMobileNavOpen ? 'is-open' : ''
+              }`}
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          {/* CATEGORY LINKS */}
+          <div
+            className={`site-header__category-list ${
+              isMobileNavOpen ? 'is-open' : ''
+            }`}
+          >
+            {currentNavItems.map((item) => (
+              <Link
+                key={item.key}
+                to={categoryTo(item.slug)}
+                className={`site-header__nav-item${
+                  activeCategory === item.slug
+                    ? ' is-active'
+                    : ''
+                }`}
+              >
+                {navLabel(item)}
+              </Link>
+            ))}
+
             <Link
-              to="/wholesale"
+              to={`${shopPath}#wholesale`}
               className="site-header__wholesale"
             >
               {t('wholesale')}
             </Link>
-          )}
+            {isProductPage ? (
+              <>
+                <Link className="site-header__nav-item" to={storePath}>
+                  {t('allProducts')}
+                </Link>
+                <Link className="site-header__nav-item" to={`${storePath}#brand-story`}>
+                  {t('ourStory')}
+                </Link>
+              </>
+            ) : null}
+            {isCartPage ? (
+              <Link className="site-header__nav-item" to={storePath}>
+                {t('continueShopping')}
+              </Link>
+            ) : null}
+          </div>
         </div>
       </nav>
     </header>
