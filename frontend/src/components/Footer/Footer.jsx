@@ -72,16 +72,22 @@ export default function Footer({ shop, t, children }) {
     >
       <div className="vt-footer__inner">
         {variant === "gateway" && (
-          <div className="vt-footer__gateway">
-            <div className="vt-footer__contact">
-              <p className="vt-footer__heading">
-                {translate("footer.contactTitle", "Contact")}
-              </p>
-              <p className="vt-footer__meta">hello@ventum.am</p>
-            </div>
-            <p className="vt-footer__copyright">
-              © {new Date().getFullYear()} {brandName}
-            </p>
+          <div className="vt-footer__legal" aria-label="Legal">
+            <span className="vt-footer__copyright">
+              © 2026 Ventum Textile. All rights reserved.
+            </span>
+            <span className="vt-footer__sep" aria-hidden="true">
+              ·
+            </span>
+            <a href="#privacy-policy" className="vt-footer__legal-link ds-hit">
+              Privacy Policy
+            </a>
+            <span className="vt-footer__sep" aria-hidden="true">
+              ·
+            </span>
+            <a href="#terms-of-service" className="vt-footer__legal-link ds-hit">
+              Terms of Service
+            </a>
           </div>
         )}
 
@@ -131,7 +137,7 @@ export default function Footer({ shop, t, children }) {
                     status === NEWSLETTER_STATES.LOADING ||
                     status === NEWSLETTER_STATES.DISABLED
                   }
-                  className="vt-newsletter__submit"
+                  className="vt-newsletter__submit ds-hit"
                 >
                   {status === NEWSLETTER_STATES.LOADING
                     ? translate("footer.sending", "...")
@@ -140,7 +146,7 @@ export default function Footer({ shop, t, children }) {
               </div>
               {status === NEWSLETTER_STATES.INVALID && (
                 <p
-                  className="vt-newsletter__msg vt-newsletter__msg--error"
+                  className="vt-newsletter__msg vt-newsletter__msg--error ds-result"
                   role="alert"
                 >
                   {translate("footer.invalidEmail", "Invalid email")}
@@ -148,7 +154,7 @@ export default function Footer({ shop, t, children }) {
               )}
               {status === NEWSLETTER_STATES.SUCCESS && (
                 <p
-                  className="vt-newsletter__msg vt-newsletter__msg--success"
+                  className="vt-newsletter__msg vt-newsletter__msg--success ds-result"
                   role="status"
                 >
                   {translate("footer.subscribed", "Subscribed")}
@@ -160,10 +166,22 @@ export default function Footer({ shop, t, children }) {
 
             <hr className="vt-footer__divider" />
 
-            <div className="vt-footer__legal">
+            <div className="vt-footer__legal" aria-label="Legal">
               <span className="vt-footer__copyright">
-                © {new Date().getFullYear()} {brandName}
+                © 2026 Ventum Textile. All rights reserved.
               </span>
+              <span className="vt-footer__sep" aria-hidden="true">
+                ·
+              </span>
+              <a href="#privacy-policy" className="vt-footer__legal-link ds-hit">
+                Privacy Policy
+              </a>
+              <span className="vt-footer__sep" aria-hidden="true">
+                ·
+              </span>
+              <a href="#terms-of-service" className="vt-footer__legal-link ds-hit">
+                Terms of Service
+              </a>
               <div className="vt-footer__cards" aria-label="Visa, Mastercard">
                 <span className="vt-footer__mark">Visa</span>
                 <span className="vt-footer__mark">Mastercard</span>
@@ -189,4 +207,3 @@ export default function Footer({ shop, t, children }) {
     </footer>
   );
 }
-  
