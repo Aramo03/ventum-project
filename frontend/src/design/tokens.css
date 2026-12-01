@@ -82,6 +82,16 @@
 
   --ds-motion-shift: 0.75rem;
   --ds-motion-scale: 0.98;
+
+  --ds-page-x: 20px;
+  --ds-section-y: 32px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --ds-page-x: 64px;
+    --ds-section-y: 56px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
