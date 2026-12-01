@@ -237,7 +237,6 @@ export default function Baby() {
         </div>
       </section>
 
-      {/* 2. Categories */}
       <section className="baby-section baby-categories ds-reveal">
         <div className="baby-container">
           <div className="baby-section-head">
@@ -286,7 +285,6 @@ export default function Baby() {
         </div>
       </section>
 
-      {/* 3. Collection */}
       <section id="baby-collection" className="baby-section baby-collection ds-reveal">
         <div className="baby-container">
           <div className="baby-section-head">
@@ -404,7 +402,6 @@ export default function Baby() {
         </div>
       </section>
 
-      {/* 4. Story */}
       <section
         id="brand-story"
         className="baby-section baby-story ds-reveal"
@@ -431,7 +428,6 @@ export default function Baby() {
         </div>
       </section>
 
-      {/* 5. Parent care guide */}
       <section className="baby-section baby-care ds-reveal" aria-labelledby="baby-care-title">
         <div className="baby-container">
           <div className="baby-care__bar">
