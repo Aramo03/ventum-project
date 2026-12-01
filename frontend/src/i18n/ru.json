@@ -536,6 +536,11 @@
   "productCount_one": "{{count}} товар",
   "productCount_few": "{{count}} товара",
   "productCount_many": "{{count}} товаров",
-  "productCount_other": "{{count}} товара"
-
+  "productCount_other": "{{count}} товара",
+  "slider": {
+    "prev": "Назад",
+    "next": "Вперёд",
+    "dot": "Слайд {{index}}",
+    "position": "{{current}} / {{total}}"
+  }
 }

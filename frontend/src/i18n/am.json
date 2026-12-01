@@ -537,7 +537,11 @@
   "productCount_one": "{{count}} ապրանք",
   "productCount_few": "{{count}} ապրանք",
   "productCount_many": "{{count}} ապրանք",
-  "productCount_other": "{{count}} ապրանք"
-
-
+  "productCount_other": "{{count}} ապրանք",
+  "slider": {
+    "prev": "Նախորդ",
+    "next": "Հաջորդ",
+    "dot": "Սլայդ {{index}}",
+    "position": "{{current}} / {{total}}"
+  }
 }
