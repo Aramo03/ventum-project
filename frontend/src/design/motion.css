@@ -66,7 +66,11 @@
 }
 
 .ds-hit:disabled,
-.ds-hit[aria-disabled='true'] {
+.ds-hit[aria-disabled='true'],
+.ds-hit:disabled:hover,
+.ds-hit:disabled:active,
+.ds-hit[aria-disabled='true']:hover,
+.ds-hit[aria-disabled='true']:active {
   transform: none;
 }
 
@@ -102,6 +106,16 @@
   animation: ds-swap var(--ds-duration-base) var(--ds-ease-standard) both;
 }
 
+@keyframes ds-result-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-reveal {
     animation: none;
@@ -113,7 +127,10 @@
     animation: none;
   }
 
-  .ds-result,
+  .ds-result {
+    animation: ds-result-fade var(--ds-duration-enter) var(--ds-ease-enter) both;
+  }
+
   .ds-swap {
     animation: none;
   }
