@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { api, AUTH_CHANGED_EVENT, mediaUrl } from '../../api/client'
@@ -13,26 +13,13 @@ import zoomIcon from '../../assets/product-details/zoom.svg'
 import copyIcon from '../../assets/product-details/copy.svg'
 import rulerIcon from '../../assets/product-details/ruler.svg'
 import checkIcon from '../../assets/product-details/check.svg'
-import heartIcon from '../../assets/product-details/heart.svg'
-import heartFilledIcon from '../../assets/product-details/heart-filled.svg'
-import shareIcon from '../../assets/product-details/share.svg'
-import mailIcon from '../../assets/product-details/mail.svg'
-import linkIcon from '../../assets/product-details/link.svg'
-import pinIcon from '../../assets/product-details/pin.svg'
-import truckIcon from '../../assets/product-details/truck.svg'
 import packageIcon from '../../assets/product-details/package.svg'
+import Slider from '../../components/Slider/Slider.jsx'
 import leafIcon from '../../assets/product-details/leaf.svg'
 import washIcon from '../../assets/product-details/wash.svg'
 import messageIcon from '../../assets/product-details/message.svg'
 import makerLogo from '../../assets/product-details/maker-logo.png'
-import {
-  FALLBACK_SIZES,
-  discountLabel,
-  galleryImages,
-  moneyLabel,
-  storePath,
-  STUDIO,
-} from './productDetails'
+import { galleryImages, storePath } from './productDetails'
 
 import './productDetails.css'
 
@@ -42,12 +29,12 @@ function Icon({ src, width, height }) {
 
 export default function ProductDetails() {
   const { sku } = useParams()
+  const navigate = useNavigate()
   const { t } = useTranslation()
   const pendingRef = useRef(false)
   const zoomRef = useRef(null)
   const guideRef = useRef(null)
   const addedRef = useRef(null)
-  const shareRef = useRef(null)
   const copiedTimer = useRef(null)
 
   const [product, setProduct] = useState(null)
@@ -60,13 +47,9 @@ export default function ProductDetails() {
   const [inCart, setInCart] = useState(false)
   const [justAdded, setJustAdded] = useState(false)
   const [selectedSize, setSelectedSize] = useState('100')
-  const [wished, setWished] = useState(false)
   const [copied, setCopied] = useState('')
-  const [shareOpen, setShareOpen] = useState(false)
-  const [city, setCity] = useState('yerevan')
   const [zoomed, setZoomed] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
-  const [useStudio, setUseStudio] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -80,10 +63,7 @@ export default function ProductDetails() {
       setCartStatus('idle')
       setInCart(false)
       setJustAdded(false)
-      setWished(false)
       setCopied('')
-      setShareOpen(false)
-      setUseStudio(false)
 
       try {
         const response = await api.get(
@@ -139,25 +119,6 @@ export default function ProductDetails() {
     if (!justAdded && node.open) node.close()
   }, [justAdded])
 
-  useEffect(() => {
-    if (!shareOpen) return undefined
-
-    function onPointerDown(event) {
-      if (!shareRef.current?.contains(event.target)) setShareOpen(false)
-    }
-
-    function onKeyDown(event) {
-      if (event.key === 'Escape') setShareOpen(false)
-    }
-
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [shareOpen])
-
   useEffect(() => () => clearTimeout(copiedTimer.current), [])
 
   useEffect(() => {
@@ -206,7 +167,11 @@ export default function ProductDetails() {
       setJustAdded(true)
       setCartStatus('added')
     } catch (error) {
-      setCartStatus(error.response?.status === 401 ? 'signIn' : 'failed')
+      if (error.response?.status === 401) {
+        navigate('/account', { state: { from: `/product/${encodeURIComponent(product.sku)}` } })
+        return
+      }
+      setCartStatus('failed')
     } finally {
       pendingRef.current = false
       setPending(false)
@@ -247,22 +212,17 @@ export default function ProductDetails() {
     copyText(product?.sku || '', 'sku')
   }
 
-  function copyLink() {
-    copyText(window.location.href, 'link')
-  }
-
   const brand = product?.store === 'baby' || product?.store === 'textile'
     ? product.store
     : undefined
   const backTo = storePath(product?.store)
-  const returnPath = `/product/${encodeURIComponent(sku || '')}`
 
   if (loading) {
     return (
       <main className="product-details page" aria-busy="true">
         <div className="product-details__inner">
           <p className="product-details__loading" role="status">{t('productDetails.loading')}</p>
-          <div className="product-details__skeleton" aria-hidden="true" />
+          <div className="product-details__skeleton ds-skeleton" aria-hidden="true" />
         </div>
       </main>
     )
@@ -286,7 +246,7 @@ export default function ProductDetails() {
         <div className="product-details__message">
           <h1>{t('productDetails.loadErrorTitle')}</h1>
           <p>{t('productDetails.loadError')}</p>
-          <button className="vt-button" type="button" onClick={() => window.location.reload()}>
+          <button className="vt-button ds-hit" type="button" onClick={() => window.location.reload()}>
             {t('productDetails.retry')}
           </button>
         </div>
@@ -316,10 +276,7 @@ export default function ProductDetails() {
   const categoryHref = product.category?.slug
     ? `${backTo}?category=${encodeURIComponent(product.category.slug)}`
     : backTo
-  const pageUrl = window.location.href
-  const mailHref = `mailto:?subject=${encodeURIComponent(product.name || '')}&body=${encodeURIComponent(pageUrl)}`
-  const messageHref = `sms:?&body=${encodeURIComponent(`${product.name || ''} ${pageUrl}`)}`
-  const toastDetail = [product.name, t('productDetails.colorShort'), selected?.label]
+  const toastDetail = [product.name, selected?.label]
     .filter(Boolean)
     .join(' · ')
 
@@ -341,15 +298,27 @@ export default function ProductDetails() {
         <div className="product-details__overview">
           <section className="product-details__gallery" aria-label={t('productDetails.gallery')}>
             <div className="product-details__stage">
-              {photoSrc ? (
-                <img
-                  key={photoSrc}
-                  className="product-details__photo"
-                  src={photoSrc}
-                  alt={active?.alt || product.name || ''}
-                />
-              ) : (
+              {images.length === 0 ? (
                 <div className="product-details__placeholder">{storeName}</div>
+              ) : (
+                <Slider
+                  label={t('productDetails.gallery')}
+                  index={activeIndex}
+                  onIndexChange={setImageIndex}
+                >
+                  {images.map((image, index) => (
+                    <img
+                      key={`${image.url}-${index === activeIndex ? 'current' : 'idle'}`}
+                      className={
+                        index === activeIndex
+                          ? 'product-details__photo ds-swap'
+                          : 'product-details__photo'
+                      }
+                      src={mediaUrl(image.url)}
+                      alt={image.alt || product.name || ''}
+                    />
+                  ))}
+                </Slider>
               )}
               <span className="product-details__collection">{t('productDetails.collection')}</span>
               {many ? (
@@ -363,7 +332,7 @@ export default function ProductDetails() {
               {photoSrc ? (
                 <button
                   type="button"
-                  className="product-details__zoom"
+                  className="product-details__zoom ds-hit"
                   aria-label={t('productDetails.zoom')}
                   onClick={() => setZoomed(true)}
                 >
@@ -380,8 +349,8 @@ export default function ProductDetails() {
                     key={`${image.thumb}-${index}`}
                     className={
                       index === activeIndex
-                        ? 'product-details__thumb is-active'
-                        : 'product-details__thumb'
+                        ? 'product-details__thumb ds-hit is-active'
+                        : 'product-details__thumb ds-hit'
                     }
                     onClick={() => setImageIndex(index)}
                     aria-label={t('productDetails.showImage', { index: index + 1 })}
@@ -390,10 +359,6 @@ export default function ProductDetails() {
                     <img src={mediaUrl(image.thumb)} alt="" />
                   </button>
                 ))}
-                <p className="product-details__note">
-                  <span>{t('productDetails.galleryNote')}</span>
-                  <small>{t('productDetails.galleryCaption')}</small>
-                </p>
               </div>
             ) : null}
           </section>
@@ -438,7 +403,7 @@ export default function ProductDetails() {
 
             <hr className="product-details__rule" />
 
-            {(sizes.length > 0 || extras.colors.length > 0) && (
+            {sizes.length > 0 && (
             <div className="product-details__options">
               {sizes.length > 0 && (
               <div>
@@ -463,18 +428,6 @@ export default function ProductDetails() {
                     </button>
                   ))}
                 </div>
-              </div>
-              )}
-
-              {extras.colors.length > 0 && (
-              <div className="product-details__color">
-                <h2>{t('productDetails.color')}</h2>
-                {extras.colors.map((color) => (
-                  <button key={color.id} type="button" className="product-details__swatch" aria-pressed="true">
-                    <span className="product-details__dot" aria-hidden="true" />
-                    {color.label}
-                  </button>
-                ))}
               </div>
               )}
             </div>
@@ -510,85 +463,22 @@ export default function ProductDetails() {
                 ) : null}
               </button>
               <div className="product-details__pay">
-                <button type="button" onClick={purchase} disabled={pending}>
-                  {pending ? t('productDetails.adding') : t('productCard.card')}
-                </button>
-                <button type="button" onClick={purchase} disabled={pending}>
-                  {pending ? t('productDetails.adding') : t('productCard.cash')}
-                </button>
-              </div>
-              <div className="product-details__secondary">
                 <button
                   type="button"
-                  className={wished ? 'is-on' : undefined}
-                  aria-pressed={wished}
-                  onClick={() => setWished((value) => !value)}
+                  className="ds-btn ds-btn--card"
+                  onClick={purchase}
+                  disabled={pending}
                 >
-                  <Icon src={wished ? heartFilledIcon : heartIcon} width={16} height={16} />
-                  {wished ? t('productDetails.wishlisted') : t('productDetails.wishlist')}
+                  {pending ? t('productDetails.adding') : t('productCard.card')}
                 </button>
-                <div className="product-details__share" ref={shareRef}>
-                  <button
-                    type="button"
-                    aria-expanded={shareOpen}
-                    aria-controls="product-share-panel"
-                    onClick={() => setShareOpen((value) => !value)}
-                  >
-                    <Icon src={shareIcon} width={16} height={16} />
-                    {t('productDetails.share')}
-                  </button>
-                  {shareOpen ? (
-                    <div
-                      id="product-share-panel"
-                      className="product-details__share-panel"
-                      role="dialog"
-                      aria-label={t('productDetails.share')}
-                    >
-                      <p>{t('productDetails.share')}</p>
-                      <div className="product-details__share-channels">
-                        <a href={mailHref}>
-                          <span>
-                            <Icon src={mailIcon} width={18} height={18} />
-                          </span>
-                          {t('productDetails.shareEmail')}
-                        </a>
-                        <a href={messageHref}>
-                          <span>
-                            <Icon src={messageIcon} width={18} height={18} />
-                          </span>
-                          {t('productDetails.shareMessage')}
-                        </a>
-                        <button type="button" onClick={copyLink}>
-                          <span>
-                            <Icon src={linkIcon} width={18} height={18} />
-                          </span>
-                          {t('productDetails.shareCopy')}
-                        </button>
-                      </div>
-                      {copied === 'link' ? (
-                        <span className="product-details__copied" role="status">{t('productDetails.copied')}</span>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-
-            <div className="product-details__delivery">
-              <div>
-                <Icon src={pinIcon} width={16} height={16} />
-                <p>
-                  {city === 'yerevan'
-                    ? t('productDetails.deliveryCity')
-                    : t('productDetails.deliveryRegions')}
-                </p>
-                <button type="button" onClick={() => setCity((value) => (value === 'yerevan' ? 'regions' : 'yerevan'))}>
-                  {t('productDetails.changeCity')}
+                <button
+                  type="button"
+                  className="ds-btn ds-btn--cash"
+                  onClick={purchase}
+                  disabled={pending}
+                >
+                  {pending ? t('productDetails.adding') : t('productCard.cash')}
                 </button>
-              </div>
-              <div>
-                <Icon src={truckIcon} width={16} height={16} />
-                <p>{t('productDetails.deliveryTime')}</p>
               </div>
             </div>
 
@@ -599,15 +489,17 @@ export default function ProductDetails() {
               </p>
             ) : null}
 
-            {cartStatus === 'signIn' && (
-              <p className="product-details__status product-details__status--error" role="alert">
-                {t('productCard.signIn')} {t('productCard.signInNeed')}{' '}
-                <Link to="/account" state={{ from: returnPath }}>{t('accountLink')}</Link>
+            {cartStatus === 'added' && (
+              <p className="product-details__status ds-result" role="status">
+                {t('productCard.added')}
               </p>
             )}
             {cartStatus === 'failed' && (
-              <p className="product-details__status product-details__status--error" role="alert">
-                {t('productCard.failed')}
+              <p className="product-details__status product-details__status--error ds-result" role="alert">
+                {t('productCard.failed')}{' '}
+                <button type="button" className="ds-hit" onClick={purchase}>
+                  {t('productDetails.retry')}
+                </button>
               </p>
             )}
           </section>
@@ -630,12 +522,6 @@ export default function ProductDetails() {
               </h3>
               <p className="product-details__highlight">{t('productDetails.materialsHighlight')}</p>
               <p>{t('productDetails.materialsBody')}</p>
-              <p>
-                {t('productDetails.materialsMeta', {
-                  color: t('productDetails.colorName'),
-                  size: selected?.label || '',
-                })}
-              </p>
               <p>{t('productDetails.materialsEveryday')}</p>
             </article>
             <article className="product-details__detail">
