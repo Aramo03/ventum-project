@@ -13,13 +13,27 @@ import zoomIcon from '../../assets/product-details/zoom.svg'
 import copyIcon from '../../assets/product-details/copy.svg'
 import rulerIcon from '../../assets/product-details/ruler.svg'
 import checkIcon from '../../assets/product-details/check.svg'
+import heartIcon from '../../assets/product-details/heart.svg'
+import heartFilledIcon from '../../assets/product-details/heart-filled.svg'
+import shareIcon from '../../assets/product-details/share.svg'
+import mailIcon from '../../assets/product-details/mail.svg'
+import linkIcon from '../../assets/product-details/link.svg'
+import pinIcon from '../../assets/product-details/pin.svg'
+import truckIcon from '../../assets/product-details/truck.svg'
 import packageIcon from '../../assets/product-details/package.svg'
-import Slider from '../../components/Slider/Slider.jsx'
 import leafIcon from '../../assets/product-details/leaf.svg'
 import washIcon from '../../assets/product-details/wash.svg'
 import messageIcon from '../../assets/product-details/message.svg'
 import makerLogo from '../../assets/product-details/maker-logo.png'
-import { galleryImages, storePath } from './productDetails'
+import Slider from '../../components/Slider/Slider.jsx'
+import {
+  FALLBACK_SIZES,
+  discountLabel,
+  galleryImages,
+  moneyLabel,
+  storePath,
+  STUDIO,
+} from './productDetails'
 
 import './productDetails.css'
 
@@ -35,6 +49,7 @@ export default function ProductDetails() {
   const zoomRef = useRef(null)
   const guideRef = useRef(null)
   const addedRef = useRef(null)
+  const shareRef = useRef(null)
   const copiedTimer = useRef(null)
 
   const [product, setProduct] = useState(null)
@@ -47,9 +62,14 @@ export default function ProductDetails() {
   const [inCart, setInCart] = useState(false)
   const [justAdded, setJustAdded] = useState(false)
   const [selectedSize, setSelectedSize] = useState('100')
+  const [selectedColor, setSelectedColor] = useState('sage')
+  const [wished, setWished] = useState(false)
   const [copied, setCopied] = useState('')
+  const [shareOpen, setShareOpen] = useState(false)
+  const [city, setCity] = useState('yerevan')
   const [zoomed, setZoomed] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [useStudio, setUseStudio] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -63,7 +83,10 @@ export default function ProductDetails() {
       setCartStatus('idle')
       setInCart(false)
       setJustAdded(false)
+      setWished(false)
       setCopied('')
+      setShareOpen(false)
+      setUseStudio(false)
 
       try {
         const response = await api.get(
@@ -88,6 +111,7 @@ export default function ProductDetails() {
 
   const extras = productExtras(product)
   const sizeKey = extras.sizes.map((item) => item.id).join('|')
+  const colorKey = extras.colors.map((item) => item.id).join('|')
 
   useEffect(() => {
     if (!extras.sizes.length) {
@@ -97,6 +121,11 @@ export default function ProductDetails() {
     const preset = extras.sizes.find((item) => item.selected)
     setSelectedSize(preset?.id || extras.sizes[0]?.id || '')
   }, [product, sizeKey])
+
+  useEffect(() => {
+    const colors = productExtras(product).colors
+    setSelectedColor(colors[0]?.id || 'sage')
+  }, [product, colorKey])
 
   useEffect(() => {
     const node = zoomRef.current
@@ -118,6 +147,25 @@ export default function ProductDetails() {
     if (justAdded && !node.open) node.showModal()
     if (!justAdded && node.open) node.close()
   }, [justAdded])
+
+  useEffect(() => {
+    if (!shareOpen) return undefined
+
+    function onPointerDown(event) {
+      if (!shareRef.current?.contains(event.target)) setShareOpen(false)
+    }
+
+    function onKeyDown(event) {
+      if (event.key === 'Escape') setShareOpen(false)
+    }
+
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [shareOpen])
 
   useEffect(() => () => clearTimeout(copiedTimer.current), [])
 
@@ -212,10 +260,15 @@ export default function ProductDetails() {
     copyText(product?.sku || '', 'sku')
   }
 
+  function copyLink() {
+    copyText(window.location.href, 'link')
+  }
+
   const brand = product?.store === 'baby' || product?.store === 'textile'
     ? product.store
     : undefined
   const backTo = storePath(product?.store)
+  const returnPath = `/product/${encodeURIComponent(sku || '')}`
 
   if (loading) {
     return (
@@ -246,7 +299,7 @@ export default function ProductDetails() {
         <div className="product-details__message">
           <h1>{t('productDetails.loadErrorTitle')}</h1>
           <p>{t('productDetails.loadError')}</p>
-          <button className="vt-button ds-hit" type="button" onClick={() => window.location.reload()}>
+          <button className="vt-button" type="button" onClick={() => window.location.reload()}>
             {t('productDetails.retry')}
           </button>
         </div>
@@ -264,7 +317,12 @@ export default function ProductDetails() {
   const previous = extras.oldPrice
   const discount = extras.discount
   const stock = extras.stock
-  const sizes = extras.sizes
+  const sizes = extras.sizes.length
+    ? extras.sizes
+    : FALLBACK_SIZES.map((item) => ({ id: item.id, label: t(item.labelKey) }))
+  const colors = extras.colors.length
+    ? extras.colors
+    : [{ id: 'sage', label: t('productDetails.colorName') }]
   const selected = sizes.find((item) => item.id === selectedSize) || sizes[0]
   const summary = product.description || t('productDetails.summaryFallback')
   const storyTitle = product.store === 'baby'
@@ -276,7 +334,10 @@ export default function ProductDetails() {
   const categoryHref = product.category?.slug
     ? `${backTo}?category=${encodeURIComponent(product.category.slug)}`
     : backTo
-  const toastDetail = [product.name, selected?.label]
+  const pageUrl = window.location.href
+  const mailHref = `mailto:?subject=${encodeURIComponent(product.name || '')}&body=${encodeURIComponent(pageUrl)}`
+  const messageHref = `sms:?&body=${encodeURIComponent(`${product.name || ''} ${pageUrl}`)}`
+  const toastDetail = [product.name, t('productDetails.colorShort'), selected?.label]
     .filter(Boolean)
     .join(' · ')
 
@@ -359,6 +420,10 @@ export default function ProductDetails() {
                     <img src={mediaUrl(image.thumb)} alt="" />
                   </button>
                 ))}
+                <p className="product-details__note">
+                  <span>{t('productDetails.galleryNote')}</span>
+                  <small>{t('productDetails.galleryCaption')}</small>
+                </p>
               </div>
             ) : null}
           </section>
@@ -403,7 +468,7 @@ export default function ProductDetails() {
 
             <hr className="product-details__rule" />
 
-            {sizes.length > 0 && (
+            {(sizes.length > 0 || colors.length > 0) && (
             <div className="product-details__options">
               {sizes.length > 0 && (
               <div>
@@ -428,6 +493,28 @@ export default function ProductDetails() {
                     </button>
                   ))}
                 </div>
+              </div>
+              )}
+
+              {colors.length > 0 && (
+              <div className="product-details__color">
+                <h2>{t('productDetails.color')}</h2>
+                {colors.map((color) => (
+                  <button
+                    key={color.id}
+                    type="button"
+                    className={
+                      selectedColor === color.id
+                        ? 'product-details__swatch is-selected'
+                        : 'product-details__swatch'
+                    }
+                    aria-pressed={selectedColor === color.id}
+                    onClick={() => setSelectedColor(color.id)}
+                  >
+                    <span className="product-details__dot" aria-hidden="true" />
+                    {color.label}
+                  </button>
+                ))}
               </div>
               )}
             </div>
@@ -480,6 +567,79 @@ export default function ProductDetails() {
                   {pending ? t('productDetails.adding') : t('productCard.cash')}
                 </button>
               </div>
+              <div className="product-details__secondary">
+                <button
+                  type="button"
+                  className={wished ? 'is-on' : undefined}
+                  aria-pressed={wished}
+                  onClick={() => setWished((value) => !value)}
+                >
+                  <Icon src={wished ? heartFilledIcon : heartIcon} width={16} height={16} />
+                  {wished ? t('productDetails.wishlisted') : t('productDetails.wishlist')}
+                </button>
+                <div className="product-details__share" ref={shareRef}>
+                  <button
+                    type="button"
+                    aria-expanded={shareOpen}
+                    aria-controls="product-share-panel"
+                    onClick={() => setShareOpen((value) => !value)}
+                  >
+                    <Icon src={shareIcon} width={16} height={16} />
+                    {t('productDetails.share')}
+                  </button>
+                  {shareOpen ? (
+                    <div
+                      id="product-share-panel"
+                      className="product-details__share-panel"
+                      role="dialog"
+                      aria-label={t('productDetails.share')}
+                    >
+                      <p>{t('productDetails.share')}</p>
+                      <div className="product-details__share-channels">
+                        <a href={mailHref}>
+                          <span>
+                            <Icon src={mailIcon} width={18} height={18} />
+                          </span>
+                          {t('productDetails.shareEmail')}
+                        </a>
+                        <a href={messageHref}>
+                          <span>
+                            <Icon src={messageIcon} width={18} height={18} />
+                          </span>
+                          {t('productDetails.shareMessage')}
+                        </a>
+                        <button type="button" onClick={copyLink}>
+                          <span>
+                            <Icon src={linkIcon} width={18} height={18} />
+                          </span>
+                          {t('productDetails.shareCopy')}
+                        </button>
+                      </div>
+                      {copied === 'link' ? (
+                        <span className="product-details__copied" role="status">{t('productDetails.copied')}</span>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            <div className="product-details__delivery">
+              <div>
+                <Icon src={pinIcon} width={16} height={16} />
+                <p>
+                  {city === 'yerevan'
+                    ? t('productDetails.deliveryCity')
+                    : t('productDetails.deliveryRegions')}
+                </p>
+                <button type="button" onClick={() => setCity((value) => (value === 'yerevan' ? 'regions' : 'yerevan'))}>
+                  {t('productDetails.changeCity')}
+                </button>
+              </div>
+              <div>
+                <Icon src={truckIcon} width={16} height={16} />
+                <p>{t('productDetails.deliveryTime')}</p>
+              </div>
             </div>
 
             {product.store === 'baby' ? (
@@ -492,6 +652,12 @@ export default function ProductDetails() {
             {cartStatus === 'added' && (
               <p className="product-details__status ds-result" role="status">
                 {t('productCard.added')}
+              </p>
+            )}
+            {cartStatus === 'signIn' && (
+              <p className="product-details__status product-details__status--error ds-result" role="alert">
+                {t('productCard.signIn')} {t('productCard.signInNeed')}{' '}
+                <Link to="/account" state={{ from: returnPath }}>{t('accountLink')}</Link>
               </p>
             )}
             {cartStatus === 'failed' && (
@@ -522,6 +688,12 @@ export default function ProductDetails() {
               </h3>
               <p className="product-details__highlight">{t('productDetails.materialsHighlight')}</p>
               <p>{t('productDetails.materialsBody')}</p>
+              <p>
+                {t('productDetails.materialsMeta', {
+                  color: t('productDetails.colorName'),
+                  size: selected?.label || '',
+                })}
+              </p>
               <p>{t('productDetails.materialsEveryday')}</p>
             </article>
             <article className="product-details__detail">
@@ -563,7 +735,7 @@ export default function ProductDetails() {
           if (event.target === event.currentTarget) setJustAdded(false)
         }}
       >
-        <div className="product-details__added">
+        <div className="product-details__added ds-result">
           <div className="product-details__added-head">
             <h2>
               <Icon src={checkIcon} width={16} height={16} />
