@@ -1,8 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import Slider from '../components/Slider/Slider.jsx'
 import {
   BRANDS,
   BUTTON_STATES,
   FEEDBACK,
+  FIELD_TOKENS,
   FORM_STATES,
   LIBRARY,
   MOTION_TOKENS,
@@ -167,6 +169,66 @@ function FieldSpecimen({ state }) {
       </span>
       {state.hint ? <span className="ds-field__hint">{state.hint}</span> : null}
     </label>
+  )
+}
+
+const SLIDER_TABLE = [
+  ...FIELD_TOKENS,
+  ...MOTION_TOKENS.filter(
+    (row) => row.token.startsWith('--ds-duration-') || row.token.startsWith('--ds-motion-'),
+  ),
+]
+
+const SWAP_WORDS = ['linen', 'cotton', 'wool']
+
+function slideFaces(labels) {
+  return labels.map((label, index) => (
+    <div className="ds-slide-face" data-tone={index % 3} key={label}>
+      <span>{label}</span>
+    </div>
+  ))
+}
+
+function MotionSamples() {
+  const [resultKey, setResultKey] = useState(0)
+  const [word, setWord] = useState(SWAP_WORDS[0])
+
+  return (
+    <div className="ds-motion-samples">
+      <button type="button" className="ds-sample-hit ds-hit">
+        Hit
+      </button>
+      <div>
+        <button
+          type="button"
+          className="ds-sample-hit ds-hit"
+          onClick={() => setResultKey((value) => value + 1)}
+        >
+          Show result
+        </button>
+        {resultKey > 0 ? (
+          <p className="ds-result" key={resultKey}>
+            This line slides in after the click. It is a sample, not a cart.
+          </p>
+        ) : null}
+      </div>
+      <div>
+        <button
+          type="button"
+          className="ds-sample-hit ds-hit"
+          onClick={() =>
+            setWord((current) => SWAP_WORDS[(SWAP_WORDS.indexOf(current) + 1) % SWAP_WORDS.length])
+          }
+        >
+          Swap word
+        </button>
+        <p className="ds-swap-line">
+          <span className="ds-swap" key={word}>
+            {word}
+          </span>
+        </p>
+      </div>
+    </div>
   )
 }
 
@@ -545,6 +607,58 @@ export default function Design() {
           <SkeletonCard />
           <SkeletonCard />
         </div>
+      </section>
+
+      <section className="ds-section ds-section--fields ds-reveal" id="slider" aria-labelledby="slider-title">
+        <div className="ds-section__head">
+          <p className="ds-kicker">10</p>
+          <div>
+            <h2 id="slider-title">Slider, fields, and motion classes</h2>
+            <p className="ds-section__lead">
+              Samples only. One slide hides the controls. Three slides move by button, dot,
+              keyboard, and drag. Several cards show three from 1024px and one below it.
+              Reduced motion follows the system setting.
+            </p>
+          </div>
+        </div>
+        <div className="ds-slider-grid">
+          <div>
+            <p className="ds-kind">One slide</p>
+            <Slider label="One slide">{slideFaces(['Only'])}</Slider>
+          </div>
+          <div>
+            <p className="ds-kind">Three slides</p>
+            <Slider label="Three slides">{slideFaces(['One', 'Two', 'Three'])}</Slider>
+          </div>
+          <div>
+            <p className="ds-kind">Several cards</p>
+            <Slider label="Several cards" visible={3} visibleNarrow={1}>
+              {slideFaces(['Linen', 'Cotton', 'Wool', 'Silk', 'Hemp', 'Canvas'])}
+            </Slider>
+          </div>
+        </div>
+        <div className="ds-scale-wrap">
+          <table className="ds-scale">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Role</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SLIDER_TABLE.map((row) => (
+                <tr key={row.token}>
+                  <td className="ds-token">{row.token}</td>
+                  <td>{row.role}</td>
+                  <td>{row.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="ds-kind">Hit, result, and swap</p>
+        <MotionSamples />
       </section>
 
       <footer className="ds-system-footer">
