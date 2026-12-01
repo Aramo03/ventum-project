@@ -23,8 +23,21 @@ import { CART_UPDATED_EVENT } from '../../pages/Cart/cart.js'
 import './header.css'
 
 const TOKEN_KEY = 'ventum_access_token'
-const LANGUAGE_FADE_MS = 150
 const SEARCH_DEBOUNCE_MS = 250
+
+function getDurationMs(value, fallback = 200) {
+  const duration = String(value || '').trim()
+
+  if (duration.endsWith('ms')) {
+    return Number.parseFloat(duration) || fallback
+  }
+
+  if (duration.endsWith('s')) {
+    return (Number.parseFloat(duration) || fallback / 1000) * 1000
+  }
+
+  return fallback
+}
 
 function getProductName(product, language) {
   const translations = product.translations
@@ -81,10 +94,8 @@ function getProductPrice(product) {
 
 function getProductsFromResponse(data) {
   if (Array.isArray(data)) return data
-
   if (Array.isArray(data?.results)) return data.results
   if (Array.isArray(data?.products)) return data.products
-
   return []
 }
 
@@ -123,7 +134,15 @@ export default function Header() {
   const [isSearchLoading, setIsSearchLoading] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
 
+  const [canScrollCategories, setCanScrollCategories] = useState(false)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
+
   const searchRef = useRef(null)
+  const mobileToggleRef = useRef(null)
+  const mobileNavRef = useRef(null)
+  const categoryTrackRef = useRef(null)
+
   const languageTransitionInProgress = useRef(false)
   const pendingLanguage = useRef('')
 
@@ -257,6 +276,82 @@ export default function Header() {
     }
   }, [pathname])
 
+  // CATEGORY SLIDER MEASUREMENTS
+  useEffect(() => {
+    const track = categoryTrackRef.current
+    if (!track) return
+
+    function updateSlider() {
+      const element = categoryTrackRef.current
+      if (!element) return
+
+      const hasOverflow =
+        element.scrollWidth > element.clientWidth + 1
+
+      setCanScrollCategories(hasOverflow)
+      setCanScrollLeft(element.scrollLeft > 1)
+      setCanScrollRight(
+        element.scrollLeft + element.clientWidth <
+          element.scrollWidth - 1,
+      )
+    }
+
+    updateSlider()
+
+    const observer = new ResizeObserver(updateSlider)
+    observer.observe(track)
+
+    track.addEventListener('scroll', updateSlider, {
+      passive: true,
+    })
+
+    window.addEventListener('resize', updateSlider)
+
+    return () => {
+      observer.disconnect()
+      track.removeEventListener('scroll', updateSlider)
+      window.removeEventListener('resize', updateSlider)
+    }
+  }, [currentNavItems, pathname, isMobileNavOpen, isProductPage, isCartPage])
+
+  function scrollCategories(direction) {
+    const track = categoryTrackRef.current
+    if (!track) return
+
+    track.scrollBy({
+      left: direction * Math.max(track.clientWidth * 0.75, 160),
+      behavior: 'smooth',
+    })
+  }
+
+  // MOBILE MENU ESCAPE + FOCUS
+  useEffect(() => {
+    if (!isMobileNavOpen) return
+
+    function handleEscape(event) {
+      if (event.key === 'Escape') {
+        setIsMobileNavOpen(false)
+        mobileToggleRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleEscape)
+
+    return () => {
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [isMobileNavOpen])
+
+  useEffect(() => {
+    if (isMobileNavOpen) return
+
+    const nav = mobileNavRef.current
+
+    if (nav && nav.contains(document.activeElement)) {
+      mobileToggleRef.current?.focus()
+    }
+  }, [isMobileNavOpen])
+
   // SEARCH URL
   function writeShopQuery(value) {
     const next = new URLSearchParams(searchParams)
@@ -331,8 +426,14 @@ export default function Header() {
       if (!reducedMotion) {
         root.classList.add('is-language-transitioning')
 
+        const durationValue = window
+          .getComputedStyle(root)
+          .getPropertyValue('--ds-duration-base')
+
+        const duration = getDurationMs(durationValue)
+
         await new Promise((resolve) =>
-          window.setTimeout(resolve, LANGUAGE_FADE_MS),
+          window.setTimeout(resolve, duration),
         )
       }
 
@@ -372,9 +473,7 @@ export default function Header() {
 
     setIsSearchOpen(false)
 
-    navigate(
-      `/product/${encodeURIComponent(identifier)}`,
-    )
+    navigate(`/product/${encodeURIComponent(identifier)}`)
   }
 
   return (
@@ -395,7 +494,7 @@ export default function Header() {
           <div className="site-header__switch">
             <Link
               to="/textile"
-              className={`site-header__switch-item ${
+              className={`site-header__switch-item ds-hit ${
                 !isBaby ? 'is-active' : ''
               }`}
             >
@@ -405,7 +504,7 @@ export default function Header() {
 
             <Link
               to="/baby"
-              className={`site-header__switch-item ${
+              className={`site-header__switch-item ds-hit ${
                 isBaby ? 'is-active' : ''
               }`}
             >
@@ -422,26 +521,25 @@ export default function Header() {
                 : t('header.textileTagline')}
           </p>
 
-          {isProductPage ? (
+          {isProductPage && (
             <p className="site-header__tagline">
               {t('smallComforts')}
             </p>
-          ) : null}
+          )}
 
-          {isCartPage ? (
+          {isCartPage && (
             <p className="site-header__tagline">
               <Link to={storePath}>
                 {t('continueShopping')}
               </Link>
             </p>
-          ) : null}
+          )}
         </div>
       </div>
 
       {/* MAIN HEADER */}
       <div className="site-header__main">
         <div className="site-header__main-inner">
-
           {/* BRAND */}
           <Link
             to={isGateway ? '/' : isBaby ? '/baby' : '/textile'}
@@ -530,8 +628,6 @@ export default function Header() {
                         <span className="site-header__search-product-info">
                           <strong>{productName}</strong>
 
-                         
-
                           {productPrice !== null && (
                             <span className="site-header__search-product-price">
                               {productPrice}
@@ -567,10 +663,8 @@ export default function Header() {
                 <button
                   key={language.code}
                   type="button"
-                  className="site-header__lang"
-                  aria-pressed={
-                    activeLanguage === language.code
-                  }
+                  className="site-header__lang ds-hit"
+                  aria-pressed={activeLanguage === language.code}
                   aria-label={`Switch language to ${language.label}`}
                   onClick={() => selectLanguage(language.code)}
                 >
@@ -582,7 +676,7 @@ export default function Header() {
             <div className="site-header__actions">
               <Link
                 to="/account"
-                className="site-header__account"
+                className="site-header__account ds-hit"
                 aria-label={t('pageTitles.account')}
                 title={t('pageTitles.account')}
               >
@@ -602,7 +696,7 @@ export default function Header() {
 
               <Link
                 to="/cart"
-                className="site-header__cart"
+                className="site-header__cart ds-hit"
                 aria-label={`${t('cart')} ${cartCount ?? ''}`}
                 title={t('cart')}
               >
@@ -622,7 +716,10 @@ export default function Header() {
                 </svg>
 
                 {cartCount !== null && (
-                  <span className="site-header__cart-count">
+                  <span
+                    key={cartCount}
+                    className="site-header__cart-count ds-swap"
+                  >
                     {cartCount}
                   </span>
                 )}
@@ -638,12 +735,13 @@ export default function Header() {
         aria-label="Main navigation"
       >
         <div className="site-header__nav-inner">
-
           {/* MOBILE TOGGLE */}
           <button
+            ref={mobileToggleRef}
             type="button"
-            className="site-header__mobile-toggle"
+            className="site-header__mobile-toggle ds-hit"
             aria-expanded={isMobileNavOpen}
+            aria-controls="site-header-category-list"
             onClick={() =>
               setIsMobileNavOpen((previous) => !previous)
             }
@@ -683,59 +781,92 @@ export default function Header() {
             </svg>
           </button>
 
-          {/* CATEGORY LINKS */}
+          {/* CATEGORY SLIDER / MOBILE MENU */}
           <div
+            ref={mobileNavRef}
+            id="site-header-category-list"
             className={`site-header__category-list ${
               isMobileNavOpen ? 'is-open' : ''
             }`}
           >
-            {currentNavItems.map((item) => (
-              <Link
-                key={item.key}
-                to={categoryTo(item.slug)}
-                className={`site-header__nav-item${
-                  activeCategory === item.slug
-                    ? ' is-active'
-                    : ''
-                }`}
-              >
-                {navLabel(item)}
-              </Link>
-            ))}
-
-            <Link
-              to={`${shopPath}#wholesale`}
-              className="site-header__wholesale"
-            >
-              {t('wholesale')}
-            </Link>
-
-            {isProductPage ? (
-              <>
-                <Link
-                  className="site-header__nav-item"
-                  to={storePath}
+            <div className="site-header__category-slider">
+              {canScrollCategories && (
+                <button
+                  type="button"
+                  className="site-header__slider-arrow site-header__slider-arrow--left ds-hit"
+                  aria-label="Scroll categories left"
+                  disabled={!canScrollLeft}
+                  onClick={() => scrollCategories(-1)}
                 >
-                  {t('allProducts')}
+                  ‹
+                </button>
+              )}
+
+              <div
+                ref={categoryTrackRef}
+                className="site-header__category-track"
+              >
+                {currentNavItems.map((item) => (
+                  <Link
+                    key={item.key}
+                    to={categoryTo(item.slug)}
+                    className={`site-header__nav-item ds-hit${
+                      activeCategory === item.slug
+                        ? ' is-active'
+                        : ''
+                    }`}
+                  >
+                    {navLabel(item)}
+                  </Link>
+                ))}
+
+                <Link
+                  to={`${shopPath}#wholesale`}
+                  className="site-header__wholesale ds-hit"
+                >
+                  {t('wholesale')}
                 </Link>
 
-                <Link
-                  className="site-header__nav-item"
-                  to={`${storePath}#brand-story`}
-                >
-                  {t('ourStory')}
-                </Link>
-              </>
-            ) : null}
+                {isProductPage && (
+                  <>
+                    <Link
+                      className="site-header__nav-item ds-hit"
+                      to={storePath}
+                    >
+                      {t('allProducts')}
+                    </Link>
 
-            {isCartPage ? (
-              <Link
-                className="site-header__nav-item"
-                to={storePath}
-              >
-                {t('continueShopping')}
-              </Link>
-            ) : null}
+                    <Link
+                      className="site-header__nav-item ds-hit"
+                      to={`${storePath}#brand-story`}
+                    >
+                      {t('ourStory')}
+                    </Link>
+                  </>
+                )}
+
+                {isCartPage && (
+                  <Link
+                    className="site-header__nav-item ds-hit"
+                    to={storePath}
+                  >
+                    {t('continueShopping')}
+                  </Link>
+                )}
+              </div>
+
+              {canScrollCategories && (
+                <button
+                  type="button"
+                  className="site-header__slider-arrow site-header__slider-arrow--right ds-hit"
+                  aria-label="Scroll categories right"
+                  disabled={!canScrollRight}
+                  onClick={() => scrollCategories(1)}
+                >
+                  ›
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </nav>
