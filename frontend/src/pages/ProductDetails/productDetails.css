@@ -86,6 +86,14 @@
   color: #617a51;
 }
 
+.product-details__photo {
+  animation: product-details-fade 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-details__photo.ds-swap {
+  animation: ds-swap var(--ds-duration-base) var(--ds-ease-standard) both;
+}
+
 .product-details__collection,
 .product-details__count,
 .product-details__zoom {
@@ -146,10 +154,12 @@
   border-radius: 12px;
   background: #fff;
   cursor: pointer;
+  transition:
+    border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.product-details__thumb:focus-visible,
-.product-details__status .ds-hit:focus-visible {
+.product-details__thumb:focus-visible {
   outline: 3px solid #617a51;
   outline-offset: 3px;
 }
@@ -405,7 +415,7 @@
 }
 
 .product-details__sizes button.is-selected,
-.product-details__swatch {
+.product-details__swatch.is-selected {
   border: 1.5px solid #617a51;
   background: #f0f4eb;
 }
