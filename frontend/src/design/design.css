@@ -686,6 +686,62 @@
   font-weight: 650;
 }
 
+.ds-section--fields {
+  padding-block: var(--ds-section-y);
+  padding-inline: var(--ds-page-x);
+}
+
+.ds-slider-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.ds-slide-face {
+  display: flex;
+  align-items: flex-end;
+  min-height: 10rem;
+  padding: 1rem;
+  background: var(--ds-textile-ink);
+  color: #ffffff;
+  font-weight: 650;
+}
+
+.ds-slide-face[data-tone='1'] {
+  background: var(--ds-baby-accent);
+}
+
+.ds-slide-face[data-tone='2'] {
+  background: var(--ds-textile-accent);
+  color: var(--ds-textile-ink);
+}
+
+.ds-motion-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.ds-sample-hit {
+  min-height: 2.75rem;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid var(--ds-ink);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ds-swap-line {
+  margin: 0.75rem 0 0;
+  min-height: 2rem;
+  font-size: var(--ds-type-heading);
+  font-weight: 650;
+}
+
 @media (max-width: 800px) {
   .ds-page {
     padding: 1.5rem 1rem 1rem;

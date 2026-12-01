@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -21,9 +21,9 @@ import './productCard.css'
 
 export default function ProductCard({ product, brand }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   const pendingRef = useRef(false)
-  const toastTimer = useRef(null)
 
   const [pending, setPending] = useState(null)
   const [quantity, setQuantity] = useState(0)
@@ -96,25 +96,8 @@ export default function ProductCard({ product, brand }) {
     }
   }, [product?.sku])
 
-  // Clear notification timer
-  useEffect(() => {
-    return () => {
-      if (toastTimer.current) {
-        clearTimeout(toastTimer.current)
-      }
-    }
-  }, [])
-
   function showNote(type, key) {
     setNote({ type, key })
-
-    if (toastTimer.current) {
-      clearTimeout(toastTimer.current)
-    }
-
-    toastTimer.current = setTimeout(() => {
-      setNote(null)
-    }, 3000)
   }
 
   // Add product to cart
@@ -134,12 +117,13 @@ export default function ProductCard({ product, brand }) {
       setQuantity(1)
       showNote('ok', 'productCard.added')
     } catch (error) {
-      const key =
-        error.response?.status === 401
-          ? 'productCard.signIn'
-          : 'productCard.failed'
-
-      showNote('error', key)
+      if (error.response?.status === 401) {
+        navigate('/account', {
+          state: { from: `/product/${encodeURIComponent(product.sku)}` },
+        })
+        return
+      }
+      showNote('error', 'productCard.failed')
     } finally {
       pendingRef.current = false
       setPending(null)
@@ -168,17 +152,19 @@ export default function ProductCard({ product, brand }) {
 
       {note && (
         <div
-          className={`product-cart-toast product-cart-toast--${note.type}`}
+          className={`product-cart-toast product-cart-toast--${note.type} ds-result`}
           role={note.type === 'ok' ? 'status' : 'alert'}
         >
           <span className="product-cart-toast__icon">
             {note.type === 'ok' ? '✓' : '!'}
           </span>
 
-          <span>
-            {t(note.key)}
-            {note.key === 'productCard.signIn' ? ` ${t('productCard.signInNeed')}` : ''}
-          </span>
+          <span>{t(note.key)}</span>
+          {note.type === 'error' ? (
+            <button type="button" className="ds-hit" onClick={handleAddToCart}>
+              {t('catalogState.retry')}
+            </button>
+          ) : null}
         </div>
       )}
 
@@ -329,6 +315,7 @@ export default function ProductCard({ product, brand }) {
             <div className="product-card__pay">
               <button
                 type="button"
+                className="ds-btn ds-btn--card"
                 disabled={locked || pending !== null}
                 onClick={handleAddToCart}
               >
@@ -336,6 +323,7 @@ export default function ProductCard({ product, brand }) {
               </button>
               <button
                 type="button"
+                className="ds-btn ds-btn--cash"
                 disabled={locked || pending !== null}
                 onClick={handleAddToCart}
               >
