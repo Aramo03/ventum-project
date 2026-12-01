@@ -85,7 +85,6 @@
   object-fit: cover;
 }
 
-/* 1. Hero */
 .baby-hero__grid {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
@@ -137,7 +136,6 @@
   color: var(--baby-ink);
 }
 
-/* 2 & 3. Sliders */
 .baby-slider-nav {
   display: inline-flex;
   gap: 8px;
@@ -242,7 +240,6 @@
   color: #8a2c2c;
 }
 
-/* Filters, footer & buttons */
 .baby-filters,
 .baby-collection__footer {
   display: flex;
@@ -301,8 +298,6 @@
   color: var(--baby-ink);
   text-decoration: underline;
 }
-
-/* 4. Story */
 .baby-story {
   background: color-mix(in srgb, var(--baby-accent) 22%, white);
 }
@@ -325,7 +320,6 @@
   color: var(--baby-muted);
 }
 
-/* 5. Parent care guide cards: several >=1440, 1 <1024 */
 .baby-care__bar {
   display: flex;
   flex-wrap: wrap;
