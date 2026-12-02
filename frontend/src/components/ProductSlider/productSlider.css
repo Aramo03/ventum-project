@@ -1,0 +1,69 @@
+
+.product-slider {
+  --slider-accent: #65c313;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0;
+}
+
+.product-slider[data-brand="textile"] {
+  --slider-accent: #647d51;
+}
+
+.product-slider[data-brand="baby"] {
+  --slider-accent: #65c313;
+}
+
+.product-slider__track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.product-slider__item {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+}
+
+.product-slider__item > * {
+  width: 100%;
+}
+
+.product-slider__dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.product-slider__dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #c9c9c9;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.product-slider__dot.is-active {
+  background: var(--slider-accent);
+  transform: scale(1.35);
+}
+
+@media (max-width: 900px) {
+  .product-slider__track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .product-slider__track {
+    grid-template-columns: 1fr;
+  }
+}
