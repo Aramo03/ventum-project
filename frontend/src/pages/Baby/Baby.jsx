@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import ProductCard from '../../components/ProductCard/ProductCard.jsx'
+import Slider from '../../components/Slider/Slider.jsx'
 import CatalogState from '../../components/CatalogState/CatalogState.jsx'
 import Wholesale from '../../components/Wholesale/Wholesale.jsx'
 import {
@@ -154,7 +155,16 @@ export default function Baby() {
             <h2 className="baby-section-title">{t('baby.categories.heading')}</h2>
             <p className="baby-section-subtitle">{t('baby.categories.subheading')}</p>
           </div>
-          <div className="baby-category-grid">
+          <Slider
+            className="baby-category-slider"
+            label={t('baby.categories.heading')}
+            visible={5}
+            visibleNarrow={2}
+            gap="20px"
+            autoplay
+            loop
+            controls="bar"
+          >
             {categories.map((category, index) => (
               <button
                 key={category.slug}
@@ -171,7 +181,7 @@ export default function Baby() {
                 <span className="baby-category__label">{category.name}</span>
               </button>
             ))}
-          </div>
+          </Slider>
         </div>
       </section>
 
@@ -211,11 +221,21 @@ export default function Baby() {
           ) : filteredProducts.length === 0 ? (
             <CatalogState state="empty" brand={STORE_KEY} onReset={clearFilters} />
           ) : (
-            <div className="baby-product-grid">
+            <Slider
+              key={`${activeCategory}|${activeQuery}`}
+              className="baby-product-slider"
+              label={t('baby.collection.heading')}
+              visible={4}
+              visibleNarrow={1}
+              gap="24px"
+              autoplay
+              loop
+              controls="bar"
+            >
               {filteredProducts.map((product) => (
                 <ProductCard key={product.sku} product={product} brand={STORE_KEY} />
               ))}
-            </div>
+            </Slider>
           )}
 
           <div className="baby-collection__footer">

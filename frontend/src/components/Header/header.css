@@ -596,6 +596,30 @@
   display: none;
 }
 
+.site-header__category-list > .site-header__category-slider {
+  flex: 1 1 100%;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.site-header__category-slider .site-header__nav-item,
+.site-header__category-slider .site-header__wholesale {
+  justify-content: center;
+  margin-left: 0;
+}
+
+.site-header__category-slider .vt-slider__bar {
+  margin-top: 0.35rem;
+}
+
+.site-header__category-slider .vt-slider__prev,
+.site-header__category-slider .vt-slider__next {
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0 0.65rem;
+}
+
 .site-header__nav-item {
   min-width: 0;
   min-height: 32px;

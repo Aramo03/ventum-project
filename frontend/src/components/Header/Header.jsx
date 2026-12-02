@@ -18,6 +18,7 @@ import {
 
 import { api, AUTH_CHANGED_EVENT } from '../../api/client'
 import { useShop } from '../../design/useShop.js'
+import Slider from '../Slider/Slider.jsx'
 import { CART_UPDATED_EVENT } from '../../pages/Cart/cart.js'
 
 import './header.css'

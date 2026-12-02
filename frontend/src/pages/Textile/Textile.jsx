@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProductCard from '../../components/ProductCard/ProductCard.jsx';
+import Slider from '../../components/Slider/Slider.jsx';
 import CatalogState from '../../components/CatalogState/CatalogState.jsx';
 import Wholesale from '../../components/Wholesale/Wholesale.jsx';
 import {
@@ -147,7 +148,16 @@ export default function Textile() {
           <p className="textile-section-note">{t('textile.categories.subheading')}</p>
         </div>
 
-        <div className="textile-category-grid">
+        <Slider
+          className="textile-category-slider"
+          label={t('textile.categories.heading')}
+          visible={5}
+          visibleNarrow={2}
+          gap="20px"
+          autoplay
+          loop
+          controls="bar"
+        >
           {categoryCards.map((cat) => {
             const isSelected = currentCategory === cat.slug;
             return (
@@ -169,7 +179,7 @@ export default function Textile() {
               </button>
             );
           })}
-        </div>
+        </Slider>
       </section>
 
       {/* 4. Brand story and care */}
@@ -262,7 +272,17 @@ export default function Textile() {
         )}
 
         {status === 'ready' && filteredProducts.length > 0 && (
-          <div className="textile-products-grid">
+          <Slider
+            key={`${currentCategory}|${currentQuery}`}
+            className="textile-products-slider"
+            label={t('textile.collection.heading')}
+            visible={4}
+            visibleNarrow={1}
+            gap="24px"
+            autoplay
+            loop
+            controls="bar"
+          >
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.sku || product.id}
@@ -270,7 +290,7 @@ export default function Textile() {
                 brand={STORE_KEY}
               />
             ))}
-          </div>
+          </Slider>
         )}
 
         <div className="textile-collection__footer">
