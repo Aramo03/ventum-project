@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { api } from '../../api/client.js'
 import ProductCard from '../../components/ProductCard/ProductCard.jsx'
+import Slider from '../../components/Slider/Slider.jsx'
 import CatalogState from '../../components/CatalogState/CatalogState.jsx'
-import Wholesale from '../../components/Wholesale/Wholesale.jsx'
 import {
   ASSURANCE_KEYS,
   CARE_STEP_KEYS,
@@ -23,6 +24,8 @@ const CATEGORY_IMAGES = [
   '/baby/category-5.png',
 ]
 
+const ASSURANCE_ORDER = ['cotton', 'wash', 'delivery']
+
 function scrollToId(id) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   document.getElementById(id)?.scrollIntoView({
@@ -38,20 +41,6 @@ function Photo({ src, alt = '', eager = false }) {
       src={src}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-        objectPosition: 'center',
-        display: 'block',
-        margin: 0,
-        padding: 0,
-        border: 0,
-        borderRadius: 0,
-      }}
       onError={(e) => {
         e.currentTarget.style.visibility = 'hidden'
       }}
@@ -59,15 +48,67 @@ function Photo({ src, alt = '', eager = false }) {
   )
 }
 
+const ICON_PROPS = {
+  width: 16,
+  height: 16,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+}
+
+function AssuranceIcon({ id }) {
+  if (id === 'delivery') {
+    return (
+      <svg {...ICON_PROPS}>
+        <path d="M3 7h11v9H3z" />
+        <path d="M14 10h4l3 3v3h-7z" />
+        <circle cx="7" cy="18" r="1.8" />
+        <circle cx="17" cy="18" r="1.8" />
+      </svg>
+    )
+  }
+  if (id === 'wash') {
+    return (
+      <svg {...ICON_PROPS}>
+        <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+    )
+  }
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z" />
+      <path d="M5 19l8-8" />
+    </svg>
+  )
+}
+
+function SparkIcon() {
+  return (
+    <svg {...ICON_PROPS} width={14} height={14}>
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+    </svg>
+  )
+}
+
 export default function Baby() {
   const { t, i18n } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
+
+  const catSliderRef = useRef(null)
+  const prodSliderRef = useRef(null)
 
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [showCare, setShowCare] = useState(true)
+  const [swapKey, setSwapKey] = useState(0)
+  const [cartStatusBySku, setCartStatusBySku] = useState({})
 
   const activeCategory = searchParams.get('category') || ''
   const activeQuery = searchParams.get('q') || ''
@@ -77,8 +118,8 @@ export default function Baby() {
     setError(false)
     try {
       const data = await fetchBabyCatalog()
-      setCategories(data.categories)
-      setProducts(data.products)
+      setCategories(data.categories || [])
+      setProducts(data.products || [])
     } catch {
       setError(true)
     } finally {
@@ -99,11 +140,31 @@ export default function Baby() {
     [products, activeCategory, activeQuery],
   )
 
+  const orderedAssurances = useMemo(
+    () =>
+      [...ASSURANCE_KEYS].sort(
+        (a, b) => ASSURANCE_ORDER.indexOf(a.id) - ASSURANCE_ORDER.indexOf(b.id),
+      ),
+    [],
+  )
+
+  function slideTrack(ref, dir) {
+    const el = ref.current
+    if (!el) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const step = Math.max(240, Math.round(el.clientWidth * 0.75))
+    el.scrollBy({
+      left: dir * step,
+      behavior: reduced ? 'auto' : 'smooth',
+    })
+  }
+
   function writeCategory(slug) {
     const next = new URLSearchParams(searchParams)
     if (!slug || slug === activeCategory) next.delete('category')
     else next.set('category', slug)
     setSearchParams(next)
+    setSwapKey((k) => k + 1)
     scrollToId('baby-collection')
   }
 
@@ -112,10 +173,27 @@ export default function Baby() {
     next.delete('category')
     next.delete('q')
     setSearchParams(next)
+    setSwapKey((k) => k + 1)
   }
 
   function scrollToCollection() {
     scrollToId('baby-collection')
+  }
+
+  async function handleAddToCart(product) {
+    const sku = product.sku
+    setCartStatusBySku((prev) => ({ ...prev, [sku]: 'loading' }))
+    try {
+      await api.post('/api/cart/items/', { sku, qty: 1 })
+      setCartStatusBySku((prev) => ({ ...prev, [sku]: 'added' }))
+    } catch (err) {
+      const status = err?.response?.status ?? err?.status
+      if (status === 401) {
+        setCartStatusBySku((prev) => ({ ...prev, [sku]: 'auth' }))
+      } else {
+        setCartStatusBySku((prev) => ({ ...prev, [sku]: 'idle' }))
+      }
+    }
   }
 
   const hasFilters = Boolean(activeCategory || activeQuery)
@@ -126,12 +204,24 @@ export default function Baby() {
       <section className="baby-section baby-hero ds-reveal">
         <div className="baby-container baby-hero__grid">
           <div className="baby-hero__text">
-            <span className="baby-eyebrow">{t('baby.editorial.eyebrow')}</span>
+            <span className="baby-eyebrow">
+              <SparkIcon />
+              {t('baby.editorial.eyebrow')}
+            </span>
             <h1 className="baby-hero__title">{t('baby.editorial.title')}</h1>
             <p className="baby-hero__description">{t('baby.editorial.description')}</p>
-            <button type="button" className="baby-btn baby-btn--primary" onClick={scrollToCollection}>
+            <button
+              type="button"
+              className="baby-btn baby-btn--primary ds-hit"
+              onClick={scrollToCollection}
+            >
               {t('baby.editorial.cta')}
             </button>
+            <p className="baby-hero__trust">
+              {t('baby.editorial.trust', {
+                defaultValue: '100% Hypoallergenic Cotton · Gentle on Delicate Skin',
+              })}
+            </p>
           </div>
           <div className="baby-photo baby-hero__media">
             <Photo src={HERO_IMAGE} alt={t('baby.editorial.mediaAlt')} eager />
@@ -139,27 +229,58 @@ export default function Baby() {
         </div>
 
         <div className="baby-container baby-assurances">
-          {ASSURANCE_KEYS.map((item) => (
+          {orderedAssurances.map((item) => (
             <div key={item.id} className="baby-assurance" title={t(item.textKey)}>
-              {t(item.titleKey)}
+              <AssuranceIcon id={item.id} />
+              <span>{t(item.titleKey)}</span>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 2. Curated for Little Ones */}
       <section className="baby-section baby-categories ds-reveal">
         <div className="baby-container">
           <div className="baby-section-head">
-            <h2 className="baby-section-title">{t('baby.categories.heading')}</h2>
-            <p className="baby-section-subtitle">{t('baby.categories.subheading')}</p>
+            <div>
+              <h2 className="baby-section-title">{t('baby.categories.heading')}</h2>
+              <p className="baby-section-subtitle">{t('baby.categories.subheading')}</p>
+            </div>
+            <div className="baby-slider-nav">
+              <button
+                type="button"
+                className="baby-slider-btn ds-hit"
+                aria-label={t('baby.slider.prev', { defaultValue: 'Previous' })}
+                onClick={() => slideTrack(catSliderRef, -1)}
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="baby-slider-btn ds-hit"
+                aria-label={t('baby.slider.next', { defaultValue: 'Next' })}
+                onClick={() => slideTrack(catSliderRef, 1)}
+              >
+                ›
+              </button>
+            </div>
           </div>
-          <div className="baby-category-grid">
+
+          <div ref={catSliderRef} className="baby-slider-track baby-category-grid">
+          <Slider
+            className="baby-category-slider"
+            label={t('baby.categories.heading')}
+            visible={5}
+            visibleNarrow={2}
+            gap="20px"
+            autoplay
+            loop
+            controls="bar"
+          >
             {categories.map((category, index) => (
               <button
                 key={category.slug}
                 type="button"
-                className={`baby-category ${activeCategory === category.slug ? 'is-active' : ''}`}
+                className={`baby-category ds-hit ${activeCategory === category.slug ? 'is-active' : ''}`}
                 onClick={() => writeCategory(category.slug)}
               >
                 <span className="baby-photo baby-category__media">
@@ -171,37 +292,64 @@ export default function Baby() {
                 <span className="baby-category__label">{category.name}</span>
               </button>
             ))}
-          </div>
+          </Slider>
         </div>
       </section>
 
-      {/* 3. Little Favorites */}
       <section id="baby-collection" className="baby-section baby-collection ds-reveal">
         <div className="baby-container">
           <div className="baby-section-head">
             <div>
+              <span className="baby-eyebrow">
+                {t('baby.collection.eyebrow', { defaultValue: "Parents' most loved" })}
+              </span>
               <h2 className="baby-section-title">{t('baby.collection.heading')}</h2>
               <p className="baby-section-subtitle">
                 {t('baby.collection.count', { count: filteredProducts.length })}
               </p>
             </div>
-            {hasFilters && (
-              <div className="baby-filters">
-                {activeCategory && (
-                  <span className="baby-chip">
-                    {t('baby.collection.categoryLabel')}: {activeCategory}
-                  </span>
-                )}
-                {activeQuery && (
-                  <span className="baby-chip">
-                    {t('baby.collection.searchLabel')}: {activeQuery}
-                  </span>
-                )}
-                <button type="button" className="baby-btn baby-btn--ghost" onClick={clearFilters}>
+
+            <div className="baby-filters">
+              {activeCategory && (
+                <span className="baby-chip ds-hit">
+                  {t('baby.collection.categoryLabel')}: {activeCategory}
+                </span>
+              )}
+              {activeQuery && (
+                <span className="baby-chip ds-hit">
+                  {t('baby.collection.searchLabel')}: {activeQuery}
+                </span>
+              )}
+              {hasFilters && (
+                <button
+                  type="button"
+                  className="baby-btn baby-btn--ghost ds-hit"
+                  onClick={clearFilters}
+                >
                   {t('baby.collection.resetFilters')}
                 </button>
-              </div>
-            )}
+              )}
+              {!loading && !error && filteredProducts.length > 0 && (
+                <div className="baby-slider-nav">
+                  <button
+                    type="button"
+                    className="baby-slider-btn ds-hit"
+                    aria-label={t('baby.slider.prev', { defaultValue: 'Previous' })}
+                    onClick={() => slideTrack(prodSliderRef, -1)}
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    className="baby-slider-btn ds-hit"
+                    aria-label={t('baby.slider.next', { defaultValue: 'Next' })}
+                    onClick={() => slideTrack(prodSliderRef, 1)}
+                  >
+                    ›
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {loading ? (
@@ -211,17 +359,67 @@ export default function Baby() {
           ) : filteredProducts.length === 0 ? (
             <CatalogState state="empty" brand={STORE_KEY} onReset={clearFilters} />
           ) : (
-            <div className="baby-product-grid">
+            <div
+              key={swapKey}
+              ref={prodSliderRef}
+              className="baby-slider-track baby-product-grid ds-swap"
+            >
+              {filteredProducts.map((product) => {
+                const st = cartStatusBySku[product.sku] || 'idle'
+                return (
+                  <div key={product.sku} className="baby-product-slide">
+                    <ProductCard product={product} brand={STORE_KEY} />
+                    <div className="baby-card-cart">
+                      <button
+                        type="button"
+                        className="baby-btn baby-btn--primary ds-hit"
+                        disabled={st === 'loading'}
+                        onClick={() => handleAddToCart(product)}
+                      >
+                        {st === 'loading'
+                          ? t('baby.cart.adding', { defaultValue: 'Adding...' })
+                          : st === 'added'
+                            ? t('baby.cart.addedLabel', { defaultValue: 'Added' })
+                            : t('baby.cart.add', { defaultValue: 'Add to cart' })}
+                      </button>
+                      {st === 'added' && (
+                        <p className="baby-card-notice baby-card-notice--ok" role="status">
+                          {t('baby.cart.success', { defaultValue: 'Added to cart.' })}
+                        </p>
+                      )}
+                      {st === 'auth' && (
+                        <p className="baby-card-notice baby-card-notice--warn" role="alert">
+                          {t('baby.cart.signInRequired', {
+                            defaultValue: 'Sign in is required.',
+                          })}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <Slider
+              key={`${activeCategory}|${activeQuery}`}
+              className="baby-product-slider"
+              label={t('baby.collection.heading')}
+              visible={4}
+              visibleNarrow={1}
+              gap="24px"
+              autoplay
+              loop
+              controls="bar"
+            >
               {filteredProducts.map((product) => (
                 <ProductCard key={product.sku} product={product} brand={STORE_KEY} />
               ))}
-            </div>
+            </Slider>
           )}
 
           <div className="baby-collection__footer">
             <button
               type="button"
-              className="baby-btn baby-btn--link"
+              className="baby-btn baby-btn--link ds-hit"
               onClick={hasFilters ? clearFilters : scrollToCollection}
             >
               {hasFilters ? t('baby.collection.showAll') : t('baby.collection.backToTop')}
@@ -230,7 +428,6 @@ export default function Baby() {
         </div>
       </section>
 
-      {/* 4. Care woven into every single stitch */}
       <section
         id="brand-story"
         className="baby-section baby-story ds-reveal"
@@ -246,25 +443,30 @@ export default function Baby() {
               {t('baby.story.title')}
             </h2>
             <p>{t('baby.story.philosophy')}</p>
-            <button type="button" className="baby-btn baby-btn--link" onClick={scrollToCollection}>
+            <button
+              type="button"
+              className="baby-btn baby-btn--link ds-hit"
+              onClick={scrollToCollection}
+            >
               {t('baby.story.cta', { defaultValue: 'Կարդալ մեր պատմությունը' })} →
             </button>
           </div>
         </div>
       </section>
 
-      {/* 5. A gentle guide to your baby's first days */}
       <section className="baby-section baby-care ds-reveal" aria-labelledby="baby-care-title">
         <div className="baby-container">
           <div className="baby-care__bar">
             <div>
               <span className="baby-eyebrow">{t('baby.care.eyebrow')}</span>
-              <h2 id="baby-care-title" className="baby-section-title">{t('baby.care.title')}</h2>
+              <h2 id="baby-care-title" className="baby-section-title">
+                {t('baby.care.title')}
+              </h2>
               <p className="baby-section-subtitle">{t('baby.care.intro')}</p>
             </div>
             <button
               type="button"
-              className="baby-btn baby-btn--primary"
+              className="baby-btn baby-btn--primary ds-hit"
               aria-expanded={showCare}
               onClick={() => setShowCare((v) => !v)}
             >
@@ -274,16 +476,17 @@ export default function Baby() {
             </button>
           </div>
           {showCare && (
-            <ol className="baby-care__steps">
-              {CARE_STEP_KEYS.map((key) => (
-                <li key={key}>{t(key)}</li>
+            <div className="baby-care-cards">
+              {CARE_STEP_KEYS.map((key, idx) => (
+                <article key={key} className="baby-care-card">
+                  <span className="baby-care-card__num">0{idx + 1}</span>
+                  <p className="baby-care-card__text">{t(key)}</p>
+                </article>
               ))}
-            </ol>
+            </div>
           )}
         </div>
       </section>
-
-      <Wholesale brand={STORE_KEY} />
     </main>
   )
 }
