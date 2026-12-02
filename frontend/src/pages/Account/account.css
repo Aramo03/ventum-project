@@ -1,6 +1,97 @@
 .account-page {
-  padding: 1rem 1.25rem 3rem;
+  padding-inline: var(--ds-page-x);
+  padding-block: var(--ds-section-y);
 }
+
+.account-orders {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+
+.account-orders h2,
+.account-order-detail h3 {
+  margin: 0;
+  color: var(--ds-ink, var(--vt-ink));
+  font-size: 1.15rem;
+}
+
+.account-order-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.65rem;
+}
+
+.account-order-summary > div,
+.account-order-row,
+.account-order-detail {
+  padding: 0.8rem;
+  border: 1px solid var(--ds-line, var(--vt-line));
+  border-radius: var(--ds-radius-control, 8px);
+  background: var(--vt-surface, #fff);
+}
+
+.account-order-summary > div,
+.account-order-row,
+.account-order-lines li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.account-order-list,
+.account-order-lines {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-order-row {
+  width: 100%;
+  color: var(--vt-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-order-row > span:first-child,
+.account-order-lines li > span {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.account-order-row small,
+.account-order-lines small { color: var(--vt-muted); }
+.account-orders-message p { margin: 0 0 0.6rem; }
+
+.account-order-skeleton.ds-skeleton {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.account-order-skeleton span {
+  display: block;
+  height: 2.75rem;
+  border-radius: var(--ds-radius-control, 8px);
+  background: var(--ds-line, #e4e4e4);
+}
+
+.account-order-detail { display: grid; gap: 0.75rem; }
+
+.account-order-detail__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.account-order-detail > p { margin: 0; }
 
 .account-form,
 .account-profile {

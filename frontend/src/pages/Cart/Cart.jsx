@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { mediaUrl } from '../../api/client.js'
@@ -9,6 +9,7 @@ import {
   deleteCartItem,
   fetchCartItemImage,
   getCart,
+  notifyCartUpdated,
   submitPaymentForm,
   updateCartItem,
 } from './cart.js'
@@ -29,28 +30,11 @@ const INITIAL_FORM = {
   lastName: '',
   phone: '',
   email: '',
-  city: 'Երևան',
+  city: '',
   address: '',
   apartmentPhone: '',
   postalCode: '',
 }
-
-const INITIAL_CARD = {
-  number: '',
-  expiry: '',
-  cvc: '',
-  name: '',
-}
-
-const STORE = {
-  name: 'Ventum',
-  address: 'Աբովյան, Երևան',
-  ready: 'Պատրաստ է 24 ժամում',
-  phone: '+374 10 55 44 33',
-  phoneHref: 'tel:+37410554433',
-}
-
-const DELIVERY_FEE = 3000
 
 function TruckIcon() {
   return (
@@ -96,44 +80,16 @@ function CardIcon() {
   )
 }
 
-function cardProblem(card) {
-  const number = card.number.replace(/\s/g, '')
-  if (!/^\d{16}$/.test(number)) {
-    return 'Մուտքագրեք քարտի 16 նիշանոց համարը։'
-  }
-
-  const match = /^(\d{2})\/(\d{2})$/.exec(card.expiry)
-  if (!match) {
-    return 'Մուտքագրեք վավերականության ժամկետը՝ ԱԱ/ՏՏ։'
-  }
-
-  const month = Number(match[1])
-  const year = 2000 + Number(match[2])
-  const now = new Date()
-  const expired =
-    month < 1 ||
-    month > 12 ||
-    year < now.getFullYear() ||
-    (year === now.getFullYear() && month < now.getMonth() + 1)
-
-  if (expired) {
-    return 'Քարտի ժամկետն անցել է։'
-  }
-
-  if (!/^\d{3}$/.test(card.cvc)) {
-    return 'Մուտքագրեք CVV կոդի 3 նիշը։'
-  }
-
-  if (card.name.trim().length < 2) {
-    return 'Մուտքագրեք քարտապանի անունը։'
-  }
-
-  return ''
+function getStoreLabel(store, t) {
+  if (store === 'textile') return t('stores.textile')
+  if (store === 'baby') return t('stores.baby')
+  return store || ''
 }
 
 export default function Cart() {
   const { t, i18n } = useTranslation()
   const location = useLocation()
+  const navigate = useNavigate()
 
   const [cart, setCart] = useState(EMPTY_CART)
   const [loading, setLoading] = useState(true)
@@ -143,9 +99,8 @@ export default function Cart() {
   const [images, setImages] = useState({})
 
   const [form, setForm] = useState(INITIAL_FORM)
-  const [card, setCard] = useState(INITIAL_CARD)
   const [delivery, setDelivery] = useState('yerevan')
-  const [payment, setPayment] = useState('cash')
+  const [payment, setPayment] = useState('card')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [orderNotice, setOrderNotice] = useState('')
 
@@ -173,12 +128,16 @@ export default function Cart() {
         count: data?.count ?? 0,
         total: data?.total ?? '0.00',
       })
-    } catch {
-      setError(t('cartPage.loadError'))
+    } catch (requestError) {
+      if (requestError.response?.status === 401) {
+        navigate('/account', { state: { from: '/cart' } })
+      } else {
+        setError(t('cartPage.loadError'))
+      }
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [navigate, t])
 
   useEffect(() => {
     loadCart()
@@ -230,6 +189,16 @@ export default function Cart() {
 
   const previousCart = cart
 
+      await updateCartItem(sku, qty)
+      await loadCart()
+    } catch (requestError) {
+      if (requestError.response?.status === 401) {
+        navigate('/account', { state: { from: '/cart' } })
+      } else {
+        setError(t('cartPage.updateError'))
+      }
+    } finally {
+      setUpdatingSku(null)
   setError('')
   setUpdatingSku(sku)
 
@@ -281,58 +250,50 @@ export default function Cart() {
 
       await deleteCartItem(sku)
       await loadCart()
-    } catch {
-      setError(t('cartPage.removeError'))
+    } catch (requestError) {
+      if (requestError.response?.status === 401) {
+        navigate('/account', { state: { from: '/cart' } })
+      } else {
+        setError(t('cartPage.removeError'))
+      }
     } finally {
       setUpdatingSku(null)
     }
   }
 
-  const handleCardChange = (event) => {
-    const { name, value } = event.target
-
-    if (name === 'number') {
-      const digits = value.replace(/\D/g, '').slice(0, 16)
-      const grouped = digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim()
-      setCard((current) => ({ ...current, number: grouped }))
-      return
-    }
-
-    if (name === 'expiry') {
-      const digits = value.replace(/\D/g, '').slice(0, 4)
-      const expiry =
-        digits.length > 2
-          ? `${digits.slice(0, 2)}/${digits.slice(2)}`
-          : digits
-      setCard((current) => ({ ...current, expiry }))
-      return
-    }
-
-    if (name === 'cvc') {
-      setCard((current) => ({
-        ...current,
-        cvc: value.replace(/\D/g, '').slice(0, 3),
-      }))
-      return
-    }
-
-    setCard((current) => ({ ...current, name: value }))
-  }
-
   const handleCheckout = async (event) => {
     event?.preventDefault?.()
+    if (!cart.items.length || checkoutLoading || !acceptedTerms) return
 
     try {
       setCheckoutLoading(true)
       setError('')
+      setOrderNotice('')
 
       const code = (i18n.resolvedLanguage || i18n.language || 'am').split('-')[0]
       const language = code === 'hy' ? 'am' : code
-      const data = await startCheckout(
-        language === 'am' || language === 'en' || language === 'ru'
-          ? { language }
-          : {},
-      )
+      const supportedLanguage = ['am', 'en', 'ru'].includes(language)
+        ? language
+        : null
+      const selectedPayment = delivery === 'pickup' ? 'cash' : payment
+      const payload = {
+        ...(supportedLanguage ? { language: supportedLanguage } : {}),
+        payment: selectedPayment,
+        fulfillment: delivery,
+      }
+      const data = await startCheckout(payload)
+
+      if (selectedPayment === 'cash') {
+        if (data?.payment !== 'cash' || typeof data?.bill_no !== 'string') {
+          throw new Error('Invalid cash checkout response')
+        }
+
+        setCart(EMPTY_CART)
+        setOrderNotice(data.bill_no)
+        notifyCartUpdated()
+        setCheckoutLoading(false)
+        return
+      }
 
       const paymentUrl = data?.payment_url
       const fields = data?.fields
@@ -344,6 +305,10 @@ export default function Cart() {
         throw new Error('Missing payment URL')
       }
 
+      if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
+        throw new Error('Missing payment fields')
+      }
+
       const resolvedUrl = new URL(paymentUrl)
 
       if (
@@ -353,18 +318,15 @@ export default function Cart() {
       }
 
       submitPaymentForm(resolvedUrl.href, fields)
-    } catch {
-      setError(t('cartPage.checkoutError'))
+    } catch (requestError) {
+      if (requestError.response?.status === 401) {
+        navigate('/account', { state: { from: '/cart' } })
+      } else {
+        setError(t('cartPage.checkoutError'))
+      }
       setCheckoutLoading(false)
     }
   }
-
-  const goodsTotal = Number(cart.total)
-  const payable = (
-    Number.isFinite(goodsTotal) ? goodsTotal : 0
-  ).toFixed(2)
-  const payByCard = delivery === 'yerevan' && payment === 'card'
-  const confirmationPhone = form.phone.trim()
 
   const firstItem = cart.items[0]
   const firstImage = firstItem
@@ -375,43 +337,40 @@ export default function Cart() {
     <main className="cart-page">
       <header className="cart-page__header">
         <div className="cart-page__breadcrumbs">
-          <Link to="/">Գլխավոր</Link>
+          <Link className="ds-hit" to="/">{t('cartPage.crumbHome')}</Link>
           <span>/</span>
-          <Link to="/cart">Զամբյուղ</Link>
+          <span aria-current="page">{t('cartPage.crumbCart')}</span>
           <span>/</span>
-          <span>Ձևակերպում</span>
+          <span aria-current="step">{t('cartPage.crumbCheckout')}</span>
         </div>
 
-        <h1>Ավարտել պատվերի ձևակերպումը</h1>
+        <h1>{t('cartPage.title')}</h1>
+        <p>{t('cartPage.lead')}</p>
 
-        <p>
-          Լրացրեք տվյալները՝ ձեր պատվերն ավարտելու համար։
-        </p>
+        <ol className="checkout-steps" aria-label={t('cartPage.title')}>
+          <li className="checkout-steps__item">
+            <span aria-hidden="true">✓</span>
+            {t('cartPage.stepCart')}
+          </li>
 
-        <div className="checkout-steps">
-          <span className="checkout-steps__item">
-            <span>✓</span>
-            Զամբյուղ
-          </span>
+          <li className="checkout-steps__line" aria-hidden="true" />
 
-          <span className="checkout-steps__line" />
+          <li className="checkout-steps__item checkout-steps__item--active" aria-current="step">
+            <span aria-hidden="true">2</span>
+            {t('cartPage.stepCheckout')}
+          </li>
 
-          <span className="checkout-steps__item checkout-steps__item--active">
-            <span>2</span>
-            Ձևակերպում
-          </span>
+          <li className="checkout-steps__line" aria-hidden="true" />
 
-          <span className="checkout-steps__line" />
-
-          <span className="checkout-steps__item">
-            <span>3</span>
-            Ավարտում
-          </span>
-        </div>
+          <li className="checkout-steps__item">
+            <span aria-hidden="true">3</span>
+            {t('cartPage.stepDone')}
+          </li>
+        </ol>
       </header>
 
       {paymentReturn && (
-        <p className="vt-status" role="status">
+        <p className="vt-status ds-result" role="status">
           {t('cartPage.paymentReturn')}
         </p>
       )}
@@ -423,7 +382,7 @@ export default function Cart() {
           <p>{t('productCard.signInNeed')}</p>
 
           <Link
-            className="vt-button"
+            className="vt-button ds-hit"
             to="/account"
             state={{ from: '/cart' }}
           >
@@ -433,14 +392,14 @@ export default function Cart() {
       )}
 
       {isAuthenticated && loading && (
-        <p className="vt-status" role="status">
+          <p className="vt-status" role="status">
           {t('cartPage.loading')}
         </p>
       )}
 
       {error && (
         <p
-          className="vt-status vt-status--error"
+          className="vt-status vt-status--error ds-result"
           role="alert"
         >
           {error}
@@ -448,12 +407,8 @@ export default function Cart() {
       )}
 
       {orderNotice && (
-        <section className="vt-status" role="status">
-          <h2>Պատվերը հաստատված է</h2>
-          <p>
-            Կզանգահարենք {orderNotice || STORE.phone} համարին՝
-            պատվերը հաստատելու համար։
-          </p>
+        <section className="vt-status ds-result" role="status">
+          <p>{t('cartPage.cashPending', { bill: orderNotice })}</p>
         </section>
       )}
 
@@ -465,14 +420,14 @@ export default function Cart() {
             <h2>{t('cartPage.emptyTitle')}</h2>
             <p>{t('cartPage.emptyMessage')}</p>
 
-            <Link className="vt-button" to="/">
-              Շարունակել գնումները
+            <Link className="vt-button ds-hit" to="/">
+              {t('cartPage.continue')}
             </Link>
             <button
               type="button"
-              className="vt-button"
+              className="vt-button ds-hit"
               onClick={handleCheckout}
-              disabled={checkoutLoading}
+              disabled={!cart.items.length || checkoutLoading || !acceptedTerms}
             >
               {checkoutLoading
                 ? t('cartPage.processing')
@@ -491,15 +446,7 @@ export default function Cart() {
             {/* LEFT: PRODUCT */}
             <aside className="checkout-product">
               <div className="checkout-product__top">
-                <span>Ապրանքի նկարագրություն</span>
-
-                <button
-                  type="button"
-                  className="checkout-favorite"
-                  aria-label="Ավելացնել ընտրյալներում"
-                >
-                  ♡
-                </button>
+                <span>{t('productDetails.about')}</span>
               </div>
 
               {firstItem && (
@@ -511,9 +458,7 @@ export default function Cart() {
                         alt={firstItem.name || firstItem.sku}
                       />
                     ) : (
-                      <span>
-                        {firstItem.name || firstItem.sku}
-                      </span>
+                      <span>{t('cartPage.noImage')}</span>
                     )}
                   </div>
 
@@ -522,13 +467,8 @@ export default function Cart() {
                   </h2>
 
                   <p className="checkout-product__description">
-                    {firstItem.store || 'Ventum Baby'}
+                    {getStoreLabel(firstItem.store, t)}
                   </p>
-
-                  <div className="checkout-product__tags">
-                    <span>100% որակ</span>
-                    <span>Ապահով գնում</span>
-                  </div>
 
                   <div className="checkout-product__price">
                     <strong>
@@ -546,7 +486,7 @@ export default function Cart() {
 
                   return (
                     <div
-                      className="checkout-product__row"
+                      className="checkout-product__row ds-swap"
                       key={sku}
                     >
                       <div>
@@ -554,17 +494,17 @@ export default function Cart() {
                           {item.name || sku}
                         </strong>
 
-                        <span>{sku}</span>
+                        <span>{t('cartPage.sku')}: {sku}</span>
 
-                        {item.store ? <span>{item.store}</span> : null}
+                        {item.store ? <span>{getStoreLabel(item.store, t)}</span> : null}
 
                         <span>
-                          {item.price}{' '}
+                          {t('cartPage.price')}: {item.price}{' '}
                           {t('checkout.currency')}
                         </span>
 
                         <span>
-                          {item.line_total ?? item.price}{' '}
+                          {t('cartPage.subtotal')}: {item.line_total ?? item.price}{' '}
                           {t('checkout.currency')}
                         </span>
                       </div>
@@ -572,6 +512,7 @@ export default function Cart() {
                       <div className="checkout-quantity">
                         <button
                           type="button"
+                          className="ds-hit"
                           aria-label={t('cartPage.decreaseQuantity')}
                           disabled={
                             updatingSku === sku ||
@@ -588,6 +529,7 @@ export default function Cart() {
 
                         <button
                           type="button"
+                          className="ds-hit"
                           aria-label={t('cartPage.increaseQuantity')}
                           disabled={updatingSku === sku}
                           onClick={() =>
@@ -600,11 +542,11 @@ export default function Cart() {
 
                       <button
                         type="button"
-                        className="checkout-remove"
+                          className="checkout-remove ds-hit"
                         disabled={updatingSku === sku}
                         onClick={() => removeItem(sku)}
                       >
-                        Հեռացնել
+                        {t('cartPage.remove')}
                       </button>
                     </div>
                   )
@@ -622,53 +564,47 @@ export default function Cart() {
                   </span>
 
                   <div>
-                    <h2>Կոնտակտային տվյալներ</h2>
-                    <p>
-                      Լրացրեք ձեր անձնական տվյալները։
-                    </p>
+                    <h2>{t('cartPage.contactTitle')}</h2>
+                    <p>{t('cartPage.contactDescription')}</p>
                   </div>
                 </div>
 
                 <div className="checkout-fields">
                   <label>
-                    Անուն
+                    {t('cartPage.firstName')}
                     <input
                       name="firstName"
                       value={form.firstName}
                       onChange={handleChange}
-                      placeholder="Անուն"
                     />
                   </label>
 
                   <label>
-                    Ազգանուն
+                    {t('cartPage.lastName')}
                     <input
                       name="lastName"
                       value={form.lastName}
                       onChange={handleChange}
-                      placeholder="Ազգանուն"
                     />
                   </label>
 
                   <label>
-                    Հեռախոսահամար
+                    {t('cartPage.phone')}
                     <input
                       name="phone"
                       type="tel"
                       value={form.phone}
                       onChange={handleChange}
-                      placeholder="+374 00 000 000"
                     />
                   </label>
 
                   <label>
-                    Էլ․ հասցե
+                    {t('cartPage.email')}
                     <input
                       name="email"
                       type="email"
                       value={form.email}
                       onChange={handleChange}
-                      placeholder="email@example.com"
                     />
                   </label>
                 </div>
@@ -682,16 +618,14 @@ export default function Cart() {
                   </span>
 
                   <div>
-                    <h2>Ինչպես ստանալ պատվերը</h2>
-                    <p>
-                      Ընտրեք պատվերը ստանալու հարմար տարբերակը։
-                    </p>
+                    <h2>{t('cartPage.fulfillmentTitle')}</h2>
+                    <p>{t('cartPage.fulfillmentDescription')}</p>
                   </div>
                 </div>
 
                 <div className="checkout-options">
                   <label
-                    className={`checkout-option ${
+                    className={`checkout-option ds-hit ${
                       delivery === 'yerevan'
                         ? 'checkout-option--active'
                         : ''
@@ -710,15 +644,13 @@ export default function Cart() {
                     </span>
 
                     <span>
-                      <strong>Առաքում Երևանում</strong>
-                      <small>
-                        2-3 աշխատանքային օր
-                      </small>
+                      <strong>{t('cartPage.fulfillmentYerevan')}</strong>
+                      <small>{t('cartPage.deliveryTime')}</small>
                     </span>
                   </label>
 
                   <label
-                    className={`checkout-option ${
+                    className={`checkout-option ds-hit ${
                       delivery === 'pickup'
                         ? 'checkout-option--active'
                         : ''
@@ -729,7 +661,10 @@ export default function Cart() {
                       name="delivery"
                       value="pickup"
                       checked={delivery === 'pickup'}
-                      onChange={() => setDelivery('pickup')}
+                      onChange={() => {
+                        setDelivery('pickup')
+                        setPayment('cash')
+                      }}
                     />
 
                     <span className="checkout-option__icon">
@@ -737,10 +672,8 @@ export default function Cart() {
                     </span>
 
                     <span>
-                      <strong>Վերցնել խանութից</strong>
-                      <small>
-                        Աբովյան · Պատրաստ է 24 ժամում
-                      </small>
+                      <strong>{t('cartPage.fulfillmentPickup')}</strong>
+                      <small>{t('cartPage.pickupReady')}</small>
                     </span>
                   </label>
                 </div>
@@ -749,57 +682,50 @@ export default function Cart() {
                   <>
                     <div className="checkout-fields">
                       <label className="checkout-fields__full">
-                        Փողոց, շենք, բնակարան
+                        {t('cartPage.address')}
                         <input
                           name="address"
                           value={form.address}
                           onChange={handleChange}
-                          placeholder="Աբովյան փողոց, շենք 24"
                         />
                       </label>
 
                       <label className="checkout-fields__full">
-                        Բնակարանի հեռախոս
+                        {t('cartPage.apartmentPhone')}
                         <input
                           name="apartmentPhone"
                           type="tel"
                           value={form.apartmentPhone}
                           onChange={handleChange}
-                          placeholder="Բնակարանի համար (եթե ցանկանում եք)"
                         />
                       </label>
 
                       <label>
-                        Քաղաք
+                        {t('cartPage.city')}
                         <input
                           name="city"
                           value={form.city}
                           onChange={handleChange}
-                          placeholder="Երևան"
                         />
                       </label>
 
                       <label>
-                        Փոստային ինդեքս
+                        {t('cartPage.postalCode')}
                         <input
                           name="postalCode"
                           value={form.postalCode}
                           onChange={handleChange}
-                          placeholder="0001"
                         />
                       </label>
                     </div>
 
                     <p className="checkout-callout">
-                      2-3 աշխատանքային օր
+                      {t('cartPage.deliveryTime')}
                     </p>
                   </>
                 ) : (
                   <div className="checkout-store">
-                    <strong>{STORE.name}</strong>
-                    <p>{STORE.address}</p>
-                    <p>{STORE.ready}</p>
-                    <a href={STORE.phoneHref}>{STORE.phone}</a>
+                    {t('cartPage.pickupReady')}
                   </div>
                 )}
               </div>
@@ -812,16 +738,14 @@ export default function Cart() {
                   </span>
 
                   <div>
-                    <h2>Վճարման եղանակ</h2>
-                    <p>
-                      Ընտրեք ձեզ հարմար վճարման եղանակը։
-                    </p>
+                    <h2>{t('cartPage.paymentTitle')}</h2>
+                    <p>{t('cartPage.paymentDescription')}</p>
                   </div>
                 </div>
 
                 <div className="checkout-options">
                   <label
-                    className={`checkout-option ${
+                    className={`checkout-option ds-hit ${
                       payment === 'cash'
                         ? 'checkout-option--active'
                         : ''
@@ -840,15 +764,13 @@ export default function Cart() {
                     </span>
 
                     <span>
-                      <strong>Կանխիկ առաքման ժամանակ</strong>
-                      <small>
-                        Վճարեք առաքիչին կանխիկով
-                      </small>
+                      <strong>{t('cartPage.cashTitle')}</strong>
+                      <small>{t('cartPage.cashDescription')}</small>
                     </span>
                   </label>
 
                   <label
-                    className={`checkout-option ${
+                    className={`checkout-option ds-hit ${
                       payment === 'card'
                         ? 'checkout-option--active'
                         : ''
@@ -867,70 +789,13 @@ export default function Cart() {
                     </span>
 
                     <span>
-                      <strong>Բանկային քարտ</strong>
-                      <small>
-                        Visa կամ Mastercard
-                      </small>
+                      <strong>{t('cartPage.cardTitle')}</strong>
+                      <small>{t('cartPage.cardDescription')}</small>
                     </span>
                   </label>
                 </div>
 
-                {payment === 'cash' ? (
-                  <p className="checkout-callout">
-                    {`Պատվերը հաստատվում է զանգով այս համարին՝ ${
-                      confirmationPhone || STORE.phone
-                    }։`}
-                  </p>
-                ) : (
-                  <div className="checkout-fields checkout-card">
-                    <label className="checkout-fields__full">
-                      Քարտի համար
-                      <input
-                        name="number"
-                        inputMode="numeric"
-                        autoComplete="cc-number"
-                        value={card.number}
-                        onChange={handleCardChange}
-                        placeholder="0000 0000 0000 0000"
-                      />
-                    </label>
-
-                    <label>
-                      Վավերական է մինչև
-                      <input
-                        name="expiry"
-                        inputMode="numeric"
-                        autoComplete="cc-exp"
-                        value={card.expiry}
-                        onChange={handleCardChange}
-                        placeholder="ԱԱ/ՏՏ"
-                      />
-                    </label>
-
-                    <label>
-                      CVV
-                      <input
-                        name="cvc"
-                        inputMode="numeric"
-                        autoComplete="cc-csc"
-                        value={card.cvc}
-                        onChange={handleCardChange}
-                        placeholder="000"
-                      />
-                    </label>
-
-                    <label className="checkout-fields__full">
-                      Քարտապանի անուն
-                      <input
-                        name="name"
-                        autoComplete="cc-name"
-                        value={card.name}
-                        onChange={handleCardChange}
-                        placeholder="ANUN AZGANUN"
-                      />
-                    </label>
-                  </div>
-                )}
+                <p className="checkout-callout">{t('cartPage.secure')}</p>
 
                 <div className="checkout-payment-logos">
                   <span className="ds-pay ds-pay--visa">
@@ -948,8 +813,8 @@ export default function Cart() {
             {/* RIGHT: SUMMARY */}
             <aside className="checkout-summary">
               <div className="checkout-summary__heading">
-                <h2>Ձեր պատվերը</h2>
-                <span>{cart.count} ապրանք</span>
+                <h2>{t('yourOrder')}</h2>
+                <span>{t('productCount', { count: cart.count })}</span>
               </div>
 
               <div className="checkout-summary__items">
@@ -965,7 +830,7 @@ export default function Cart() {
                           alt={item.name || item.sku}
                         />
                       ) : (
-                        <span>♡</span>
+                        <span>{t('cartPage.noImage')}</span>
                       )}
                     </div>
 
@@ -974,9 +839,7 @@ export default function Cart() {
                         {item.name || item.sku}
                       </strong>
 
-                      <small>
-                        Քանակ՝ {item.qty ?? 1}
-                      </small>
+                      <small>{t('cartPage.qtyLine', { count: item.qty ?? 1 })}</small>
                     </div>
 
                     <span>
@@ -988,16 +851,16 @@ export default function Cart() {
               </div>
 
               <div className="checkout-summary__line">
-                <span>Ապրանքների արժեքը</span>
+                <span>{t('cartPage.goods')}</span>
                 <strong>
                   {cart.total} {t('checkout.currency')}
                 </strong>
               </div>
 
               <div className="checkout-summary__total">
-                <span>Ընդհանուր</span>
+                <span>{t('cartPage.grandTotal')}</span>
                 <strong>
-                  {payable} {t('checkout.currency')}
+                  {cart.total} {t('checkout.currency')}
                 </strong>
               </div>
 
@@ -1010,27 +873,24 @@ export default function Cart() {
                   }
                 />
 
-                <span>
-                  Համաձայն եմ պատվերի պայմաններին և
-                  գաղտնիության քաղաքականությանը։
-                </span>
+                <span>{t('cartPage.terms')}</span>
               </label>
 
               <button
                 type="submit"
-                className="checkout-submit"
-                disabled={checkoutLoading}
+                className="checkout-submit ds-hit"
+                disabled={!cart.items.length || checkoutLoading || !acceptedTerms}
               >
                 {checkoutLoading
                   ? t('cartPage.processing')
-                  : 'Անցնել վճարման'}
+                  : delivery === 'pickup' || payment === 'cash'
+                    ? t('cartPage.placeCash')
+                    : t('cartPage.pay')}
 
                 <span>→</span>
               </button>
 
-              <p className="checkout-summary__secure">
-                🔒 Անվտանգ վճարում և պաշտպանված տվյալներ
-              </p>
+              <p className="checkout-summary__secure">{t('cartPage.secure')}</p>
             </aside>
           </form>
         )}

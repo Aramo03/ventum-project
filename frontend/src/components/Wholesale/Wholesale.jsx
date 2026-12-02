@@ -85,7 +85,7 @@ export default function Wholesale({ brand = 'textile' }) {
         <button
           aria-controls="wholesale-form"
           aria-expanded={isOpen}
-          className="vt-button wholesale-block__action"
+          className="vt-button wholesale-block__action ds-hit"
           disabled={isSubmitting}
           onClick={toggleForm}
           type="button"
@@ -149,7 +149,7 @@ export default function Wholesale({ brand = 'textile' }) {
           </div>
 
           <button
-            className="vt-button wholesale-block__submit"
+            className="vt-button wholesale-block__submit ds-hit"
             disabled={isSubmitting}
             type="submit"
           >
@@ -160,7 +160,7 @@ export default function Wholesale({ brand = 'textile' }) {
 
           {feedback && (
             <p
-              className={`wholesale-block__feedback wholesale-block__feedback--${feedback.type}`}
+              className={`wholesale-block__feedback wholesale-block__feedback--${feedback.type} ds-result`}
               role={feedback.type === 'error' ? 'alert' : 'status'}
             >
               {feedback.message}
