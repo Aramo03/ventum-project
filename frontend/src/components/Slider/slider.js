@@ -1,6 +1,7 @@
 export const DRAG_THRESHOLD_PX = 48
 export const DRAG_THRESHOLD_RATIO = 0.2
 export const AXIS_LOCK_PX = 8
+export const AUTOPLAY_MS = 4000
 
 /** Windows of `visible` slides. Four slides at visible 4 are one page. */
 export function pageCount(count, visible) {

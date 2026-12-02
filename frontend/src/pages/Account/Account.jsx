@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import {
   fetchCurrentUser,
+  fetchOrderDetails,
+  fetchOrders,
   loginWithEmail,
   loginWithGoogle,
   logout,
@@ -66,6 +68,78 @@ function AccountScreen() {
   const [formError, setFormError] = useState('')
   const slotRef = useRef(null)
   const [slotWidth, setSlotWidth] = useState(0)
+  const [orders, setOrders] = useState([])
+  const [ordersLoading, setOrdersLoading] = useState(false)
+  const [ordersError, setOrdersError] = useState(false)
+  const [selectedOrder, setSelectedOrder] = useState(null)
+  const [orderDetails, setOrderDetails] = useState(null)
+  const [orderLoading, setOrderLoading] = useState(false)
+  const [orderError, setOrderError] = useState(false)
+  const orderRowRefs = useRef(new Map())
+  const orderRequestId = useRef(0)
+
+  const loadOrders = useCallback(async () => {
+    setOrdersLoading(true)
+    setOrdersError(false)
+    try {
+      const data = await fetchOrders()
+      const list = Array.isArray(data) ? data : (data?.results ?? data?.orders ?? [])
+      setOrders(Array.isArray(list) ? list : [])
+    } catch (error) {
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      } else {
+        setOrdersError(true)
+      }
+    } finally {
+      setOrdersLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (user) loadOrders()
+    else setOrders([])
+  }, [user, loadOrders])
+
+  const openOrder = useCallback(async (billNo) => {
+    const requestId = ++orderRequestId.current
+    setSelectedOrder(billNo)
+    setOrderDetails(null)
+    setOrderError(false)
+    setOrderLoading(true)
+    try {
+      const details = await fetchOrderDetails(billNo)
+      if (requestId === orderRequestId.current) setOrderDetails(details)
+    } catch (error) {
+      if (requestId !== orderRequestId.current) return
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      } else {
+        setOrderError(true)
+      }
+    } finally {
+      if (requestId === orderRequestId.current) setOrderLoading(false)
+    }
+  }, [])
+
+  const closeOrder = useCallback(() => {
+    const billNo = selectedOrder
+    orderRequestId.current += 1
+    setSelectedOrder(null)
+    setOrderDetails(null)
+    if (billNo) requestAnimationFrame(() => orderRowRefs.current.get(billNo)?.focus())
+  }, [selectedOrder])
+
+  useEffect(() => {
+    if (!selectedOrder) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeOrder()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedOrder, closeOrder])
 
   useEffect(() => {
     let active = true
@@ -155,6 +229,7 @@ function AccountScreen() {
     logout()
     setUser(null)
     setFormError('')
+    setSelectedOrder(null)
   }
 
   return (
@@ -173,11 +248,11 @@ function AccountScreen() {
 
         {!checkingSession && loadError && (
           <>
-            <p className="vt-status vt-status--error" role="alert">
+            <p className="vt-status vt-status--error ds-result" role="alert">
               {t('account.profileError')}
             </p>
             <button
-              className="vt-button vt-button--ghost"
+              className="vt-button vt-button--ghost ds-hit"
               onClick={() => window.location.reload()}
               type="button"
             >
@@ -201,7 +276,80 @@ function AccountScreen() {
                 </div>
               )}
             </dl>
-            <button className="vt-button" onClick={handleLogout} type="button">
+
+            <section className="account-orders" aria-labelledby="account-orders-title">
+              <h2 id="account-orders-title">{t('account.ordersTitle')}</h2>
+              <div className="account-order-summary ds-swap">
+                <div><span>{t('account.orderAll')}</span><strong>{orders.length}</strong></div>
+                <div><span>{t('account.orderPending')}</span><strong>{orders.filter((order) => order.status === 'pending').length}</strong></div>
+                <div><span>{t('account.orderPaid')}</span><strong>{orders.filter((order) => order.status === 'paid').length}</strong></div>
+                <div><span>{t('account.paidSum')}</span><strong>{orders.filter((order) => order.status === 'paid').reduce((sum, order) => sum + (Number(order.amount) || 0), 0)} {t('checkout.currency')}</strong></div>
+              </div>
+
+              {ordersLoading && (
+                <div className="account-order-skeleton ds-skeleton" role="status" aria-label={t('account.ordersLoading')}>
+                  <span /><span /><span />
+                </div>
+              )}
+              {ordersError && (
+                <div className="account-orders-message ds-result" role="alert">
+                  <p>{t('account.ordersError')}</p>
+                  <button className="vt-button ds-hit" onClick={loadOrders} type="button">{t('account.retry')}</button>
+                </div>
+              )}
+              {!ordersLoading && !ordersError && orders.length === 0 && (
+                <p className="account-orders-message ds-result">{t('account.ordersEmpty')}</p>
+              )}
+              {!ordersLoading && !ordersError && orders.length > 0 && (
+                <ul className="account-order-list ds-swap">
+                  {orders.map((order) => (
+                    <li key={order.bill_no}>
+                      <button
+                        className="account-order-row ds-hit"
+                        aria-label={t('account.orderOpen', { bill: order.bill_no })}
+                        ref={(node) => node ? orderRowRefs.current.set(order.bill_no, node) : orderRowRefs.current.delete(order.bill_no)}
+                        onClick={() => openOrder(order.bill_no)}
+                        type="button"
+                      >
+                        <span><strong>{order.bill_no}</strong><small>{order.status === 'paid' ? t('account.orderPaid') : t('account.orderPending')}</small></span>
+                        <span>{order.amount} {t('checkout.currency')}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {selectedOrder && (
+                <section className="account-order-detail ds-result" aria-labelledby="account-order-detail-title">
+                  <div className="account-order-detail__heading">
+                    <h3 id="account-order-detail-title">{selectedOrder}</h3>
+                    <button className="vt-button vt-button--ghost ds-hit" onClick={closeOrder} type="button">{t('account.orderClose')}</button>
+                  </div>
+                  {orderLoading && <p role="status">{t('account.ordersLoading')}</p>}
+                  {orderError && (
+                    <div role="alert">
+                      <p>{t('account.ordersError')}</p>
+                      <button className="vt-button ds-hit" onClick={() => openOrder(selectedOrder)} type="button">{t('account.retry')}</button>
+                    </div>
+                  )}
+                  {orderDetails && (
+                    <>
+                      <p>{orderDetails.status === 'paid' ? t('account.orderPaid') : t('account.orderPending')} · {orderDetails.amount} {t('checkout.currency')}</p>
+                      <ul className="account-order-lines">
+                        {(orderDetails.items ?? []).map((item, index) => (
+                          <li key={`${item.sku ?? index}-${index}`}>
+                            <span><strong>{item.name}</strong><small>{item.sku} · {t('account.lineQty', { count: item.qty })}</small></span>
+                            <strong>{item.line_total} {t('checkout.currency')}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </section>
+              )}
+            </section>
+            <button className="vt-button ds-hit" onClick={handleLogout} type="button">
               {t('account.logout')}
             </button>
           </div>
@@ -217,7 +365,7 @@ function AccountScreen() {
               >
                 <button
                   type="button"
-                  className="account-google-button"
+                  className="account-google-button ds-hit"
                   disabled={isSubmitting}
                   aria-hidden={googleClientId ? true : undefined}
                   tabIndex={googleClientId ? -1 : 0}
@@ -258,7 +406,7 @@ function AccountScreen() {
             <div className="account-modes" role="tablist" aria-label={t('account.title')}>
               <button
                 type="button"
-                className={mode === 'login' ? 'vt-button' : 'vt-button vt-button--ghost'}
+                className={mode === 'login' ? 'vt-button ds-hit' : 'vt-button vt-button--ghost ds-hit'}
                 aria-selected={mode === 'login'}
                 onClick={() => {
                   setMode('login')
@@ -269,7 +417,7 @@ function AccountScreen() {
               </button>
               <button
                 type="button"
-                className={mode === 'register' ? 'vt-button' : 'vt-button vt-button--ghost'}
+                className={mode === 'register' ? 'vt-button ds-hit' : 'vt-button vt-button--ghost ds-hit'}
                 aria-selected={mode === 'register'}
                 onClick={() => {
                   setMode('register')
@@ -344,11 +492,11 @@ function AccountScreen() {
                 </label>
               )}
               {formError && (
-                <p className="vt-status vt-status--error" role="alert">
+                <p className="vt-status vt-status--error ds-result" role="alert">
                   {formError}
                 </p>
               )}
-              <button className="vt-button" disabled={isSubmitting} type="submit">
+              <button className="vt-button ds-hit" disabled={isSubmitting} type="submit">
                 {isSubmitting
                   ? t(mode === 'register' ? 'account.creatingAccount' : 'account.signingIn')
                   : t(mode === 'register' ? 'account.createAccount' : 'account.login')}

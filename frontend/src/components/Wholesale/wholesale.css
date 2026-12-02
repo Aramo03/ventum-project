@@ -12,7 +12,8 @@
   align-items: center;
   gap: 1.5rem 2rem;
   margin: clamp(2rem, 5vw, 4rem) 0;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  padding-inline: var(--ds-page-x);
+  padding-block: var(--ds-section-y);
   border: 1px solid color-mix(in srgb, var(--shop-ink) 12%, transparent);
   border-radius: 1.25rem;
   background: var(--shop-canvas);
@@ -150,7 +151,8 @@
   .wholesale-block {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
-    padding: 1.35rem;
+    padding-inline: var(--ds-page-x);
+    padding-block: var(--ds-section-y);
     border-radius: 1rem;
   }
 

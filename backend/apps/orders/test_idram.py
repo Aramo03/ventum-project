@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
+from apps.cart.models import Cart, CartItem
 from apps.catalog.models import Category, Product, ProductTranslation
 from apps.orders.models import Order
 
@@ -57,6 +58,12 @@ class CheckoutAndIdramTests(TestCase):
     def _auth(self):
         self.client.force_authenticate(user=self.user)
 
+    def _put_product_in_cart(self, *, qty=1):
+        cart = Cart.objects.create(user=self.user)
+        CartItem.objects.create(cart=cart, product=self.product, qty=qty)
+        self._auth()
+        return cart
+
     def _create_pending_order(self, amount="1500.00"):
         return Order.objects.create(
             user=self.user,
@@ -73,6 +80,66 @@ class CheckoutAndIdramTests(TestCase):
         self.assertEqual(response.status_code, 400)
         order = Order.objects.filter(user=self.user).first()
         self.assertIsNone(order)
+
+    def test_yerevan_card_checkout_amount_is_only_cart_lines(self):
+        self.product.price = Decimal("1250.00")
+        self.product.save(update_fields=("price",))
+        self._put_product_in_cart()
+
+        response = self.client.post(
+            "/api/checkout/?language=am",
+            {"payment": "card", "fulfillment": "yerevan"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertIn("payment_url", response.data)
+        self.assertEqual(response.data["fields"]["EDP_AMOUNT"], "1250.00")
+        order = Order.objects.get(bill_no=response.data["bill_no"])
+        self.assertEqual(order.amount, Decimal("1250.00"))
+        self.assertEqual(order.status, Order.STATUS_PENDING)
+        self.assertIsNone(order.paid_at)
+
+    def test_cash_checkout_without_pickup_returns_pending_bill(self):
+        self._put_product_in_cart()
+
+        response = self.client.post(
+            "/api/checkout/?language=en",
+            {"payment": "cash", "fulfillment": "yerevan"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertIn("bill_no", response.data)
+        self.assertEqual(response.data["payment"], "cash")
+        self.assertNotIn("payment_url", response.data)
+        order = Order.objects.get(bill_no=response.data["bill_no"])
+        self.assertEqual(order.status, Order.STATUS_PENDING)
+        self.assertIsNone(order.paid_at)
+
+    def test_card_number_in_checkout_payload_is_ignored(self):
+        self.product.price = Decimal("1250.00")
+        self.product.save(update_fields=("price",))
+        self._put_product_in_cart()
+        card_number = "4111111111111111"
+
+        response = self.client.post(
+            "/api/checkout/?language=en",
+            {
+                "payment": "card",
+                "fulfillment": "yerevan",
+                "number": card_number,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertNotIn("number", response.data)
+        self.assertNotIn(card_number, str(response.data))
+        order = Order.objects.get(bill_no=response.data["bill_no"])
+        self.assertEqual(order.amount, Decimal("1250.00"))
+        self.assertEqual(order.status, Order.STATUS_PENDING)
+        self.assertIsNone(order.paid_at)
 
     def test_precheck_does_not_set_paid(self):
         order = self._create_pending_order()

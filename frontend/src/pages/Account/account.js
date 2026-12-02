@@ -5,6 +5,18 @@ export async function fetchCurrentUser() {
   return response.data
 }
 
+export async function fetchOrders() {
+  const response = await api.get('/api/orders/')
+  return response.data
+}
+
+export async function fetchOrderDetails(billNo) {
+  const response = await api.get(
+    `/api/orders/${encodeURIComponent(billNo)}/`,
+  )
+  return response.data
+}
+
 export async function loginWithEmail(email, password) {
   const response = await api.post('/api/auth/token/', { email, password })
   return sessionFromAccess(response.data?.access)
