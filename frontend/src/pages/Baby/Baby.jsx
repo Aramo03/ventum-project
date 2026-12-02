@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client.js'
 import ProductCard from '../../components/ProductCard/ProductCard.jsx'
+import Slider from '../../components/Slider/Slider.jsx'
 import CatalogState from '../../components/CatalogState/CatalogState.jsx'
 import {
   ASSURANCE_KEYS,
@@ -265,6 +266,16 @@ export default function Baby() {
           </div>
 
           <div ref={catSliderRef} className="baby-slider-track baby-category-grid">
+          <Slider
+            className="baby-category-slider"
+            label={t('baby.categories.heading')}
+            visible={5}
+            visibleNarrow={2}
+            gap="20px"
+            autoplay
+            loop
+            controls="bar"
+          >
             {categories.map((category, index) => (
               <button
                 key={category.slug}
@@ -281,7 +292,7 @@ export default function Baby() {
                 <span className="baby-category__label">{category.name}</span>
               </button>
             ))}
-          </div>
+          </Slider>
         </div>
       </section>
 
@@ -388,6 +399,21 @@ export default function Baby() {
                 )
               })}
             </div>
+            <Slider
+              key={`${activeCategory}|${activeQuery}`}
+              className="baby-product-slider"
+              label={t('baby.collection.heading')}
+              visible={4}
+              visibleNarrow={1}
+              gap="24px"
+              autoplay
+              loop
+              controls="bar"
+            >
+              {filteredProducts.map((product) => (
+                <ProductCard key={product.sku} product={product} brand={STORE_KEY} />
+              ))}
+            </Slider>
           )}
 
           <div className="baby-collection__footer">

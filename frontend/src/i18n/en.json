@@ -508,5 +508,11 @@
   "productCount_one": "{{count}} product",
   "productCount_few": "{{count}} products",
   "productCount_many": "{{count}} products",
-  "productCount_other": "{{count}} products"
+  "productCount_other": "{{count}} products",
+  "slider": {
+    "prev": "Previous",
+    "next": "Next",
+    "dot": "Slide {{index}}",
+    "position": "{{current}} / {{total}}"
+  }
 }

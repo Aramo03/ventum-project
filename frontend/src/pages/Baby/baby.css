@@ -179,6 +179,11 @@
   display: none;
 }
 
+.baby-category-slider .vt-slider__viewport,
+.baby-product-slider .vt-slider__viewport {
+  padding-top: 4px;
+}
+
 .baby-category {
   flex: 0 0 calc((100% - 4 * var(--baby-gap)) / 5);
   min-width: 200px;
