@@ -12,6 +12,7 @@ import {
 
 import { api, AUTH_CHANGED_EVENT } from '../../api/client'
 import { useShop } from '../../design/useShop.js'
+import Slider from '../Slider/Slider.jsx'
 import { CART_UPDATED_EVENT } from '../../pages/Cart/cart.js'
 
 import './header.css'
@@ -428,41 +429,54 @@ export default function Header() {
               isMobileNavOpen ? 'is-open' : ''
             }`}
           >
-            {currentNavItems.map((item) => (
-              <Link
-                key={item.key}
-                to={categoryTo(item.slug)}
-                className={`site-header__nav-item${
-                  activeCategory === item.slug
-                    ? ' is-active'
-                    : ''
-                }`}
-              >
-                {navLabel(item)}
-              </Link>
-            ))}
-
-            <Link
-              to={`${shopPath}#wholesale`}
-              className="site-header__wholesale"
+            <Slider
+              key={isBaby ? 'baby-nav' : 'textile-nav'}
+              className="site-header__category-slider"
+              label={t('allCategories', 'All categories')}
+              visible={7}
+              visibleNarrow={2}
+              gap="12px"
+              autoplay
+              loop
+              controls="bar"
+              dots={false}
             >
-              {t('wholesale')}
-            </Link>
-            {isProductPage ? (
-              <>
+              {currentNavItems.map((item) => (
+                <Link
+                  key={item.key}
+                  to={categoryTo(item.slug)}
+                  className={`site-header__nav-item${
+                    activeCategory === item.slug
+                      ? ' is-active'
+                      : ''
+                  }`}
+                >
+                  {navLabel(item)}
+                </Link>
+              ))}
+
+              <Link
+                to={`${shopPath}#wholesale`}
+                className="site-header__wholesale"
+              >
+                {t('wholesale')}
+              </Link>
+              {isProductPage ? (
                 <Link className="site-header__nav-item" to={storePath}>
                   {t('allProducts')}
                 </Link>
+              ) : null}
+              {isProductPage ? (
                 <Link className="site-header__nav-item" to={`${storePath}#brand-story`}>
                   {t('ourStory')}
                 </Link>
-              </>
-            ) : null}
-            {isCartPage ? (
-              <Link className="site-header__nav-item" to={storePath}>
-                {t('continueShopping')}
-              </Link>
-            ) : null}
+              ) : null}
+              {isCartPage ? (
+                <Link className="site-header__nav-item" to={storePath}>
+                  {t('continueShopping')}
+                </Link>
+              ) : null}
+            </Slider>
           </div>
         </div>
       </nav>

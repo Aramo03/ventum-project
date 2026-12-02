@@ -70,6 +70,7 @@ export default function ProductDetails() {
   const [zoomed, setZoomed] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
   const [useStudio, setUseStudio] = useState(false)
+  const [galleryPaused, setGalleryPaused] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -357,7 +358,16 @@ export default function ProductDetails() {
         </nav>
 
         <div className="product-details__overview">
-          <section className="product-details__gallery" aria-label={t('productDetails.gallery')}>
+          <section
+            className="product-details__gallery"
+            aria-label={t('productDetails.gallery')}
+            onMouseEnter={() => setGalleryPaused(true)}
+            onMouseLeave={() => setGalleryPaused(false)}
+            onFocus={() => setGalleryPaused(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setGalleryPaused(false)
+            }}
+          >
             <div className="product-details__stage">
               {images.length === 0 ? (
                 <div className="product-details__placeholder">{storeName}</div>
@@ -366,6 +376,10 @@ export default function ProductDetails() {
                   label={t('productDetails.gallery')}
                   index={activeIndex}
                   onIndexChange={setImageIndex}
+                  autoplay
+                  loop
+                  dots={false}
+                  paused={galleryPaused || zoomed || guideOpen || justAdded}
                 >
                   {images.map((image, index) => (
                     <img

@@ -124,6 +124,11 @@
   gap: 20px;
 }
 
+.baby-category-slider .vt-slider__viewport,
+.baby-product-slider .vt-slider__viewport {
+  padding-top: 4px;
+}
+
 .baby-category {
   display: flex;
   flex-direction: column;
