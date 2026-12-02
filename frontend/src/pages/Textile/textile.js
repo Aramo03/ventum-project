@@ -2,6 +2,31 @@ import { api } from '../../api/client';
 
 export const STORE_KEY = 'textile';
 
+export const TEXTILE_FEATURED_LIMIT = 6;
+
+export const TEXTILE_HERO_FRAMES = [
+  {
+    id: 'editorial-1',
+    eyebrowKey: 'textile.editorial.eyebrow',
+    titleKey: 'textile.editorial.title',
+    descriptionKey: 'textile.editorial.description',
+    ctaKey: 'textile.editorial.cta',
+    captionKey: 'textile.editorial.caption',
+    image: null,
+  },
+];
+
+export const TEXTILE_STORY_FRAMES = [
+  {
+    id: 'story-1',
+    eyebrowKey: 'textile.story.eyebrow',
+    titleKey: 'textile.story.title',
+    bodyKey: 'textile.story.body',
+    careKey: 'textile.story.care',
+    image: null,
+  },
+];
+
 export const TEXTILE_HIGHLIGHTS = [
   { key: 'assurance1', icon: '✦' },
   { key: 'assurance2', icon: '◈' },
