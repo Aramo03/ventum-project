@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client.js'
+import { BABY_NAV_ITEMS, NAV_ITEMS } from '../../components/Header/header.js'
 import { STORE_LINKS } from './gateway.js'
 import '../../design/controls.css'
 import './gateway.css'
@@ -16,25 +17,21 @@ const STORY_DETAILS = {
     kind: 'textile',
     logo: textileLogo,
     photo: bedroomPhoto,
-    promise: 'header.textileTagline',
     caption: 'gateway.textileCaption',
     designation: 'gateway.textileType',
     title: 'gateway.textileTitle',
     description: 'gateway.textileDescription',
     action: 'gateway.textileAction',
-    categories: 'gateway.textileCategories',
   },
   '/baby': {
     kind: 'baby',
     logo: babyLogo,
     photo: nurseryPhoto,
-    promise: 'header.babyTagline',
     caption: 'gateway.babyCaption',
     designation: 'gateway.babyType',
     title: 'gateway.babyTitle',
     description: 'gateway.babyDescription',
     action: 'gateway.babyAction',
-    categories: 'gateway.babyCategories',
   },
 }
 
@@ -51,7 +48,7 @@ function HomeBlock({ hero }) {
 
 function StoryPanel({ store, t }) {
   const story = STORY_DETAILS[store.to]
-  const categoryList = t(story.categories).split(' · ')
+  const categories = story.kind === 'baby' ? BABY_NAV_ITEMS : NAV_ITEMS
 
   return (
     <section
@@ -61,7 +58,6 @@ function StoryPanel({ store, t }) {
     >
       <div className="gateway-panel__tag">
         <span>{t(story.caption)}</span>
-        <span>{t(story.promise)}</span>
       </div>
 
       <img className="gateway-panel__logo" src={story.logo} alt={t(store.key)} />
@@ -82,8 +78,12 @@ function StoryPanel({ store, t }) {
       />
 
       <ul className="gateway-panel__categories" aria-label={t(story.caption)}>
-        {categoryList.map((category) => (
-          <li key={category}>{category}</li>
+        {categories.map((category) => (
+          <li key={category.slug}>
+            <Link to={`${store.to}?category=${encodeURIComponent(category.slug)}`}>
+              {t(category.key)}
+            </Link>
+          </li>
         ))}
       </ul>
     </section>
@@ -93,7 +93,6 @@ function StoryPanel({ store, t }) {
 export default function Gateway() {
   const { t, i18n } = useTranslation()
   const [hero, setHero] = useState(null)
-  const [requestFailed, setRequestFailed] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -104,10 +103,9 @@ export default function Gateway() {
         if (!active) return
         const blocks = Array.isArray(data) ? data : []
         setHero(blocks.find((block) => block.slot === 'hero') ?? null)
-        setRequestFailed(false)
       })
-      .catch(() => {
-        if (active) setRequestFailed(true)
+      .catch((error) => {
+        if (active) console.error('Unable to load Gateway welcome content.', error)
       })
 
     return () => {
@@ -118,11 +116,6 @@ export default function Gateway() {
   return (
     <main className="gateway-page">
       <HomeBlock hero={hero} />
-      {requestFailed ? (
-        <p className="gateway-request-status" role="status">
-          {t('gateway.contentUnavailable')}
-        </p>
-      ) : null}
 
       {STORE_LINKS.map((store) => (
         <StoryPanel key={store.to} store={store} t={t} />

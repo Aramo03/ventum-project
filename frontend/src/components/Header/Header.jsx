@@ -218,7 +218,7 @@ export default function Header() {
             <Link
               to="/textile"
               className={`site-header__switch-item ${
-                !isBaby ? 'is-active' : ''
+                !isGateway && !isBaby ? 'is-active' : ''
               }`}
             >
               Ventum Textile

@@ -100,6 +100,199 @@
   gap: 8px;
 }
 
+main.textile-page + .vt-footer {
+  border-top: 1px solid #dcd9ce;
+  background: #eeece4;
+  color: #333a32;
+}
+
+main.textile-page + .vt-footer .vt-footer__store {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.9fr);
+  align-items: center;
+  gap: 32px clamp(32px, 6vw, 80px);
+}
+
+main.textile-page + .vt-footer .vt-footer__info {
+  grid-column: 1;
+  align-self: center;
+}
+
+main.textile-page + .vt-footer .vt-footer__brand {
+  margin: 0;
+  color: #29362a;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+main.textile-page + .vt-footer .vt-footer__tagline {
+  max-width: 34rem;
+  margin: 10px 0 0;
+  color: #5c665a;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+main.textile-page + .vt-footer .vt-newsletter {
+  grid-column: 2;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__label {
+  display: block;
+  margin-bottom: 10px;
+  color: #303a30;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__row {
+  width: 100%;
+  margin: 0;
+  gap: 8px;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-color: #d9d8cd;
+  border-radius: 999px;
+  background: #fff;
+  padding-right: 18px;
+  padding-left: 18px;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__input:hover:not(:disabled) {
+  border-color: #bfc5b5;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__input:focus-visible {
+  border-color: #536b43;
+  outline: 3px solid rgb(83 107 67 / 18%);
+  outline-offset: 1px;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__submit {
+  flex: 0 0 auto;
+  min-width: 132px;
+  border-color: #536b43;
+  border-radius: 999px;
+  background: #536b43;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgb(54 83 21 / 12%);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__submit:hover:not(:disabled) {
+  border-color: #465a39;
+  background: #465a39;
+  box-shadow: 0 5px 12px rgb(54 83 21 / 16%);
+}
+
+main.textile-page + .vt-footer .vt-newsletter__submit:focus-visible {
+  outline: 3px solid rgb(83 107 67 / 24%);
+  outline-offset: 2px;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__msg {
+  margin: 9px 0 0;
+  line-height: 1.45;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__msg--error {
+  color: #a12c23;
+}
+
+main.textile-page + .vt-footer .vt-newsletter__msg--success {
+  color: #3e6530;
+}
+
+main.textile-page + .vt-footer .vt-footer__divider,
+main.textile-page + .vt-footer .vt-footer__legal {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+main.textile-page + .vt-footer .vt-footer__divider {
+  margin: 0;
+  border-top-color: #dcdbd1;
+}
+
+main.textile-page + .vt-footer .vt-footer__legal {
+  padding-top: 18px;
+  color: #596258;
+  font-size: 0.85rem;
+}
+
+main.textile-page + .vt-footer .vt-footer__copyright {
+  margin: 0;
+}
+
+main.textile-page + .vt-footer .vt-footer__cards {
+  align-items: center;
+}
+
+main.textile-page + .vt-footer .vt-footer__mark {
+  padding: 5px 9px;
+  border: 1px solid #dcdbd1;
+  border-radius: 5px;
+  background: #fff;
+  color: #424a40;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+@media (max-width: 760px) {
+  main.textile-page + .vt-footer .vt-footer__store {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  main.textile-page + .vt-footer .vt-newsletter,
+  main.textile-page + .vt-footer .vt-footer__info {
+    grid-column: 1;
+  }
+
+  main.textile-page + .vt-footer .vt-footer__info {
+    align-self: auto;
+  }
+
+  main.textile-page + .vt-footer .vt-footer__legal {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  main.textile-page + .vt-footer .vt-newsletter__row {
+    flex-direction: column;
+  }
+
+  main.textile-page + .vt-footer .vt-newsletter__input,
+  main.textile-page + .vt-footer .vt-newsletter__submit {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  main.textile-page + .vt-footer .vt-footer__legal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vt-footer,
   .vt-newsletter__input,
@@ -107,5 +300,10 @@
   .vt-newsletter__msg {
     transition-duration: 0.01ms;
     transform: none;
+  }
+
+  main.textile-page + .vt-footer .vt-newsletter__input,
+  main.textile-page + .vt-footer .vt-newsletter__submit {
+    transition: none;
   }
 }

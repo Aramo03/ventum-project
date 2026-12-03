@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { submitWholesaleInquiry } from './wholesale.js'
@@ -7,13 +7,17 @@ import './wholesale.css'
 const EMPTY_FORM = {
   name: '',
   phone: '',
+  company: '',
   email: '',
   text: '',
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 export default function Wholesale({ brand = 'textile' }) {
   const { t } = useTranslation()
   const { hash } = useLocation()
+  const formRef = useRef(null)
   const [isOpen, setIsOpen] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -22,17 +26,41 @@ export default function Wholesale({ brand = 'textile' }) {
   useEffect(() => {
     if (hash !== '#wholesale') return
 
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       document.getElementById('wholesale')?.scrollIntoView({
-        behavior: 'smooth',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
         block: 'start',
       })
     })
+
+    return () => cancelAnimationFrame(frame)
   }, [hash])
+
+  useEffect(() => {
+    if (!isOpen || brand !== 'textile') return
+
+    const frame = requestAnimationFrame(() => {
+      const formElement = formRef.current
+      if (!formElement) return
+
+      formElement.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+        block: 'start',
+      })
+      formElement.querySelector('[name="name"]')?.focus({ preventScroll: true })
+    })
+
+    return () => cancelAnimationFrame(frame)
+  }, [brand, isOpen])
 
   function updateField(field) {
     return (event) => {
       setForm((current) => ({ ...current, [field]: event.target.value }))
+      setFeedback(null)
     }
   }
 
@@ -40,22 +68,48 @@ export default function Wholesale({ brand = 'textile' }) {
     event.preventDefault()
     setFeedback(null)
 
-    const payload = Object.fromEntries(
+    const values = Object.fromEntries(
       Object.entries(form).map(([field, value]) => [field, value.trim()]),
     )
 
-    if (Object.values(payload).some((value) => !value)) {
-      setFeedback({ type: 'error', message: t('wholesaleBlock.required') })
+    const requiredValues = [
+      values.name,
+      values.phone,
+      ...(brand === 'textile' ? [values.company] : []),
+      values.email,
+      values.text,
+    ]
+
+    if (requiredValues.some((value) => !value)) {
+      setFeedback({ type: 'error', key: 'wholesaleBlock.required' })
       return
+    }
+
+    if (!EMAIL_PATTERN.test(values.email)) {
+      setFeedback({
+        type: 'error',
+        key: 'wholesaleBlock.invalidEmail',
+        field: 'email',
+      })
+      return
+    }
+
+    const payload = {
+      name: values.name,
+      phone: values.phone,
+      email: values.email,
+      text: brand === 'textile'
+        ? `${t('wholesaleBlock.company')}: ${values.company}\n\n${values.text}`
+        : values.text,
     }
 
     setIsSubmitting(true)
     try {
       await submitWholesaleInquiry(payload)
       setForm(EMPTY_FORM)
-      setFeedback({ type: 'success', message: t('wholesaleBlock.success') })
+      setFeedback({ type: 'success', key: 'wholesaleBlock.success' })
     } catch {
-      setFeedback({ type: 'error', message: t('wholesaleBlock.error') })
+      setFeedback({ type: 'error', key: 'wholesaleBlock.error' })
     } finally {
       setIsSubmitting(false)
     }
@@ -98,6 +152,8 @@ export default function Wholesale({ brand = 'textile' }) {
         <form
           className="wholesale-block__form"
           id="wholesale-form"
+          ref={formRef}
+          aria-busy={isSubmitting}
           noValidate
           onSubmit={handleSubmit}
         >
@@ -114,7 +170,20 @@ export default function Wholesale({ brand = 'textile' }) {
                 value={form.name}
               />
             </label>
-            <label className="wholesale-block__field">
+            {brand === 'textile' && (
+              <label className="wholesale-block__field">
+                <span>{t('wholesaleBlock.company')}</span>
+                <input
+                  autoComplete="organization"
+                  name="company"
+                  onChange={updateField('company')}
+                  required
+                  type="text"
+                  value={form.company}
+                />
+              </label>
+            )}
+            <label className="wholesale-block__field wholesale-block__field--wide">
               <span>{t('wholesaleBlock.phone')}</span>
               <input
                 autoComplete="tel"
@@ -125,10 +194,14 @@ export default function Wholesale({ brand = 'textile' }) {
                 value={form.phone}
               />
             </label>
-            <label className="wholesale-block__field">
+            <label className="wholesale-block__field wholesale-block__field--wide">
               <span>{t('wholesaleBlock.email')}</span>
               <input
                 autoComplete="email"
+                aria-describedby={
+                  feedback?.field === 'email' ? 'wholesale-feedback' : undefined
+                }
+                aria-invalid={feedback?.field === 'email' || undefined}
                 name="email"
                 onChange={updateField('email')}
                 required
@@ -160,10 +233,11 @@ export default function Wholesale({ brand = 'textile' }) {
 
           {feedback && (
             <p
+              id="wholesale-feedback"
               className={`wholesale-block__feedback wholesale-block__feedback--${feedback.type}`}
               role={feedback.type === 'error' ? 'alert' : 'status'}
             >
-              {feedback.message}
+              {t(feedback.key)}
             </p>
           )}
         </form>

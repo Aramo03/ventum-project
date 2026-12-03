@@ -219,6 +219,8 @@
     "categoryNames": {
       "bed-linen": "Bed Linen",
       "natural-fabrics": "Natural Fabrics",
+      "textile-fabrics": "Fabrics",
+      "textile-home": "Home Textiles",
       "bath-towels": "Bath Towels",
       "duvet-covers": "Duvet Covers",
       "drapery-curtains": "Drapery & Curtains",
@@ -318,7 +320,36 @@
     "categories": {
       "heading": "Little sections",
       "subheading": "Choose a section to filter the set",
-      "all": "The whole set"
+      "all": "The whole set",
+      "items": {
+        "clothing": "Clothing",
+        "bedding": "Bedding sets",
+        "nursery": "Nursery",
+        "essentials": "Essentials"
+      }
+    },
+    "quickView": "Quick view",
+    "quickViewClose": "Close quick view",
+    "fallbackProducts": {
+      "previewNotice": "A curated preview is available while live products load or if the catalog is unavailable.",
+      "addedToPreview": "Added to preview bag",
+      "addedNotice": "Added to your on-page preview bag. Checkout is unavailable until the live catalog reconnects.",
+      "firstOutfit": {
+        "name": "Soft cotton first outfit",
+        "description": "A gentle bodysuit and bonnet for a comfortable first few days."
+      },
+      "cribLinen": {
+        "name": "Baby crib linen set",
+        "description": "Natural fabric and a quiet shade for a softer night's sleep."
+      },
+      "stroller": {
+        "name": "Lightweight city stroller",
+        "description": "A comfortable ride with an easy-fold frame for everyday journeys."
+      },
+      "highChair": {
+        "name": "Wooden feeding chair",
+        "description": "A sturdy wooden seat for your little one's first meals."
+      }
     },
     "story": {
       "eyebrow": "Brand story",
@@ -339,6 +370,7 @@
     "collection": {
       "heading": "The little collection",
       "count": "Items: {{count}}",
+      "previewBasket": "In your preview bag: {{count}}",
       "categoryLabel": "Section",
       "searchLabel": "Search",
       "resetFilters": "Clear filters",
@@ -354,6 +386,7 @@
     "close": "Close request form",
     "formTitle": "Send a wholesale inquiry",
     "name": "Name",
+    "company": "Company",
     "phone": "Phone",
     "email": "Email",
     "message": "Tell us about your business",
@@ -361,7 +394,8 @@
     "submitting": "Sending...",
     "success": "Thank you. Our team will be in touch.",
     "error": "Could not send your inquiry. Please try again.",
-    "required": "Please complete all fields."
+    "required": "Please complete all fields.",
+    "invalidEmail": "Please enter a valid email address."
   },
   "account": {
     "title": "My account",

@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import ProductCard from '../../components/ProductCard/ProductCard.jsx'
 import CatalogState from '../../components/CatalogState/CatalogState.jsx'
 import Wholesale from '../../components/Wholesale/Wholesale.jsx'
 import {
+  addProductToCart,
+  productImageSrc,
+} from '../../components/ProductCard/productCard.js'
+import {
   ASSURANCE_KEYS,
   CARE_STEP_KEYS,
   STORE_KEY,
+  createBabyFallbackCategories,
+  createBabyFallbackProducts,
   fetchBabyCatalog,
   filterBabyProducts,
 } from './baby.js'
@@ -22,6 +29,220 @@ const CATEGORY_IMAGES = [
   '/baby/category-4.png',
   '/baby/category-5.png',
 ]
+
+function formatAmd(price, language) {
+  const locale = language === 'am' ? 'hy-AM' : `${language || 'en'}-AM`
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'AMD',
+    maximumFractionDigits: 0,
+  }).format(Number(price))
+}
+
+function BabyPreviewProductCard({
+  product,
+  t,
+  language,
+  isAdded,
+  onAdd,
+  onQuickView,
+}) {
+  return (
+    <article className="product-card baby-preview-product" data-brand={STORE_KEY}>
+      <div className="product-card__media baby-preview-product__media">
+        <button
+          type="button"
+          className="baby-preview-product__image-button"
+          onClick={() => onQuickView(product)}
+          aria-label={`${t('baby.quickView')}: ${product.name}`}
+        >
+          <img
+            src={product.image}
+            alt={product.name}
+            className="product-card__image"
+            loading="lazy"
+          />
+        </button>
+        <span className="baby-preview-product__tag">{product.category.name}</span>
+      </div>
+      <div className="product-card__body">
+        <span className="baby-preview-product__category">{product.category.name}</span>
+        <h3 className="product-card__name">{product.name}</h3>
+        <p className="baby-preview-product__description">{product.description}</p>
+        <p className="product-card__prices">
+          <span className="product-card__price">{formatAmd(product.price, language)}</span>
+        </p>
+        <div className="product-card__actions">
+          <button
+            type="button"
+            className="product-card__add-button"
+            onClick={() => onAdd(product)}
+            aria-pressed={isAdded}
+            disabled={isAdded}
+          >
+            {isAdded
+              ? t('baby.fallbackProducts.addedToPreview')
+              : t('baby.addToCart')}
+          </button>
+          <button
+            type="button"
+            className="product-card__quick-view baby-preview-product__quick-view"
+            onClick={() => onQuickView(product)}
+          >
+            {t('baby.quickView')}
+          </button>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function BabyQuickView({ product, t, language, status, busy, onClose, onAdd }) {
+  const closeButtonRef = useRef(null)
+
+  useEffect(() => {
+    if (!product) return undefined
+
+    const previousFocus = document.activeElement
+    const previousOverflow = document.body.style.overflow
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+
+      if (event.key === 'Tab') {
+        const focusable = document.querySelectorAll(
+          '.baby-quick-view button:not(:disabled)',
+        )
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last?.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first?.focus()
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.body.style.overflow = 'hidden'
+    closeButtonRef.current?.focus()
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      previousFocus?.focus?.()
+    }
+  }, [product, onClose])
+
+  if (!product) return null
+
+  const image = productImageSrc(product.image)
+  const categoryName =
+    typeof product.category === 'object'
+      ? product.category?.name
+      : product.category
+
+  return createPortal(
+    <div
+      className="baby-quick-view__backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <section
+        className="baby-quick-view"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="baby-quick-view-title"
+      >
+        <button
+          ref={closeButtonRef}
+          type="button"
+          className="baby-quick-view__close"
+          aria-label={t('baby.quickViewClose')}
+          onClick={onClose}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+        <div className="baby-quick-view__media">
+          {image ? <img src={image} alt={product.name || ''} /> : null}
+        </div>
+        <div className="baby-quick-view__content">
+          {categoryName ? (
+            <span className="baby-preview-product__category">{categoryName}</span>
+          ) : null}
+          <h2 id="baby-quick-view-title">{product.name}</h2>
+          {product.description ? <p>{product.description}</p> : null}
+          {Number.isFinite(Number(product.price)) ? (
+            <p className="baby-quick-view__price">
+              {formatAmd(product.price, language)}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            className="baby-btn baby-btn--primary baby-quick-view__add"
+            disabled={
+              busy ||
+              (!product.isFallback && !product.sku) ||
+              status === 'success'
+            }
+            onClick={() => onAdd(product)}
+          >
+            {busy
+              ? t('baby.cartAdding')
+              : status === 'success'
+                ? t('baby.cartSuccess')
+                : t('baby.addToCart')}
+          </button>
+          {status && status !== 'success' ? (
+            <p className="baby-quick-view__status" role="alert">
+              {t(status === 'signIn' ? 'baby.cartSignIn' : 'baby.cartError')}
+            </p>
+          ) : null}
+          {status === 'success' ? (
+            <p className="baby-quick-view__status" role="status">
+              {t(
+                product.isFallback
+                  ? 'baby.fallbackProducts.addedNotice'
+                  : 'baby.cartSuccess',
+              )}
+            </p>
+          ) : null}
+        </div>
+      </section>
+    </div>,
+    document.body,
+  )
+}
+
+function liveCategories(categories, products, t) {
+  const source = categories.length
+    ? categories
+    : products.reduce((items, product) => {
+        const category = product.category
+        const slug = typeof category === 'string' ? category : category?.slug
+        const name = typeof category === 'object' ? category?.name : category
+        if (slug && name && !items.some((item) => item.slug === slug)) {
+          items.push({ slug, name })
+        }
+        return items
+      }, [])
+
+  if (!source.length) return createBabyFallbackCategories(t)
+
+  return source.map((category, index) => ({
+    ...category,
+    slug: category.slug || String(category.id),
+    name: category.name || t('baby.categories.all'),
+    image: category.image || CATEGORY_IMAGES[index % CATEGORY_IMAGES.length],
+  }))
+}
 
 function scrollToId(id) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -62,41 +283,87 @@ function Photo({ src, alt = '', eager = false }) {
 export default function Baby() {
   const { t, i18n } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
+  const requestRef = useRef(0)
 
-  const [categories, setCategories] = useState([])
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
+  const [categories, setCategories] = useState(() => createBabyFallbackCategories(t))
+  const [products, setProducts] = useState(() => createBabyFallbackProducts(t))
+  const [isRefreshing, setIsRefreshing] = useState(true)
+  const [usingFallback, setUsingFallback] = useState(true)
   const [showCare, setShowCare] = useState(true)
+  const [previewBag, setPreviewBag] = useState(() => new Set())
+  const [quickViewProduct, setQuickViewProduct] = useState(null)
+  const [quickViewStatus, setQuickViewStatus] = useState('')
+  const [quickViewBusy, setQuickViewBusy] = useState(false)
 
   const activeCategory = searchParams.get('category') || ''
   const activeQuery = searchParams.get('q') || ''
+  const language = i18n.resolvedLanguage || i18n.language
+  const displayCategories = useMemo(
+    () => (usingFallback ? createBabyFallbackCategories(t) : categories),
+    [categories, t, usingFallback],
+  )
+  const displayProducts = useMemo(
+    () => (usingFallback ? createBabyFallbackProducts(t) : products),
+    [products, t, usingFallback],
+  )
 
   const loadCatalog = useCallback(async () => {
-    setLoading(true)
-    setError(false)
+    const requestId = ++requestRef.current
+    const translate = i18n.getFixedT(language)
+    setIsRefreshing(true)
+
     try {
       const data = await fetchBabyCatalog()
-      setCategories(data.categories)
-      setProducts(data.products)
+
+      if (requestId !== requestRef.current) return
+
+      if (data.products.length) {
+        setCategories(liveCategories(data.categories, data.products, translate))
+        setProducts(data.products)
+        setUsingFallback(false)
+      } else {
+        setCategories(createBabyFallbackCategories(translate))
+        setProducts(createBabyFallbackProducts(translate))
+        setUsingFallback(true)
+      }
     } catch {
-      setError(true)
+      if (requestId === requestRef.current) {
+        setCategories(createBabyFallbackCategories(translate))
+        setProducts(createBabyFallbackProducts(translate))
+        setUsingFallback(true)
+      }
     } finally {
-      setLoading(false)
+      if (requestId === requestRef.current) setIsRefreshing(false)
     }
-  }, [])
+  }, [i18n, language])
 
   useEffect(() => {
     loadCatalog()
+    return () => {
+      requestRef.current += 1
+    }
   }, [loadCatalog, i18n.language])
+
+  useEffect(() => {
+    if (
+      !activeCategory ||
+      displayCategories.some((category) => category.slug === activeCategory)
+    ) {
+      return
+    }
+
+    const next = new URLSearchParams(searchParams)
+    next.delete('category')
+    setSearchParams(next, { replace: true })
+  }, [activeCategory, displayCategories, searchParams, setSearchParams])
 
   const filteredProducts = useMemo(
     () =>
-      filterBabyProducts(products, {
+      filterBabyProducts(displayProducts, {
         category: activeCategory,
         q: activeQuery,
       }),
-    [products, activeCategory, activeQuery],
+    [displayProducts, activeCategory, activeQuery],
   )
 
   function writeCategory(slug) {
@@ -119,6 +386,50 @@ export default function Baby() {
   }
 
   const hasFilters = Boolean(activeCategory || activeQuery)
+  const activeCategoryName =
+    displayCategories.find((category) => category.slug === activeCategory)?.name ||
+    activeCategory
+  const visibleQuickViewProduct =
+    quickViewProduct?.isFallback
+      ? displayProducts.find((product) => product.id === quickViewProduct.id) ||
+        quickViewProduct
+      : quickViewProduct
+
+  const addFallbackProduct = useCallback((product) => {
+    setPreviewBag((current) => new Set(current).add(product.id))
+  }, [])
+
+  const closeQuickView = useCallback(() => {
+    setQuickViewProduct(null)
+    setQuickViewStatus('')
+    setQuickViewBusy(false)
+  }, [])
+
+  const openQuickView = useCallback((product) => {
+    setQuickViewProduct(product)
+    setQuickViewStatus('')
+  }, [])
+
+  async function addQuickViewProduct(product) {
+    if (product.isFallback) {
+      addFallbackProduct(product)
+      setQuickViewStatus('success')
+      return
+    }
+
+    if (!product.sku || quickViewBusy) return
+
+    setQuickViewBusy(true)
+    setQuickViewStatus('')
+    try {
+      await addProductToCart(product.sku)
+      setQuickViewStatus('success')
+    } catch (error) {
+      setQuickViewStatus(error?.response?.status === 401 ? 'signIn' : 'error')
+    } finally {
+      setQuickViewBusy(false)
+    }
+  }
 
   return (
     <main className="baby-page" data-brand={STORE_KEY}>
@@ -155,12 +466,13 @@ export default function Baby() {
             <p className="baby-section-subtitle">{t('baby.categories.subheading')}</p>
           </div>
           <div className="baby-category-grid">
-            {categories.map((category, index) => (
+            {displayCategories.map((category, index) => (
               <button
                 key={category.slug}
                 type="button"
                 className={`baby-category ${activeCategory === category.slug ? 'is-active' : ''}`}
                 onClick={() => writeCategory(category.slug)}
+                aria-pressed={activeCategory === category.slug}
               >
                 <span className="baby-photo baby-category__media">
                   <Photo
@@ -184,12 +496,30 @@ export default function Baby() {
               <p className="baby-section-subtitle">
                 {t('baby.collection.count', { count: filteredProducts.length })}
               </p>
+              {usingFallback ? (
+                <p className="baby-collection__source-note">
+                  {t('baby.fallbackProducts.previewNotice')}
+                  <button
+                    type="button"
+                    className="baby-collection__retry"
+                    onClick={loadCatalog}
+                    disabled={isRefreshing}
+                  >
+                    {isRefreshing ? t('common.loading') : t('catalogState.retry')}
+                  </button>
+                </p>
+              ) : null}
+              {previewBag.size ? (
+                <p className="baby-collection__bag-count" role="status">
+                  {t('baby.collection.previewBasket', { count: previewBag.size })}
+                </p>
+              ) : null}
             </div>
             {hasFilters && (
               <div className="baby-filters">
                 {activeCategory && (
                   <span className="baby-chip">
-                    {t('baby.collection.categoryLabel')}: {activeCategory}
+                    {t('baby.collection.categoryLabel')}: {activeCategoryName}
                   </span>
                 )}
                 {activeQuery && (
@@ -204,29 +534,33 @@ export default function Baby() {
             )}
           </div>
 
-          {loading ? (
-            <CatalogState state="loading" brand={STORE_KEY} />
-          ) : error ? (
-            <CatalogState state="error" brand={STORE_KEY} onRetry={loadCatalog} />
-          ) : filteredProducts.length === 0 ? (
+          {filteredProducts.length === 0 ? (
             <CatalogState state="empty" brand={STORE_KEY} onReset={clearFilters} />
           ) : (
             <div className="baby-product-grid">
               {filteredProducts.map((product) => (
-                <ProductCard key={product.sku} product={product} brand={STORE_KEY} />
+                product.isFallback ? (
+                  <BabyPreviewProductCard
+                    key={product.id}
+                    product={product}
+                    t={t}
+                    language={language}
+                    isAdded={previewBag.has(product.id)}
+                    onAdd={addFallbackProduct}
+                    onQuickView={openQuickView}
+                  />
+                ) : (
+                  <ProductCard
+                    key={product.sku}
+                    product={product}
+                    brand={STORE_KEY}
+                    quickViewLabel={t('baby.quickView')}
+                    onQuickView={() => openQuickView(product)}
+                  />
+                )
               ))}
             </div>
           )}
-
-          <div className="baby-collection__footer">
-            <button
-              type="button"
-              className="baby-btn baby-btn--link"
-              onClick={hasFilters ? clearFilters : scrollToCollection}
-            >
-              {hasFilters ? t('baby.collection.showAll') : t('baby.collection.backToTop')}
-            </button>
-          </div>
         </div>
       </section>
 
@@ -284,6 +618,15 @@ export default function Baby() {
       </section>
 
       <Wholesale brand={STORE_KEY} />
+      <BabyQuickView
+        product={visibleQuickViewProduct}
+        t={t}
+        language={language}
+        status={quickViewStatus}
+        busy={quickViewBusy}
+        onClose={closeQuickView}
+        onAdd={addQuickViewProduct}
+      />
     </main>
   )
 }
