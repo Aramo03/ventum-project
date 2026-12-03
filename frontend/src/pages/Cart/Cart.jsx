@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -95,8 +95,10 @@ export default function Cart() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatingSku, setUpdatingSku] = useState(null)
+  const [removingSku, setRemovingSku] = useState(null)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [images, setImages] = useState({})
+  const removeAnimationResolve = useRef(null)
 
   const [form, setForm] = useState(INITIAL_FORM)
   const [delivery, setDelivery] = useState('yerevan')
@@ -185,9 +187,11 @@ export default function Cart() {
   }
 
   const updateQuantity = async (sku, qty) => {
-  if (!Number.isInteger(qty) || qty < 1) return
+    if (!Number.isInteger(qty) || qty < 1) return
 
-  const previousCart = cart
+    try {
+      setUpdatingSku(sku)
+      setError('')
 
       await updateCartItem(sku, qty)
       await loadCart()
@@ -199,49 +203,8 @@ export default function Cart() {
       }
     } finally {
       setUpdatingSku(null)
-  setError('')
-  setUpdatingSku(sku)
-
-  setCart((current) => {
-    const items = current.items.map((item) => {
-      if (item.sku !== sku) return item
-
-      const price = Number(item.price ?? 0)
-
-      return {
-        ...item,
-        qty,
-        line_total: (price * qty).toFixed(2),
-      }
-    })
-
-    const total = items.reduce(
-      (sum, item) => sum + Number(item.line_total ?? 0),
-      0,
-    )
-
-    return {
-      ...current,
-      items,
-      count: items.reduce(
-        (sum, item) => sum + Number(item.qty ?? 0),
-        0,
-      ),
-      total: total.toFixed(2),
     }
-  })
-
-  try {
-    await updateCartItem(sku, qty)
-    await loadCart()
-  } catch (error) {
-    setCart(previousCart)
-    setError(t('cartPage.updateError'))
-    console.error('Cart quantity update failed:', error)
-  } finally {
-    setUpdatingSku(null)
   }
-}
 
   const removeItem = async (sku) => {
     try {
@@ -249,6 +212,14 @@ export default function Cart() {
       setError('')
 
       await deleteCartItem(sku)
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await new Promise((resolve) => {
+          removeAnimationResolve.current = resolve
+          setRemovingSku(sku)
+        })
+      }
+
       await loadCart()
     } catch (requestError) {
       if (requestError.response?.status === 401) {
@@ -257,6 +228,8 @@ export default function Cart() {
         setError(t('cartPage.removeError'))
       }
     } finally {
+      removeAnimationResolve.current = null
+      setRemovingSku(null)
       setUpdatingSku(null)
     }
   }
@@ -486,8 +459,17 @@ export default function Cart() {
 
                   return (
                     <div
-                      className="checkout-product__row ds-swap"
-                      key={sku}
+                      className={`checkout-product__row ds-swap${removingSku === sku ? ' cart-row--removing' : ''}`}
+                      key={`${sku}-${quantity}`}
+                      onAnimationEnd={(event) => {
+                        if (
+                          event.target === event.currentTarget &&
+                          event.animationName === 'cart-row-remove' &&
+                          removingSku === sku
+                        ) {
+                          removeAnimationResolve.current?.()
+                        }
+                      }}
                     >
                       <div>
                         <strong>

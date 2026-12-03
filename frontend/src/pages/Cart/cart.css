@@ -226,6 +226,28 @@
   border-bottom: 1px solid var(--checkout-border);
 }
 
+@keyframes cart-row-remove {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(var(--ds-motion-shift));
+  }
+}
+
+.checkout-product__row.ds-swap.cart-row--removing {
+  animation: cart-row-remove var(--ds-duration-base) var(--ds-ease-exit) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-product__row.ds-swap.cart-row--removing {
+    animation: none;
+  }
+}
+
 .checkout-product__row > div:first-child {
   display: flex;
   justify-content: space-between;
