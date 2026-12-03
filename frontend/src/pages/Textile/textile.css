@@ -62,11 +62,6 @@
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
-  transition:
-    background-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    transform var(--ds-duration-fast, 120ms) var(--ds-ease-standard, ease);
 }
 
 .textile-btn--primary {
@@ -88,13 +83,10 @@
   background-color: color-mix(in srgb, var(--textile-ink) 6%, transparent);
 }
 
-.textile-btn:active {
-  transform: scale(var(--ds-motion-scale, 0.98));
-}
-
 /* 1. Seasonal editorial */
 .textile-editorial {
-  padding: 40px 64px;
+  padding-block: var(--ds-section-y);
+  padding-inline: var(--ds-page-x);
 }
 
 .textile-editorial__inner {
@@ -131,12 +123,15 @@
   color: var(--textile-muted);
 }
 
+.textile-editorial__photo,
 .textile-editorial__photo-placeholder {
   width: 100%;
   min-height: 420px;
   border-radius: 12px;
   background-color: var(--textile-surface);
   border: 1px solid var(--textile-border);
+  object-fit: cover;
+  display: block;
 }
 
 /* 2. Shopping assurances */
@@ -144,7 +139,8 @@
   border-top: 1px solid var(--textile-border);
   border-bottom: 1px solid var(--textile-border);
   background-color: var(--textile-surface);
-  padding: 18px 64px;
+  padding-block: 18px;
+  padding-inline: var(--ds-page-x);
 }
 
 .textile-assurances__inner {
@@ -163,7 +159,8 @@
 
 /* 3. Shop by category */
 .textile-categories {
-  padding: 56px 64px;
+  padding-block: var(--ds-section-y);
+  padding-inline: var(--ds-page-x);
 }
 
 .textile-section-head {
@@ -175,9 +172,7 @@
 }
 
 .textile-category-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 20px;
+  width: 100%;
 }
 
 .textile-category-tile {
@@ -185,20 +180,13 @@
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
+  width: 100%;
   padding: 0;
   border: 1px solid var(--textile-border);
   border-radius: 10px;
   background-color: var(--textile-surface);
   cursor: pointer;
   overflow: hidden;
-  transition:
-    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    box-shadow var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    transform var(--ds-duration-fast, 120ms) var(--ds-ease-standard, ease);
-}
-
-.textile-category-tile:active {
-  transform: scale(var(--ds-motion-scale, 0.98));
 }
 
 .textile-category-tile.is-active {
@@ -234,7 +222,8 @@
 
 /* 4. Brand story and care */
 .textile-story {
-  padding: 56px 64px;
+  padding-block: var(--ds-section-y);
+  padding-inline: var(--ds-page-x);
   background-color: var(--textile-surface);
   border-top: 1px solid var(--textile-border);
   border-bottom: 1px solid var(--textile-border);
@@ -247,12 +236,15 @@
   align-items: center;
 }
 
+.textile-story__photo,
 .textile-story__photo-placeholder {
   width: 100%;
   min-height: 360px;
   border-radius: 12px;
   background-color: var(--textile-bg);
   border: 1px solid var(--textile-border);
+  object-fit: cover;
+  display: block;
 }
 
 .textile-story__title {
@@ -271,11 +263,16 @@
 
 /* 5. Shoppable product collection */
 .textile-collection {
-  padding: 56px 64px 72px;
+  padding-block: var(--ds-section-y);
+  padding-inline: var(--ds-page-x);
 }
 
 .textile-collection__top {
   margin-bottom: 24px;
+}
+
+.textile-featured {
+  margin-bottom: 32px;
 }
 
 .textile-controls {
@@ -302,15 +299,6 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    transform var(--ds-duration-fast, 120ms) var(--ds-ease-standard, ease);
-}
-
-.textile-pill:active {
-  transform: scale(var(--ds-motion-scale, 0.98));
 }
 
 .textile-pill.is-active {
@@ -328,8 +316,8 @@
   color: var(--textile-ink);
   font-size: 14px;
   transition:
-    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
-    box-shadow var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease);
+    border-color var(--ds-duration-base) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-base) var(--ds-ease-standard);
 }
 
 .textile-search-input:focus {
@@ -351,10 +339,6 @@
 }
 
 @media (max-width: 1024px) {
-  .textile-category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .textile-products-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -378,15 +362,6 @@
     order: 3;
   }
 
-  .textile-editorial,
-  .textile-assurances,
-  .textile-categories,
-  .textile-story,
-  .textile-collection {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
   .textile-editorial__inner,
   .textile-story__inner,
   .textile-assurances__inner {
@@ -403,11 +378,6 @@
     align-items: flex-start;
   }
 
-  .textile-category-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
   .textile-products-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -419,14 +389,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .textile-btn,
-  .textile-btn:active,
-  .textile-pill,
-  .textile-pill:active,
-  .textile-category-tile,
-  .textile-category-tile:active,
   .textile-search-input {
-    transform: none;
     transition: none;
   }
 }
