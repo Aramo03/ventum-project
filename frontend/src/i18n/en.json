@@ -271,7 +271,6 @@
     "error": "Failed to load products. Please try again.",
     "empty": "No products found",
     "emptyText": "Try selecting a different category.",
-    "categories": "Categories",
     "products": "Our Products",
     "addToCart": "Add to cart",
     "cartAdding": "Adding...",
@@ -317,6 +316,7 @@
       "washText": "It keeps its softness for the next nap."
     },
     "categories": {
+      "label": "Categories",
       "heading": "Little sections",
       "subheading": "Choose a section to filter the set",
       "all": "The whole set",

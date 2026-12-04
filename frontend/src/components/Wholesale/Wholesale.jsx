@@ -234,7 +234,6 @@ export default function Wholesale({ brand = 'textile' }) {
           {feedback && (
             <p
               id="wholesale-feedback"
-              className={`wholesale-block__feedback wholesale-block__feedback--${feedback.type}`}
               className={`wholesale-block__feedback wholesale-block__feedback--${feedback.type} ds-result`}
               role={feedback.type === 'error' ? 'alert' : 'status'}
             >

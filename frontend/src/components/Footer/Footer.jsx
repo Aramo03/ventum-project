@@ -171,7 +171,6 @@ export default function Footer({ shop, t, children }) {
                 status === NEWSLETTER_STATES.ERROR) && (
                 <p
                   id={`${inputId}-message`}
-                  className="vt-newsletter__msg vt-newsletter__msg--error"
                   className="vt-newsletter__msg vt-newsletter__msg--error ds-result"
                   role="alert"
                 >
@@ -181,7 +180,6 @@ export default function Footer({ shop, t, children }) {
               {status === NEWSLETTER_STATES.SUCCESS && (
                 <p
                   id={`${inputId}-message`}
-                  className="vt-newsletter__msg vt-newsletter__msg--success"
                   className="vt-newsletter__msg vt-newsletter__msg--success ds-result"
                   role="status"
                 >

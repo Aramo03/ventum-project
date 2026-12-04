@@ -495,10 +495,8 @@ export default function Header() {
           <div className="site-header__switch">
             <Link
               to="/textile"
-              className={`site-header__switch-item ${
-                !isGateway && !isBaby ? 'is-active' : ''
               className={`site-header__switch-item ds-hit ${
-                !isBaby ? 'is-active' : ''
+                !isGateway && !isBaby ? 'is-active' : ''
               }`}
             >
               Ventum Textile

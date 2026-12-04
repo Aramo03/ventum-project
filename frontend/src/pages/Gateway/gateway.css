@@ -13,7 +13,7 @@
   padding: 0;
 }
 
-.site-header--gateway .site-header__nav {
+.site-header--gateway .site-header__nav,
 .site-header--gateway .site-header__top,
 .site-header--gateway .site-header__nav,
 .ds-shell:has(> .gateway-page) .site-footer__newsletter,

@@ -437,9 +437,8 @@ export default function Textile() {
             <button
               type="button"
               onClick={() => handleSelectCategory('')}
-              className={`textile-pill ${!currentCategory ? 'is-active' : ''}`}
-              aria-pressed={!currentCategory}
               className={`textile-pill ds-hit ${!currentCategory ? 'is-active' : ''}`}
+              aria-pressed={!currentCategory}
             >
               {t('textile.filters.all')}
             </button>
@@ -448,9 +447,8 @@ export default function Textile() {
                 key={cat.slug}
                 type="button"
                 onClick={() => handleSelectCategory(cat.slug)}
-                className={`textile-pill ${currentCategory === cat.slug ? 'is-active' : ''}`}
-                aria-pressed={currentCategory === cat.slug}
                 className={`textile-pill ds-hit ${currentCategory === cat.slug ? 'is-active' : ''}`}
+                aria-pressed={currentCategory === cat.slug}
               >
                 {cat.name}
               </button>

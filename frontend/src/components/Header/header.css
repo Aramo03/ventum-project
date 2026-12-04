@@ -1219,6 +1219,8 @@
   .site-header__wholesale:hover {
     background: color-mix(in srgb, var(--header-accent) 8%, white);
     color: var(--header-text);
+  }
+
   .site-header__category-track .site-header__wholesale:hover {
     background: var(--header-accent);
     color: #fff;

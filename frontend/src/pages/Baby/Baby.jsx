@@ -331,12 +331,8 @@ export default function Baby() {
   const [quickViewBusy, setQuickViewBusy] = useState(false)
   const catSliderRef = useRef(null)
   const prodSliderRef = useRef(null)
-
-  const [categories, setCategories] = useState([])
-  const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
-  const [showCare, setShowCare] = useState(true)
   const [swapKey, setSwapKey] = useState(0)
   const [cartStatusBySku, setCartStatusBySku] = useState({})
 
@@ -356,6 +352,8 @@ export default function Baby() {
     const requestId = ++requestRef.current
     const translate = i18n.getFixedT(language)
     setIsRefreshing(true)
+    setLoading(true)
+    setError(false)
 
     try {
       const data = await fetchBabyCatalog()
@@ -371,16 +369,18 @@ export default function Baby() {
         setProducts(createBabyFallbackProducts(translate))
         setUsingFallback(true)
       }
-      setCategories(data.categories || [])
-      setProducts(data.products || [])
     } catch {
       if (requestId === requestRef.current) {
         setCategories(createBabyFallbackCategories(translate))
         setProducts(createBabyFallbackProducts(translate))
         setUsingFallback(true)
+        setError(true)
       }
     } finally {
-      if (requestId === requestRef.current) setIsRefreshing(false)
+      if (requestId === requestRef.current) {
+        setIsRefreshing(false)
+        setLoading(false)
+      }
     }
   }, [i18n, language])
 
@@ -582,8 +582,6 @@ export default function Baby() {
             </div>
           </div>
           <div className="baby-category-grid">
-            {displayCategories.map((category, index) => (
-
           <div ref={catSliderRef} className="baby-slider-track baby-category-grid">
           <Slider
             className="baby-category-slider"
@@ -595,7 +593,7 @@ export default function Baby() {
             loop
             controls="bar"
           >
-            {categories.map((category, index) => (
+            {displayCategories.map((category, index) => (
               <button
                 key={category.slug}
                 type="button"
@@ -613,6 +611,7 @@ export default function Baby() {
               </button>
             ))}
           </Slider>
+          </div>
           </div>
         </div>
       </section>
@@ -647,24 +646,10 @@ export default function Baby() {
                 </p>
               ) : null}
             </div>
-            {hasFilters && (
-              <div className="baby-filters">
-                {activeCategory && (
-                  <span className="baby-chip">
-                    {t('baby.collection.categoryLabel')}: {activeCategoryName}
-                  </span>
-                )}
-                {activeQuery && (
-                  <span className="baby-chip">
-                    {t('baby.collection.searchLabel')}: {activeQuery}
-                  </span>
-                )}
-                <button type="button" className="baby-btn baby-btn--ghost" onClick={clearFilters}>
-
             <div className="baby-filters">
               {activeCategory && (
                 <span className="baby-chip ds-hit">
-                  {t('baby.collection.categoryLabel')}: {activeCategory}
+                  {t('baby.collection.categoryLabel')}: {activeCategoryName}
                 </span>
               )}
               {activeQuery && (
