@@ -189,16 +189,6 @@ export default function Cart() {
 
   const previousCart = cart
 
-      await updateCartItem(sku, qty)
-      await loadCart()
-    } catch (requestError) {
-      if (requestError.response?.status === 401) {
-        navigate('/account', { state: { from: '/cart' } })
-      } else {
-        setError(t('cartPage.updateError'))
-      }
-    } finally {
-      setUpdatingSku(null)
   setError('')
   setUpdatingSku(sku)
 

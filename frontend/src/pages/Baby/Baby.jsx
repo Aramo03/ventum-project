@@ -293,6 +293,7 @@ export default function Baby() {
               </button>
             ))}
           </Slider>
+          </div>
         </div>
       </section>
 
@@ -359,6 +360,7 @@ export default function Baby() {
           ) : filteredProducts.length === 0 ? (
             <CatalogState state="empty" brand={STORE_KEY} onReset={clearFilters} />
           ) : (
+            <>
             <div
               key={swapKey}
               ref={prodSliderRef}
@@ -414,6 +416,7 @@ export default function Baby() {
                 <ProductCard key={product.sku} product={product} brand={STORE_KEY} />
               ))}
             </Slider>
+            </>
           )}
 
           <div className="baby-collection__footer">
