@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Link,
   useLocation,
-  useNavigate,
   useSearchParams,
 } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -43,7 +42,6 @@ function getCssDurationMs(element, tokenName) {
 export default function Header() {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const shop = useShop()
@@ -183,18 +181,8 @@ export default function Header() {
       next.delete('q')
     }
 
-    if (pathname === shopPath) {
-      setSearchParams(next, { replace: true })
-      return
-    }
-
-    navigate(
-      {
-        pathname: shopPath,
-        search: next.toString(),
-      },
-      { replace: true },
-    )
+    // Update search params without changing the current route.
+    setSearchParams(next, { replace: true })
   }
 
   // NAVIGATION LABELS
