@@ -1,3 +1,4 @@
+
 from decimal import Decimal
 
 from rest_framework import serializers
@@ -13,16 +14,21 @@ def cart_representation(cart, language):
     items = []
     total = Decimal("0.00")
     count = 0
+
     rows = cart.items.select_related("product__category").prefetch_related(
         "product__translations"
     )
+
     for item in rows:
         product = item.product
         price = Decimal(product.price).quantize(Decimal("0.01"))
         line_total = (price * item.qty).quantize(Decimal("0.01"))
+
         total += line_total
         count += item.qty
+
         translation = pick_translation(product.translations.all(), language)
+
         items.append(
             {
                 "sku": product.sku,
@@ -33,7 +39,12 @@ def cart_representation(cart, language):
                 "line_total": money(line_total),
             }
         )
-    return {"count": count, "total": money(total), "items": items}
+
+    return {
+        "count": count,
+        "total": money(total),
+        "items": items,
+    }
 
 
 class AddCartItemSerializer(serializers.Serializer):
@@ -42,4 +53,4 @@ class AddCartItemSerializer(serializers.Serializer):
 
 
 class UpdateCartItemSerializer(serializers.Serializer):
-    qty = serializers.IntegerField(min_value=0, max_value=1)
+    qty = serializers.IntegerField(min_value=0, max_value=999)

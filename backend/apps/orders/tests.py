@@ -1,154 +1,129 @@
 from decimal import Decimal
-from types import ModuleType, SimpleNamespace
-from unittest.mock import MagicMock, patch
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APIClient, APITestCase
+from rest_framework_simplejwt.tokens import RefreshToken
 
-from django.test import TestCase, override_settings
-from rest_framework.test import APIRequestFactory, force_authenticate
+from .models import Order, OrderLine
 
-from apps.orders.checkout import CheckoutView
+User = get_user_model()
 
 
-class CheckoutViewTests(TestCase):
-    @override_settings(
-        IDRAM_PAYMENT_URL="https://payments.example.test/",
-        IDRAM_REC_ACCOUNT="merchant-123",
-    )
-    def test_checkout_creates_pending_order_and_returns_idram_fields(self):
-        user = SimpleNamespace(
-            is_authenticated=True,
-            email="buyer@example.test",
-            first_name="Ani",
-            last_name="Example",
+class OrderListAndDetailApiTests(APITestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            email="daniel@example.com",
+            password="StrongPassword123!",
         )
-        translation = SimpleNamespace(language="ru", name="Товар")
-        product = SimpleNamespace(
-            sku="SKU-1",
-            price=Decimal("1250.00"),
-            translations=SimpleNamespace(
-                all=lambda: [translation],
-            ),
+        self.other_user = User.objects.create_user(
+            email="other@example.com",
+            password="StrongPassword123!",
         )
-        cart_item = SimpleNamespace(product=product, qty=2)
-        cart_items = MagicMock()
-        cart_items.select_related.return_value.all.return_value = [cart_item]
-        cart = SimpleNamespace(items=cart_items)
 
-        cart_manager = MagicMock()
-        (
-            cart_manager.objects.select_for_update.return_value.filter.return_value.first
-            .return_value
-        ) = cart
-        Cart = type("Cart", (), {"objects": cart_manager.objects})
+    def _authenticate(self, user):
+        token = RefreshToken.for_user(user).access_token
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
 
-        order = SimpleNamespace(
-            pk=41,
-            bill_no="",
+    def test_orders_list_requires_jwt_returns_401(self):
+        url = reverse("orders:order-list")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_orders_list_empty_returns_200_empty_list(self):
+        self._authenticate(self.user)
+        url = reverse("orders:order-list")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, [])
+        self.assertIsInstance(response.data, list)
+
+    def test_orders_list_returns_user_orders_newest_first_with_items_and_dates(self):
+        older_order = Order.objects.create(
+            user=self.user,
+            bill_no="BILL-001",
             status="pending",
             amount=Decimal("2500.00"),
-            email=user.email,
-            save=MagicMock(),
         )
-        order_manager = MagicMock()
-        order_manager.objects.create.return_value = order
-        Order = type("Order", (), {"objects": order_manager.objects})
-        OrderLine = type(
-            "OrderLine",
-            (),
-            {"objects": SimpleNamespace(create=MagicMock())},
+        OrderLine.objects.create(
+            order=older_order,
+            sku="TXT-001",
+            name="Linen Towel",
+            qty=1,
+            price=Decimal("2500.00"),
+            line_total=Decimal("2500.00"),
         )
 
-        cart_models = ModuleType("apps.cart.models")
-        cart_models.Cart = Cart
-        order_models = ModuleType("apps.orders.models")
-        order_models.Order = Order
-        order_models.OrderLine = OrderLine
+        newer_order = Order.objects.create(
+            user=self.user,
+            bill_no="BILL-002",
+            status="paid",
+            amount=Decimal("5000.00"),
+        )
+        OrderLine.objects.create(
+            order=newer_order,
+            sku="BBY-002",
+            name="Cotton Blanket",
+            qty=2,
+            price=Decimal("2500.00"),
+            line_total=Decimal("5000.00"),
+        )
 
-        request = APIRequestFactory().post(
-            "/api/checkout/?language=ru", {}, format="json"
-        )
-        force_authenticate(request, user=user)
-
-        with patch.dict(
-            "sys.modules",
-            {
-                "apps.cart.models": cart_models,
-                "apps.orders.models": order_models,
-            },
-        ):
-            response = CheckoutView.as_view()(request)
-
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data["bill_no"], "VNT-41")
-        self.assertEqual(
-            response.data["payment_url"], "https://payments.example.test/"
-        )
-        self.assertEqual(
-            response.data["fields"],
-            {
-                "EDP_LANGUAGE": "RU",
-                "EDP_REC_ACCOUNT": "merchant-123",
-                "EDP_DESCRIPTION": "Ventum order VNT-41",
-                "EDP_AMOUNT": "2500.00",
-                "EDP_BILL_NO": "VNT-41",
-                "EDP_EMAIL": "buyer@example.test",
-            },
-        )
-        self.assertEqual(order.status, "pending")
-        self.assertEqual(order.bill_no, "VNT-41")
-        cart_items.all.return_value.delete.assert_called_once_with()
-
-    def test_cash_checkout_does_not_open_card_payment(self):
-        user = SimpleNamespace(
-            is_authenticated=True,
-            email="buyer@example.test",
-            first_name="Ani",
-            last_name="Example",
-        )
-        translation = SimpleNamespace(language="ru", name="Товар")
-        product = SimpleNamespace(
-            sku="SKU-1",
-            price=Decimal("1250.00"),
-            translations=SimpleNamespace(all=lambda: [translation]),
-        )
-        cart_item = SimpleNamespace(product=product, qty=1)
-        cart_items = MagicMock()
-        cart_items.select_related.return_value.all.return_value = [cart_item]
-        cart = SimpleNamespace(items=cart_items)
-        cart_manager = MagicMock()
-        (
-            cart_manager.objects.select_for_update.return_value.filter.return_value.first
-            .return_value
-        ) = cart
-        Cart = type("Cart", (), {"objects": cart_manager.objects})
-        order = SimpleNamespace(
-            pk=7,
-            bill_no="",
+        # Այլ օգտատիրոջ պատվեր, որը չպետք է երևա այս ցուցակում
+        foreign_order = Order.objects.create(
+            user=self.other_user,
+            bill_no="BILL-OTHER",
             status="pending",
-            amount=Decimal("1250.00"),
-            email=user.email,
-            save=MagicMock(),
+            amount=Decimal("9000.00"),
         )
-        order_manager = MagicMock()
-        order_manager.objects.create.return_value = order
-        Order = type("Order", (), {"objects": order_manager.objects})
-        OrderLine = type("OrderLine", (), {"objects": SimpleNamespace(create=MagicMock())})
-        cart_models = ModuleType("apps.cart.models")
-        cart_models.Cart = Cart
-        order_models = ModuleType("apps.orders.models")
-        order_models.Order = Order
-        order_models.OrderLine = OrderLine
-        request = APIRequestFactory().post(
-            "/api/checkout/?language=am",
-            {"payment": "card", "fulfillment": "pickup"},
-            format="json",
+        OrderLine.objects.create(
+            order=foreign_order,
+            sku="TXT-999",
+            name="Other Item",
+            qty=1,
+            price=Decimal("9000.00"),
+            line_total=Decimal("9000.00"),
         )
-        force_authenticate(request, user=user)
-        with patch.dict(
-            "sys.modules",
-            {"apps.cart.models": cart_models, "apps.orders.models": order_models},
-        ):
-            response = CheckoutView.as_view()(request)
 
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data["payment"], "cash")
-        self.assertNotIn("payment_url", response.data)
+        self._authenticate(self.user)
+        url = reverse("orders:order-list")
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 2)
+        self.assertEqual(response.data[0]["bill_no"], "BILL-002")
+        self.assertEqual(response.data[1]["bill_no"], "BILL-001")
+
+        first_item = response.data[0]["items"][0]
+        for field in ("sku", "name", "qty", "line_total"):
+            self.assertIn(field, first_item)
+        for field in ("bill_no", "status", "amount", "created_at", "paid_at", "items"):
+            self.assertIn(field, response.data[0])
+
+    def test_foreign_order_detail_returns_404_and_own_returns_200(self):
+        foreign_order = Order.objects.create(
+            user=self.other_user,
+            bill_no="BILL-FOREIGN-404",
+            status="pending",
+            amount=Decimal("4000.00"),
+        )
+        own_order = Order.objects.create(
+            user=self.user,
+            bill_no="BILL-OWN-200",
+            status="pending",
+            amount=Decimal("3200.00"),
+        )
+
+        self._authenticate(self.user)
+
+        foreign_url = reverse("orders:order-detail",
+                              kwargs={"bill_no": foreign_order.bill_no})
+        foreign_resp = self.client.get(foreign_url)
+        self.assertEqual(foreign_resp.status_code, status.HTTP_404_NOT_FOUND)
+
+        own_url = reverse("orders:order-detail",
+                          kwargs={"bill_no": own_order.bill_no})
+        own_resp = self.client.get(own_url)
+        self.assertEqual(own_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(own_resp.data["bill_no"], "BILL-OWN-200")

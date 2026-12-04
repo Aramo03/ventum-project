@@ -1,3 +1,4 @@
+
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
@@ -32,13 +33,19 @@ class CartLanguageMixin:
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
         try:
-            request.cart_language = parse_language(request.query_params.get("language"))
+            request.cart_language = parse_language(
+                request.query_params.get("language")
+            )
         except ValueError as exc:
             raise ValidationError({"language": exc.args[0]}) from exc
 
 
 def published_product(sku):
-    return get_object_or_404(Product.objects.select_related("category"), sku=sku, is_published=True)
+    return get_object_or_404(
+        Product.objects.select_related("category"),
+        sku=sku,
+        is_published=True,
+    )
 
 
 def empty_cart():
@@ -46,7 +53,6 @@ def empty_cart():
 
 
 def present_cart(cart, language):
-    cart.items.filter(qty__gt=1).update(qty=1)
     return cart_representation(cart, language)
 
 
@@ -54,8 +60,10 @@ class CartView(CartLanguageMixin, APIView):
     @extend_schema(tags=["cart"], parameters=[_LANGUAGE_PARAMETER])
     def get(self, request):
         cart = Cart.objects.filter(user=request.user).first()
+
         if cart is None:
             return Response(empty_cart())
+
         return Response(present_cart(cart, request.cart_language))
 
 
@@ -64,19 +72,30 @@ class CartItemCreateView(CartLanguageMixin, APIView):
     def post(self, request):
         serializer = AddCartItemSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+
         product = published_product(serializer.validated_data["sku"])
+
         with transaction.atomic():
-            cart, _created = Cart.objects.select_for_update().get_or_create(user=request.user)
+            cart, _created = Cart.objects.select_for_update().get_or_create(
+                user=request.user
+            )
+
             item = (
                 CartItem.objects.select_for_update()
                 .filter(cart=cart, product=product)
                 .first()
             )
+
             if item is None:
-                CartItem.objects.create(cart=cart, product=product, qty=1)
+                CartItem.objects.create(
+                    cart=cart,
+                    product=product,
+                    qty=1,
+                )
             elif item.qty != 1:
                 item.qty = 1
                 item.save(update_fields=("qty",))
+
         return Response(present_cart(cart, request.cart_language))
 
 
@@ -85,28 +104,40 @@ class CartItemDetailView(CartLanguageMixin, APIView):
     def patch(self, request, sku):
         serializer = UpdateCartItemSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+
         qty = serializer.validated_data["qty"]
+
         with transaction.atomic():
-            cart = Cart.objects.select_for_update().filter(user=request.user).first()
+            cart = Cart.objects.select_for_update().filter(
+                user=request.user
+            ).first()
+
             item = _locked_item(cart, sku)
+
             if qty == 0:
                 item.delete()
             else:
-                item.qty = 1
+                item.qty = qty
                 item.save(update_fields=("qty",))
+
         return Response(present_cart(cart, request.cart_language))
 
     @extend_schema(tags=["cart"], parameters=[_LANGUAGE_PARAMETER])
     def delete(self, request, sku):
         with transaction.atomic():
-            cart = Cart.objects.select_for_update().filter(user=request.user).first()
+            cart = Cart.objects.select_for_update().filter(
+                user=request.user
+            ).first()
+
             _locked_item(cart, sku).delete()
+
         return Response(status=204)
 
 
 def _locked_item(cart, sku):
     if cart is None:
         raise Http404
+
     return get_object_or_404(
         CartItem.objects.select_for_update().select_related("product"),
         cart=cart,

@@ -1,4 +1,3 @@
-
 export const LANGUAGES = [
   { code: 'am', label: 'ARM' },
   { code: 'en', label: 'ENG' },
@@ -28,17 +27,23 @@ export const BABY_NAV_ITEMS = [
 
 export function knownLanguage(code) {
   const base = String(code || '').split('-')[0]
-  return LANGUAGES.some((language) => language.code === base) ? base : ''
+
+  return LANGUAGES.some((language) => language.code === base)
+    ? base
+    : ''
 }
 
 export function activeLanguageCode(resolved) {
   let stored = ''
+
   try {
     stored = localStorage.getItem('i18nextLng') || ''
   } catch {
     stored = ''
   }
+
   if (stored && !knownLanguage(stored)) return ''
+
   return knownLanguage(stored) || knownLanguage(resolved)
 }
 
