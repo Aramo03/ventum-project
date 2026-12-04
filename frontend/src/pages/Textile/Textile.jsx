@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ProductCard from '../../components/ProductCard/ProductCard.jsx';
@@ -17,6 +17,19 @@ import {
   filterTextileProducts,
 } from './textile';
 import './textile.css';
+import heroImage from '../../assets/product-details/photo-3.png';
+import storyImage from '../../assets/product-details/photo-2.png';
+import categoryImageOne from '../../assets/product-details/photo-main.png';
+import categoryImageTwo from '../../assets/product-details/photo-1.png';
+import categoryImageThree from '../../assets/product-details/photo-2.png';
+import categoryImageFour from '../../assets/product-details/photo-3.png';
+
+const TEXTILE_CATEGORY_IMAGES = [
+  categoryImageOne,
+  categoryImageTwo,
+  categoryImageThree,
+  categoryImageFour,
+];
 
 function useIsNarrow() {
   const [isNarrow, setIsNarrow] = useState(() =>
@@ -40,6 +53,8 @@ export default function Textile() {
   const [searchParams, setSearchParams] = useSearchParams();
   const isNarrow = useIsNarrow();
 
+  const collectionRef = useRef(null);
+  const requestRef = useRef(0);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
@@ -48,22 +63,38 @@ export default function Textile() {
   const currentCategory = searchParams.get('category') || '';
 
   const loadStorefront = useCallback(async () => {
+    const requestId = ++requestRef.current;
     setStatus('loading');
+    setCategories([]);
+    setProducts([]);
+
     try {
       const [catList, prodList] = await Promise.all([
         fetchTextileCategories(),
         fetchTextileProducts(),
       ]);
-      setCategories(catList.filter((cat) => !cat.store || cat.store === 'textile'));
+
+      if (requestId !== requestRef.current) return;
+
+      setCategories(
+        catList.filter((cat) => cat && (!cat.store || cat.store === 'textile')),
+      );
       setProducts(prodList);
       setStatus('ready');
     } catch {
-      setStatus('error');
+      if (requestId === requestRef.current) {
+        setCategories([]);
+        setProducts([]);
+        setStatus('error');
+      }
     }
   }, []);
 
   useEffect(() => {
     loadStorefront();
+    return () => {
+      requestRef.current += 1;
+    };
   }, [loadStorefront, i18n.language]);
 
   const handleSelectCategory = (slug) => {
@@ -84,7 +115,7 @@ export default function Textile() {
     } else {
       nextParams.delete('q');
     }
-    setSearchParams(nextParams);
+    setSearchParams(nextParams, { replace: true });
   };
 
   const handleResetFilters = () => {
@@ -92,6 +123,21 @@ export default function Textile() {
     nextParams.delete('q');
     nextParams.delete('category');
     setSearchParams(nextParams);
+  };
+
+  const handleExploreCollection = (event) => {
+    event.preventDefault();
+    const collection = collectionRef.current;
+    if (!collection) return;
+
+    const prefersReducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    collection.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    collection.focus({ preventScroll: true });
   };
 
   const filteredProducts = useMemo(
@@ -110,16 +156,20 @@ export default function Textile() {
 
   const categoryCards = useMemo(() => {
     if (categories.length > 0) {
-      return categories.map((cat) => ({
+      return categories.map((cat, index) => ({
         slug: cat.slug || String(cat.id),
-        name: cat.name || cat.slug,
-        image: cat.image || null,
+        name:
+          cat.name ||
+          t(`textile.categoryNames.${cat.slug}`, {
+            defaultValue: cat.slug,
+          }),
+        image: cat.image || TEXTILE_CATEGORY_IMAGES[index % TEXTILE_CATEGORY_IMAGES.length],
       }));
     }
-    return TEXTILE_VISUAL_CATEGORIES.map((item) => ({
+    return TEXTILE_VISUAL_CATEGORIES.map((item, index) => ({
       slug: item.slug,
       name: t(`textile.categoryNames.${item.slug}`, { defaultValue: item.fallbackName }),
-      image: null,
+      image: TEXTILE_CATEGORY_IMAGES[index % TEXTILE_CATEGORY_IMAGES.length],
     }));
   }, [categories, t]);
 
@@ -190,6 +240,33 @@ export default function Textile() {
     <main className="textile-page" data-store="textile">
       {/* 1. Seasonal editorial */}
       <section className="textile-editorial ds-reveal" aria-labelledby="textile-hero-title">
+        <div className="textile-editorial__inner">
+          <div className="textile-editorial__content">
+            <p className="textile-eyebrow">{t('textile.editorial.eyebrow')}</p>
+            <h1 id="textile-hero-title" className="textile-editorial__title">
+              {t('textile.editorial.title')}
+            </h1>
+            <p className="textile-editorial__lead">{t('textile.editorial.description')}</p>
+            <div className="textile-editorial__actions">
+              <a
+                href="#textile-collection"
+                className="textile-btn textile-btn--primary"
+                onClick={handleExploreCollection}
+              >
+                {t('textile.editorial.cta')}
+              </a>
+            </div>
+            <p className="textile-editorial__caption">{t('textile.editorial.caption')}</p>
+          </div>
+          <div className="textile-editorial__media">
+            <img
+              className="textile-editorial__photo"
+              src={heroImage}
+              alt=""
+              fetchPriority="high"
+            />
+          </div>
+        </div>
         {TEXTILE_HERO_FRAMES.length > 1 ? (
           <Slider label={t('textile.editorial.title')} visible={1} visibleNarrow={1}>
             {TEXTILE_HERO_FRAMES.map((frame, index) => renderHeroFrame(frame, index))}
@@ -242,6 +319,27 @@ export default function Textile() {
         </div>
 
         <div className="textile-category-grid">
+          {categoryCards.map((cat) => {
+            const isSelected = currentCategory === cat.slug;
+            return (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => handleSelectCategory(cat.slug)}
+                className={`textile-category-tile ${isSelected ? 'is-active' : ''}`}
+                aria-pressed={isSelected}
+              >
+                <div className="textile-category-tile__media">
+                  {cat.image ? (
+                    <img src={cat.image} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <div className="textile-media-placeholder" aria-hidden="true" />
+                  )}
+                </div>
+                <span className="textile-category-tile__label">{cat.name}</span>
+              </button>
+            );
+          })}
           <Slider label={t('textile.categories.heading')} visible={5} visibleNarrow={1}>
             {categoryCards.map((cat) => {
               const isSelected = currentCategory === cat.slug;
@@ -270,6 +368,25 @@ export default function Textile() {
 
       {/* 4. Brand story and care */}
       <section id="brand-story" className="textile-story ds-reveal" aria-labelledby="textile-story-title">
+        <div className="textile-story__inner">
+          <div className="textile-story__media">
+            <img
+              className="textile-story__photo"
+              src={storyImage}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div className="textile-story__content">
+            <p className="textile-eyebrow">{t('textile.story.eyebrow')}</p>
+            <h2 id="textile-story-title" className="textile-story__title">
+              {t('textile.story.title')}
+            </h2>
+            <p className="textile-story__text">{t('textile.story.body')}</p>
+            <p className="textile-story__care">{t('textile.story.care')}</p>
+          </div>
+        </div>
         {TEXTILE_STORY_FRAMES.length > 1 ? (
           <Slider label={t('textile.story.title')} visible={1} visibleNarrow={1}>
             {TEXTILE_STORY_FRAMES.map((frame, index) => renderStoryFrame(frame, index))}
@@ -284,6 +401,8 @@ export default function Textile() {
         id="textile-collection"
         className="textile-collection ds-reveal"
         aria-labelledby="textile-collection-title"
+        ref={collectionRef}
+        tabIndex="-1"
       >
         <div className="textile-collection__top">
           <div>
@@ -318,6 +437,8 @@ export default function Textile() {
             <button
               type="button"
               onClick={() => handleSelectCategory('')}
+              className={`textile-pill ${!currentCategory ? 'is-active' : ''}`}
+              aria-pressed={!currentCategory}
               className={`textile-pill ds-hit ${!currentCategory ? 'is-active' : ''}`}
             >
               {t('textile.filters.all')}
@@ -327,6 +448,8 @@ export default function Textile() {
                 key={cat.slug}
                 type="button"
                 onClick={() => handleSelectCategory(cat.slug)}
+                className={`textile-pill ${currentCategory === cat.slug ? 'is-active' : ''}`}
+                aria-pressed={currentCategory === cat.slug}
                 className={`textile-pill ds-hit ${currentCategory === cat.slug ? 'is-active' : ''}`}
               >
                 {cat.name}
@@ -347,6 +470,14 @@ export default function Textile() {
               placeholder={t('textile.filters.searchPlaceholder')}
             />
           </div>
+          <button
+            type="button"
+            className="textile-filter-reset"
+            onClick={handleResetFilters}
+            disabled={!currentCategory && !currentQuery}
+          >
+            {t('textile.collection.secondaryAction')}
+          </button>
         </div>
 
         <div key={filterSwapKey} className="ds-swap">

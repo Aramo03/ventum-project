@@ -51,7 +51,8 @@ export async function fetchTextileCategories() {
     params: { store: 'textile' },
   });
   const data = response.data;
-  return Array.isArray(data) ? data : data?.results || [];
+  if (Array.isArray(data)) return data;
+  return Array.isArray(data?.results) ? data.results : [];
 }
 
 export async function fetchTextileProducts() {
@@ -59,7 +60,11 @@ export async function fetchTextileProducts() {
     params: { store: 'textile' },
   });
   const data = response.data;
-  const items = Array.isArray(data) ? data : data?.results || [];
+  const items = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.results)
+      ? data.results
+      : [];
   return items.filter((item) => item?.store === 'textile');
 }
 
@@ -73,16 +78,21 @@ export function filterTextileProducts(products, { q = '', category = '' } = {}) 
     }
 
     if (normalizedCategory) {
-      const catSlug =
-        typeof product.category === 'string'
-          ? product.category.toLowerCase()
-          : (product.category?.slug || '').toLowerCase();
-      const catName =
-        typeof product.category === 'object'
-          ? (product.category?.name || '').toLowerCase()
-          : '';
+      const productCategory = product.category;
+      const categoryValues =
+        typeof productCategory === 'string' || typeof productCategory === 'number'
+          ? [String(productCategory)]
+          : [
+              productCategory?.slug,
+              productCategory?.name,
+              productCategory?.id,
+            ].filter((value) => value !== undefined && value !== null);
 
-      if (catSlug !== normalizedCategory && catName !== normalizedCategory) {
+      if (
+        !categoryValues.some(
+          (value) => String(value).toLowerCase() === normalizedCategory,
+        )
+      ) {
         return false;
       }
     }

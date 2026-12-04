@@ -19,7 +19,12 @@ import {
 import '../../design/controls.css'
 import './productCard.css'
 
-export default function ProductCard({ product, brand }) {
+export default function ProductCard({
+  product,
+  brand,
+  onQuickView,
+  quickViewLabel,
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
 
@@ -358,6 +363,15 @@ export default function ProductCard({ product, brand }) {
             <Link className="ds-btn product-card__details" to={detailsPath}>
               {t('productCard.details')}
             </Link>
+          ) : null}
+          {onQuickView ? (
+            <button
+              type="button"
+              className="product-card__quick-view"
+              onClick={() => onQuickView(product)}
+            >
+              {quickViewLabel || t('productCard.details')}
+            </button>
           ) : null}
         </div>
 
