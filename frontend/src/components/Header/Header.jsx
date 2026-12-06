@@ -394,6 +394,12 @@ export default function Header() {
     return {
       pathname: shopPath,
       search: next.toString(),
+      hash:
+        shopPath === '/textile'
+          ? '#textile-collection'
+          : shopPath === '/baby'
+            ? '#baby-collection'
+            : undefined,
     }
   }
 
@@ -499,8 +505,14 @@ export default function Header() {
                 !isGateway && !isBaby ? 'is-active' : ''
               }`}
             >
-              Ventum Textile
-              <span className="site-header__switch-dot" />
+              <img
+                src="/brand/ventum-textile.jpg"
+                alt=""
+                width="22"
+                height="22"
+                className="site-header__switch-mark site-header__switch-mark--textile"
+              />
+              <span>Ventum Textile</span>
             </Link>
 
             <Link
@@ -509,8 +521,14 @@ export default function Header() {
                 isBaby ? 'is-active' : ''
               }`}
             >
-              Ventum Baby
-              <span className="site-header__switch-dot" />
+              <img
+                src="/brand/ventum-baby.jpg"
+                alt=""
+                width="22"
+                height="22"
+                className="site-header__switch-mark site-header__switch-mark--baby"
+              />
+              <span>Ventum Baby</span>
             </Link>
           </div>
 
@@ -821,12 +839,14 @@ export default function Header() {
                   </Link>
                 ))}
 
-                <Link
-                  to={`${shopPath}#wholesale`}
-                  className="site-header__wholesale ds-hit"
-                >
-                  {t('wholesale')}
-                </Link>
+                {!isBaby && (
+                  <Link
+                    to={`${shopPath}#wholesale`}
+                    className="site-header__wholesale ds-hit"
+                  >
+                    {t('wholesale')}
+                  </Link>
+                )}
 
                 {isProductPage && (
                   <>
