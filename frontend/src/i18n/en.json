@@ -92,6 +92,8 @@
     "wholesaleHint": "A short request for wholesale.",
     "closeForm": "Close form",
     "rights": "All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
     "note": "Questions about delivery and wholesale.",
     "newsletterTitle": "Newsletter",
     "contactTitle": "Contact",
@@ -304,6 +306,7 @@
       "title": "Big love for the littlest people",
       "description": "Soft cotton for quiet naps, first mornings, and small hands.",
       "cta": "See the set",
+      "trust": "100% hypoallergenic cotton · Gentle on delicate skin",
       "mediaAlt": "Ventum Baby seasonal photograph",
       "caption": "First morning"
     },
@@ -356,17 +359,21 @@
       "philosophy": "Cloth that stays gentle on the skin, from the first wrap to the next nap.",
       "pillar1": "Cotton that breathes",
       "pillar2": "Quiet colours for the nursery",
-      "pillar3": "Room to grow"
+      "pillar3": "Room to grow",
+      "cta": "Read our story"
     },
     "care": {
       "eyebrow": "Parent care guide",
       "title": "How to care for the first set",
       "intro": "Short steps for washing, drying, and the next nap.",
+      "cta": "Read the guide",
+      "hide": "Hide the guide",
       "step1": "Wash it alone the first time, in mild water.",
       "step2": "Skip fabric softener.",
       "step3": "Dry it in the shade and fold it without ironing."
     },
     "collection": {
+      "eyebrow": "Parents' most loved",
       "heading": "The little collection",
       "count": "Items: {{count}}",
       "previewBasket": "In your preview bag: {{count}}",
