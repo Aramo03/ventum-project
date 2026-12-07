@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { api } from '../../api/client.js'
 import ProductCard from '../../components/ProductCard/ProductCard.jsx'
 import Slider from '../../components/Slider/Slider.jsx'
 import CatalogState from '../../components/CatalogState/CatalogState.jsx'
+import Wholesale from '../../components/Wholesale/Wholesale.jsx'
 import {
   addProductToCart,
   productImageSrc,
@@ -329,12 +329,6 @@ export default function Baby() {
   const [quickViewProduct, setQuickViewProduct] = useState(null)
   const [quickViewStatus, setQuickViewStatus] = useState('')
   const [quickViewBusy, setQuickViewBusy] = useState(false)
-  const catSliderRef = useRef(null)
-  const prodSliderRef = useRef(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-  const [swapKey, setSwapKey] = useState(0)
-  const [cartStatusBySku, setCartStatusBySku] = useState({})
 
   const activeCategory = searchParams.get('category') || ''
   const activeQuery = searchParams.get('q') || ''
@@ -352,8 +346,6 @@ export default function Baby() {
     const requestId = ++requestRef.current
     const translate = i18n.getFixedT(language)
     setIsRefreshing(true)
-    setLoading(true)
-    setError(false)
 
     try {
       const data = await fetchBabyCatalog()
@@ -374,13 +366,9 @@ export default function Baby() {
         setCategories(createBabyFallbackCategories(translate))
         setProducts(createBabyFallbackProducts(translate))
         setUsingFallback(true)
-        setError(true)
       }
     } finally {
-      if (requestId === requestRef.current) {
-        setIsRefreshing(false)
-        setLoading(false)
-      }
+      if (requestId === requestRef.current) setIsRefreshing(false)
     }
   }, [i18n, language])
 
@@ -421,23 +409,11 @@ export default function Baby() {
     [],
   )
 
-  function slideTrack(ref, dir) {
-    const el = ref.current
-    if (!el) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const step = Math.max(240, Math.round(el.clientWidth * 0.75))
-    el.scrollBy({
-      left: dir * step,
-      behavior: reduced ? 'auto' : 'smooth',
-    })
-  }
-
   function writeCategory(slug) {
     const next = new URLSearchParams(searchParams)
     if (!slug || slug === activeCategory) next.delete('category')
     else next.set('category', slug)
     setSearchParams(next)
-    setSwapKey((k) => k + 1)
     scrollToId('baby-collection')
   }
 
@@ -446,27 +422,10 @@ export default function Baby() {
     next.delete('category')
     next.delete('q')
     setSearchParams(next)
-    setSwapKey((k) => k + 1)
   }
 
   function scrollToCollection() {
     scrollToId('baby-collection')
-  }
-
-  async function handleAddToCart(product) {
-    const sku = product.sku
-    setCartStatusBySku((prev) => ({ ...prev, [sku]: 'loading' }))
-    try {
-      await api.post('/api/cart/items/', { sku, qty: 1 })
-      setCartStatusBySku((prev) => ({ ...prev, [sku]: 'added' }))
-    } catch (err) {
-      const status = err?.response?.status ?? err?.status
-      if (status === 401) {
-        setCartStatusBySku((prev) => ({ ...prev, [sku]: 'auth' }))
-      } else {
-        setCartStatusBySku((prev) => ({ ...prev, [sku]: 'idle' }))
-      }
-    }
   }
 
   const hasFilters = Boolean(activeCategory || activeQuery)
@@ -562,27 +521,8 @@ export default function Baby() {
               <h2 className="baby-section-title">{t('baby.categories.heading')}</h2>
               <p className="baby-section-subtitle">{t('baby.categories.subheading')}</p>
             </div>
-            <div className="baby-slider-nav">
-              <button
-                type="button"
-                className="baby-slider-btn ds-hit"
-                aria-label={t('baby.slider.prev', { defaultValue: 'Previous' })}
-                onClick={() => slideTrack(catSliderRef, -1)}
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                className="baby-slider-btn ds-hit"
-                aria-label={t('baby.slider.next', { defaultValue: 'Next' })}
-                onClick={() => slideTrack(catSliderRef, 1)}
-              >
-                ›
-              </button>
-            </div>
           </div>
           <div className="baby-category-grid">
-          <div ref={catSliderRef} className="baby-slider-track baby-category-grid">
           <Slider
             className="baby-category-slider"
             label={t('baby.categories.heading')}
@@ -611,7 +551,6 @@ export default function Baby() {
               </button>
             ))}
           </Slider>
-          </div>
           </div>
         </div>
       </section>
@@ -666,73 +605,12 @@ export default function Baby() {
                   {t('baby.collection.resetFilters')}
                 </button>
               )}
-              {!loading && !error && filteredProducts.length > 0 && (
-                <div className="baby-slider-nav">
-                  <button
-                    type="button"
-                    className="baby-slider-btn ds-hit"
-                    aria-label={t('baby.slider.prev', { defaultValue: 'Previous' })}
-                    onClick={() => slideTrack(prodSliderRef, -1)}
-                  >
-                    ‹
-                  </button>
-                  <button
-                    type="button"
-                    className="baby-slider-btn ds-hit"
-                    aria-label={t('baby.slider.next', { defaultValue: 'Next' })}
-                    onClick={() => slideTrack(prodSliderRef, 1)}
-                  >
-                    ›
-                  </button>
-                </div>
-              )}
             </div>
           </div>
 
           {filteredProducts.length === 0 ? (
             <CatalogState state="empty" brand={STORE_KEY} onReset={clearFilters} />
           ) : (
-            <>
-            <div
-              key={swapKey}
-              ref={prodSliderRef}
-              className="baby-slider-track baby-product-grid ds-swap"
-            >
-              {filteredProducts.map((product) => {
-                const st = cartStatusBySku[product.sku] || 'idle'
-                return (
-                  <div key={product.sku} className="baby-product-slide">
-                    <ProductCard product={product} brand={STORE_KEY} />
-                    <div className="baby-card-cart">
-                      <button
-                        type="button"
-                        className="baby-btn baby-btn--primary ds-hit"
-                        disabled={st === 'loading'}
-                        onClick={() => handleAddToCart(product)}
-                      >
-                        {st === 'loading'
-                          ? t('baby.cart.adding', { defaultValue: 'Adding...' })
-                          : st === 'added'
-                            ? t('baby.cart.addedLabel', { defaultValue: 'Added' })
-                            : t('baby.cart.add', { defaultValue: 'Add to cart' })}
-                      </button>
-                      {st === 'added' && (
-                        <p className="baby-card-notice baby-card-notice--ok" role="status">
-                          {t('baby.cart.success', { defaultValue: 'Added to cart.' })}
-                        </p>
-                      )}
-                      {st === 'auth' && (
-                        <p className="baby-card-notice baby-card-notice--warn" role="alert">
-                          {t('baby.cart.signInRequired', {
-                            defaultValue: 'Sign in is required.',
-                          })}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
             <Slider
               key={`${activeCategory}|${activeQuery}`}
               className="baby-product-slider"
@@ -766,7 +644,6 @@ export default function Baby() {
                 )
               ))}
             </Slider>
-            </>
           )}
 
           <div className="baby-collection__footer">

@@ -8,9 +8,7 @@ import Slider from '../../components/Slider/Slider.jsx';
 import {
   STORE_KEY,
   TEXTILE_FEATURED_LIMIT,
-  TEXTILE_HERO_FRAMES,
   TEXTILE_HIGHLIGHTS,
-  TEXTILE_STORY_FRAMES,
   TEXTILE_VISUAL_CATEGORIES,
   fetchTextileCategories,
   fetchTextileProducts,
@@ -175,67 +173,6 @@ export default function Textile() {
 
   const filterSwapKey = `${currentCategory}|${currentQuery}|${status}`;
 
-  const renderHeroFrame = (frame, index) => (
-    <div key={frame.id} className="textile-editorial__inner">
-      <div className="textile-editorial__content">
-        <p className="textile-eyebrow">{t(frame.eyebrowKey)}</p>
-        {index === 0 ? (
-          <h1 id="textile-hero-title" className="textile-editorial__title">
-            {t(frame.titleKey)}
-          </h1>
-        ) : (
-          <h2 className="textile-editorial__title">{t(frame.titleKey)}</h2>
-        )}
-        <p className="textile-editorial__lead">{t(frame.descriptionKey)}</p>
-        <div className="textile-editorial__actions">
-          <a href="#textile-collection" className="textile-btn textile-btn--primary ds-hit">
-            {t(frame.ctaKey)}
-          </a>
-        </div>
-        <p className="textile-editorial__caption">{t(frame.captionKey)}</p>
-      </div>
-      <div className="textile-editorial__media">
-        {frame.image ? (
-          <img
-            src={frame.image}
-            alt={t(frame.titleKey)}
-            className="textile-editorial__photo"
-          />
-        ) : (
-          <div className="textile-editorial__photo-placeholder" aria-hidden="true" />
-        )}
-      </div>
-    </div>
-  );
-
-  const renderStoryFrame = (frame, index) => (
-    <div key={frame.id} className="textile-story__inner">
-      <div className="textile-story__media">
-        {frame.image ? (
-          <img
-            src={frame.image}
-            alt={t(frame.titleKey)}
-            className="textile-story__photo"
-          />
-        ) : (
-          <div className="textile-story__photo-placeholder" aria-hidden="true" />
-        )}
-      </div>
-      <div className="textile-story__content">
-        <p className="textile-eyebrow">{t(frame.eyebrowKey)}</p>
-        {index === 0 ? (
-          <h2 id="textile-story-title" className="textile-story__title">
-            {t(frame.titleKey)}
-          </h2>
-        ) : (
-          <h3 className="textile-story__title">{t(frame.titleKey)}</h3>
-        )}
-        <p className="textile-story__text">{t(frame.bodyKey)}</p>
-        <p className="textile-story__care">{t(frame.careKey)}</p>
-      </div>
-    </div>
-  );
-
   return (
     <main className="textile-page" data-store="textile">
       {/* 1. Seasonal editorial */}
@@ -250,7 +187,7 @@ export default function Textile() {
             <div className="textile-editorial__actions">
               <a
                 href="#textile-collection"
-                className="textile-btn textile-btn--primary"
+                className="textile-btn textile-btn--primary ds-hit"
                 onClick={handleExploreCollection}
               >
                 {t('textile.editorial.cta')}
@@ -267,13 +204,6 @@ export default function Textile() {
             />
           </div>
         </div>
-        {TEXTILE_HERO_FRAMES.length > 1 ? (
-          <Slider label={t('textile.editorial.title')} visible={1} visibleNarrow={1}>
-            {TEXTILE_HERO_FRAMES.map((frame, index) => renderHeroFrame(frame, index))}
-          </Slider>
-        ) : (
-          renderHeroFrame(TEXTILE_HERO_FRAMES[0], 0)
-        )}
       </section>
 
       {/* 2. Shopping assurances */}
@@ -326,7 +256,7 @@ export default function Textile() {
                 key={cat.slug}
                 type="button"
                 onClick={() => handleSelectCategory(cat.slug)}
-                className={`textile-category-tile ${isSelected ? 'is-active' : ''}`}
+                className={`textile-category-tile ds-hit ${isSelected ? 'is-active' : ''}`}
                 aria-pressed={isSelected}
               >
                 <div className="textile-category-tile__media">
@@ -340,29 +270,6 @@ export default function Textile() {
               </button>
             );
           })}
-          <Slider label={t('textile.categories.heading')} visible={5} visibleNarrow={1}>
-            {categoryCards.map((cat) => {
-              const isSelected = currentCategory === cat.slug;
-              return (
-                <button
-                  key={cat.slug}
-                  type="button"
-                  onClick={() => handleSelectCategory(cat.slug)}
-                  className={`textile-category-tile ds-hit ${isSelected ? 'is-active' : ''}`}
-                  aria-pressed={isSelected}
-                >
-                  <div className="textile-category-tile__media">
-                    {cat.image ? (
-                      <img src={cat.image} alt={cat.name} />
-                    ) : (
-                      <div className="textile-media-blank" aria-hidden="true" />
-                    )}
-                  </div>
-                  <span className="textile-category-tile__label">{cat.name}</span>
-                </button>
-              );
-            })}
-          </Slider>
         </div>
       </section>
 
@@ -387,13 +294,6 @@ export default function Textile() {
             <p className="textile-story__care">{t('textile.story.care')}</p>
           </div>
         </div>
-        {TEXTILE_STORY_FRAMES.length > 1 ? (
-          <Slider label={t('textile.story.title')} visible={1} visibleNarrow={1}>
-            {TEXTILE_STORY_FRAMES.map((frame, index) => renderStoryFrame(frame, index))}
-          </Slider>
-        ) : (
-          renderStoryFrame(TEXTILE_STORY_FRAMES[0], 0)
-        )}
       </section>
 
       {/* 5. Shoppable product collection */}
