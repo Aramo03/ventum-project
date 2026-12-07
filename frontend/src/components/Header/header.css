@@ -149,43 +149,65 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
 
-  padding: 5px 15px;
-  border-radius: 25px;
+  min-height: 30px;
+  padding: 3px 12px 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
 
   color: #292d28;
   text-decoration: none;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 
   transition:
     background-color var(--ds-duration-base, 200ms)
-    var(--ds-ease-standard, ease),
-    color var(--ds-duration-base, 200ms)
-    var(--ds-ease-standard, ease);
+      var(--ds-ease-standard, ease),
+    color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease),
+    border-color var(--ds-duration-base, 200ms) var(--ds-ease-standard, ease);
+}
+
+.site-header__switch-item.ds-hit:hover,
+.site-header__switch-item.ds-hit:active {
+  transform: none;
 }
 
 .site-header__switch-item:hover {
   color: var(--header-accent);
+  background: color-mix(in srgb, var(--header-accent) 8%, white);
 }
 
 .site-header__switch-item.is-active {
   background: var(--header-accent);
+  border-color: var(--header-accent);
   color: #fff;
 }
 
-.site-header__switch-dot {
-  display: none;
+.site-header__switch-item.is-active:hover {
+  color: #fff;
+  background: color-mix(in srgb, var(--header-accent) 88%, #1c261f);
 }
 
-.site-header__switch-item.is-active .site-header__switch-dot {
+.site-header__switch-mark {
   display: block;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  object-fit: cover;
+  border: 1px solid rgba(31, 42, 34, 0.14);
+  background: #fff;
+}
+
+.site-header__switch-mark--textile {
+  border-radius: 6px;
+  object-position: center;
+}
+
+.site-header__switch-mark--baby {
+  border-radius: 999px;
+  object-position: center 58%;
 }
 
 .site-header__tagline {
@@ -861,7 +883,7 @@
   }
 
   .site-header__switch-item {
-    padding: 6px 12px;
+    padding: 3px 10px 3px 3px;
     font-size: 11px;
   }
 
@@ -955,8 +977,15 @@
   }
 
   .site-header__switch-item {
-    padding: 6px 13px;
-    font-size: 10px;
+    gap: 6px;
+    padding: 2px 10px 2px 3px;
+    font-size: 11px;
+  }
+
+  .site-header__switch-mark {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
   }
 
   /* MAIN HEADER */

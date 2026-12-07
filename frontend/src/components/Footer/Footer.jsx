@@ -26,6 +26,7 @@ export default function Footer({ shop, t, children }) {
   const [isFocused, setIsFocused] = useState(false);
 
   const translate = typeof t === "function" ? t : i18nTranslate;
+  const year = new Date().getFullYear();
 
   async function handleNewsletterSubmit(event) {
     event.preventDefault();
@@ -85,21 +86,27 @@ export default function Footer({ shop, t, children }) {
       <div className="vt-footer__inner">
         {variant === "gateway" && (
           <div className="vt-footer__legal" aria-label="Legal">
-            <span className="vt-footer__copyright">
-              © 2026 Ventum Textile. All rights reserved.
-            </span>
-            <span className="vt-footer__sep" aria-hidden="true">
-              ·
-            </span>
-            <a href="#privacy-policy" className="vt-footer__legal-link ds-hit">
-              Privacy Policy
-            </a>
-            <span className="vt-footer__sep" aria-hidden="true">
-              ·
-            </span>
-            <a href="#terms-of-service" className="vt-footer__legal-link ds-hit">
-              Terms of Service
-            </a>
+            <div className="vt-footer__legal-copy">
+              <span className="vt-footer__copyright">
+                © {year} {brandName}. {translate("footer.rights")}
+              </span>
+              <span className="vt-footer__legal-pair">
+                <span className="vt-footer__sep" aria-hidden="true">
+                  ·
+                </span>
+                <a href="#privacy-policy" className="vt-footer__legal-link ds-hit">
+                  {translate("footer.privacy")}
+                </a>
+              </span>
+              <span className="vt-footer__legal-pair">
+                <span className="vt-footer__sep" aria-hidden="true">
+                  ·
+                </span>
+                <a href="#terms-of-service" className="vt-footer__legal-link ds-hit">
+                  {translate("footer.terms")}
+                </a>
+              </span>
+            </div>
           </div>
         )}
 
@@ -193,24 +200,30 @@ export default function Footer({ shop, t, children }) {
             <hr className="vt-footer__divider" />
 
             <div className="vt-footer__legal" aria-label="Legal">
-              <span className="vt-footer__copyright">
-                © 2026 Ventum Textile. All rights reserved.
-              </span>
-              <span className="vt-footer__sep" aria-hidden="true">
-                ·
-              </span>
-              <a href="#privacy-policy" className="vt-footer__legal-link ds-hit">
-                Privacy Policy
-              </a>
-              <span className="vt-footer__sep" aria-hidden="true">
-                ·
-              </span>
-              <a href="#terms-of-service" className="vt-footer__legal-link ds-hit">
-                Terms of Service
-              </a>
-              <div className="vt-footer__cards" aria-label="Visa, Mastercard">
-                <span className="vt-footer__mark">Visa</span>
-                <span className="vt-footer__mark">Mastercard</span>
+              <div className="vt-footer__legal-copy">
+                <span className="vt-footer__copyright">
+                  © {year} {brandName}. {translate("footer.rights")}
+                </span>
+                <span className="vt-footer__legal-pair">
+                  <span className="vt-footer__sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <a href="#privacy-policy" className="vt-footer__legal-link ds-hit">
+                    {translate("footer.privacy")}
+                  </a>
+                </span>
+                <span className="vt-footer__legal-pair">
+                  <span className="vt-footer__sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <a href="#terms-of-service" className="vt-footer__legal-link ds-hit">
+                    {translate("footer.terms")}
+                  </a>
+                </span>
+              </div>
+              <div className="vt-footer__cards" aria-label={translate("footer.payments")}>
+                <span className="vt-footer__mark vt-footer__mark--visa">Visa</span>
+                <span className="vt-footer__mark vt-footer__mark--mastercard">Mastercard</span>
               </div>
             </div>
           </div>

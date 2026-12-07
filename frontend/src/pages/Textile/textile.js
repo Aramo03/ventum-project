@@ -33,18 +33,39 @@ export const TEXTILE_HIGHLIGHTS = [
   { key: 'assurance3', icon: '◇' },
 ];
 
-export const TEXTILE_VISUAL_CATEGORIES = [
-  { slug: 'bed-linen', fallbackName: 'Bed Linen' },
-  { slug: 'natural-fabrics', fallbackName: 'Natural Fabrics' },
-  { slug: 'bath-towels', fallbackName: 'Bath Towels' },
-  { slug: 'duvet-covers', fallbackName: 'Duvet Covers' },
-  { slug: 'drapery-curtains', fallbackName: 'Drapery & Curtains' },
-  { slug: 'table-linen', fallbackName: 'Table Linen' },
-  { slug: 'fabrics-craft', fallbackName: 'Fabrics & Craft' },
-  { slug: 'home-blankets', fallbackName: 'Home Blankets' },
-  { slug: 'sleep-pillows', fallbackName: 'Sleep Pillows' },
-  { slug: 'mattress-protectors', fallbackName: 'Mattress Protectors' },
+export const TEXTILE_SECTIONS = [
+  { slug: 'textile-home', labelKey: 'nav.bedLinen', fallbackName: 'Bed linen' },
+  { slug: 'textile-fabrics', labelKey: 'nav.fabrics', fallbackName: 'Fabrics' },
+  { slug: 'textile-towels', labelKey: 'nav.towels', fallbackName: 'Towels' },
+  { slug: 'textile-hotel', labelKey: 'nav.hotel', fallbackName: 'Hotel textiles' },
+  { slug: 'textile-curtains', labelKey: 'nav.curtains', fallbackName: 'Curtains' },
+  { slug: 'textile-tablecloths', labelKey: 'nav.tablecloths', fallbackName: 'Tablecloths' },
+  { slug: 'textile-sewing', labelKey: 'nav.sewingSupplies', fallbackName: 'Sewing supplies' },
+  { slug: 'textile-blankets', labelKey: 'nav.blankets', fallbackName: 'Blankets' },
+  { slug: 'textile-pillows', labelKey: 'nav.pillows', fallbackName: 'Pillows' },
+  { slug: 'textile-mattresses', labelKey: 'nav.mattresses', fallbackName: 'Mattresses' },
 ];
+
+export const TEXTILE_VISUAL_CATEGORIES = TEXTILE_SECTIONS;
+
+const TEXTILE_CATEGORY_ALIASES = {
+  'bed-linen': 'textile-home',
+  'natural-fabrics': 'textile-fabrics',
+  'bath-towels': 'textile-towels',
+  'duvet-covers': 'textile-blankets',
+  'drapery-curtains': 'textile-curtains',
+  'table-linen': 'textile-tablecloths',
+  'fabrics-craft': 'textile-sewing',
+  'home-blankets': 'textile-blankets',
+  'sleep-pillows': 'textile-pillows',
+  'mattress-protectors': 'textile-mattresses',
+};
+
+export function canonicalTextileCategory(value) {
+  const slug = String(value || '').trim().toLowerCase();
+  if (!slug) return '';
+  return TEXTILE_CATEGORY_ALIASES[slug] || slug;
+}
 
 export async function fetchTextileCategories() {
   const response = await api.get('/api/catalog/categories/', {
@@ -70,7 +91,7 @@ export async function fetchTextileProducts() {
 
 export function filterTextileProducts(products, { q = '', category = '' } = {}) {
   const normalizedQuery = q.trim().toLowerCase();
-  const normalizedCategory = category.trim().toLowerCase();
+  const normalizedCategory = canonicalTextileCategory(category);
 
   return products.filter((product) => {
     if (!product || product.store !== 'textile') {
@@ -81,16 +102,16 @@ export function filterTextileProducts(products, { q = '', category = '' } = {}) 
       const productCategory = product.category;
       const categoryValues =
         typeof productCategory === 'string' || typeof productCategory === 'number'
-          ? [String(productCategory)]
+          ? [canonicalTextileCategory(productCategory)]
           : [
-              productCategory?.slug,
+              canonicalTextileCategory(productCategory?.slug),
               productCategory?.name,
               productCategory?.id,
-            ].filter((value) => value !== undefined && value !== null);
+            ].filter((value) => value !== undefined && value !== null && value !== '');
 
       if (
         !categoryValues.some(
-          (value) => String(value).toLowerCase() === normalizedCategory,
+          (value) => String(value).trim().toLowerCase() === normalizedCategory,
         )
       ) {
         return false;
