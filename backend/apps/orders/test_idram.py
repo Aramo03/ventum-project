@@ -117,6 +117,49 @@ class CheckoutAndIdramTests(TestCase):
         self.assertEqual(order.status, Order.STATUS_PENDING)
         self.assertIsNone(order.paid_at)
 
+    def test_cash_checkout_does_not_open_card_payment_for_pickup(self):
+        self._put_product_in_cart()
+
+        response = self.client.post(
+            "/api/checkout/?language=en",
+            {"payment": "card", "fulfillment": "pickup"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["payment"], "cash")
+        self.assertNotIn("payment_url", response.data)
+        self.assertNotIn("fields", response.data)
+        order = Order.objects.get(bill_no=response.data["bill_no"])
+        self.assertEqual(order.status, Order.STATUS_PENDING)
+        self.assertIsNone(order.paid_at)
+
+    def test_unsupported_payment_returns_400_and_keeps_cart(self):
+        cart = self._put_product_in_cart()
+
+        response = self.client.post(
+            "/api/checkout/?language=en",
+            {"payment": "crypto", "fulfillment": "yerevan"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Order.objects.filter(user=self.user).exists())
+        self.assertEqual(cart.items.count(), 1)
+
+    def test_unsupported_language_returns_400_and_keeps_cart(self):
+        cart = self._put_product_in_cart()
+
+        response = self.client.post(
+            "/api/checkout/?language=fr",
+            {"payment": "card", "fulfillment": "yerevan"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Order.objects.filter(user=self.user).exists())
+        self.assertEqual(cart.items.count(), 1)
+
     def test_card_number_in_checkout_payload_is_ignored(self):
         self.product.price = Decimal("1250.00")
         self.product.save(update_fields=("price",))

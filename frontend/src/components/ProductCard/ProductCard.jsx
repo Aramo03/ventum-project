@@ -106,7 +106,7 @@ export default function ProductCard({
   }
 
   // Add product to cart
-  async function handleAddToCart() {
+  async function handleAddToCart(paymentChoice) {
     if (
       pendingRef.current ||
       locked ||
@@ -115,6 +115,16 @@ export default function ProductCard({
 
     pendingRef.current = true
     setPending('add')
+    let previousPaymentChoice = null
+
+    if (paymentChoice === 'card' || paymentChoice === 'cash') {
+      try {
+        previousPaymentChoice = sessionStorage.getItem(CART_PAYMENT_KEY)
+        sessionStorage.setItem(CART_PAYMENT_KEY, paymentChoice)
+      } catch {
+        previousPaymentChoice = null
+      }
+    }
 
     try {
       await addProductToCart(product.sku)
@@ -122,6 +132,17 @@ export default function ProductCard({
       setQuantity(1)
       showNote('ok', 'productCard.added')
     } catch (error) {
+      if (paymentChoice === 'card' || paymentChoice === 'cash') {
+        try {
+          if (previousPaymentChoice) {
+            sessionStorage.setItem(CART_PAYMENT_KEY, previousPaymentChoice)
+          } else {
+            sessionStorage.removeItem(CART_PAYMENT_KEY)
+          }
+        } catch {
+          // Cart selection is only a convenience; never block adding the item.
+        }
+      }
       if (error.response?.status === 401) {
         navigate('/account', {
           state: { from: `/product/${encodeURIComponent(product.sku)}` },
@@ -322,7 +343,7 @@ export default function ProductCard({
                 type="button"
                 className="ds-btn ds-btn--card"
                 disabled={locked || pending !== null}
-                onClick={handleAddToCart}
+                onClick={() => handleAddToCart('card')}
               >
                 {pending === 'add' ? t('productCard.adding') : t('productCard.card')}
               </button>
@@ -330,7 +351,7 @@ export default function ProductCard({
                 type="button"
                 className="ds-btn ds-btn--cash"
                 disabled={locked || pending !== null}
-                onClick={handleAddToCart}
+                onClick={() => handleAddToCart('cash')}
               >
                 {pending === 'add' ? t('productCard.adding') : t('productCard.cash')}
               </button>
