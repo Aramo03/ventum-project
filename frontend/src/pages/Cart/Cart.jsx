@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +18,7 @@ import '../../design/controls.css'
 import './cart.css'
 
 const TOKEN_KEY = 'ventum_access_token'
+const CART_PAYMENT_KEY = 'ventum_checkout_payment'
 
 const EMPTY_CART = {
   items: [],
@@ -86,6 +87,15 @@ function getStoreLabel(store, t) {
   return store || ''
 }
 
+function getInitialPaymentChoice() {
+  try {
+    const choice = sessionStorage.getItem(CART_PAYMENT_KEY)
+    return choice === 'cash' || choice === 'card' ? choice : 'card'
+  } catch {
+    return 'card'
+  }
+}
+
 export default function Cart() {
   const { t, i18n } = useTranslation()
   const location = useLocation()
@@ -95,12 +105,14 @@ export default function Cart() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatingSku, setUpdatingSku] = useState(null)
+  const [removingSku, setRemovingSku] = useState(null)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [images, setImages] = useState({})
+  const removeAnimationResolve = useRef(null)
 
   const [form, setForm] = useState(INITIAL_FORM)
   const [delivery, setDelivery] = useState('yerevan')
-  const [payment, setPayment] = useState('card')
+  const [payment, setPayment] = useState(getInitialPaymentChoice)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [orderNotice, setOrderNotice] = useState('')
 
@@ -108,8 +120,29 @@ export default function Cart() {
     localStorage.getItem(TOKEN_KEY)
   )
 
+  const hasContactDetails = [form.firstName, form.lastName, form.phone]
+    .every((value) => value.trim())
+  const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
+  const hasDeliveryDetails = delivery === 'pickup' || [
+    form.address,
+    form.city,
+    form.postalCode,
+  ].every((value) => value.trim())
+  const isCheckoutDetailsComplete = hasContactDetails
+    && hasValidEmail
+    && hasDeliveryDetails
+  const isCheckoutEligible = isCheckoutDetailsComplete && acceptedTerms
+
   const paymentReturn =
     new URLSearchParams(location.search).get('success') === '1'
+
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(CART_PAYMENT_KEY)
+    } catch {
+      // The selected payment method still works in local component state.
+    }
+  }, [])
 
   const loadCart = useCallback(async () => {
     if (!localStorage.getItem(TOKEN_KEY)) {
@@ -185,10 +218,22 @@ export default function Cart() {
   }
 
   const updateQuantity = async (sku, qty) => {
-  if (!Number.isInteger(qty) || qty < 1) return
+    if (!Number.isInteger(qty) || qty < 1) return
 
-  const previousCart = cart
+    try {
+      setUpdatingSku(sku)
+      setError('')
 
+      await updateCartItem(sku, qty)
+      await loadCart()
+    } catch (requestError) {
+      if (requestError.response?.status === 401) {
+        navigate('/account', { state: { from: '/cart' } })
+      } else {
+        setError(t('cartPage.updateError'))
+      }
+    } finally {
+      setUpdatingSku(null)
   setError('')
   setUpdatingSku(sku)
 
@@ -219,19 +264,7 @@ export default function Cart() {
       ),
       total: total.toFixed(2),
     }
-  })
-
-  try {
-    await updateCartItem(sku, qty)
-    await loadCart()
-  } catch (error) {
-    setCart(previousCart)
-    setError(t('cartPage.updateError'))
-    console.error('Cart quantity update failed:', error)
-  } finally {
-    setUpdatingSku(null)
   }
-}
 
   const removeItem = async (sku) => {
     try {
@@ -239,6 +272,14 @@ export default function Cart() {
       setError('')
 
       await deleteCartItem(sku)
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await new Promise((resolve) => {
+          removeAnimationResolve.current = resolve
+          setRemovingSku(sku)
+        })
+      }
+
       await loadCart()
     } catch (requestError) {
       if (requestError.response?.status === 401) {
@@ -247,13 +288,15 @@ export default function Cart() {
         setError(t('cartPage.removeError'))
       }
     } finally {
+      removeAnimationResolve.current = null
+      setRemovingSku(null)
       setUpdatingSku(null)
     }
   }
 
   const handleCheckout = async (event) => {
     event?.preventDefault?.()
-    if (!cart.items.length || checkoutLoading || !acceptedTerms) return
+    if (!cart.items.length || checkoutLoading || !isCheckoutEligible) return
 
     try {
       setCheckoutLoading(true)
@@ -417,7 +460,7 @@ export default function Cart() {
               type="button"
               className="vt-button ds-hit"
               onClick={handleCheckout}
-              disabled={!cart.items.length || checkoutLoading || !acceptedTerms}
+              disabled={!cart.items.length || checkoutLoading || !isCheckoutEligible}
             >
               {checkoutLoading
                 ? t('cartPage.processing')
@@ -476,8 +519,17 @@ export default function Cart() {
 
                   return (
                     <div
-                      className="checkout-product__row ds-swap"
-                      key={sku}
+                      className={`checkout-product__row ds-swap${removingSku === sku ? ' cart-row--removing' : ''}`}
+                      key={`${sku}-${quantity}`}
+                      onAnimationEnd={(event) => {
+                        if (
+                          event.target === event.currentTarget &&
+                          event.animationName === 'cart-row-remove' &&
+                          removingSku === sku
+                        ) {
+                          removeAnimationResolve.current?.()
+                        }
+                      }}
                     >
                       <div>
                         <strong>
@@ -564,6 +616,8 @@ export default function Cart() {
                     {t('cartPage.firstName')}
                     <input
                       name="firstName"
+                      autoComplete="given-name"
+                      required
                       value={form.firstName}
                       onChange={handleChange}
                     />
@@ -573,6 +627,8 @@ export default function Cart() {
                     {t('cartPage.lastName')}
                     <input
                       name="lastName"
+                      autoComplete="family-name"
+                      required
                       value={form.lastName}
                       onChange={handleChange}
                     />
@@ -583,6 +639,8 @@ export default function Cart() {
                     <input
                       name="phone"
                       type="tel"
+                      autoComplete="tel"
+                      required
                       value={form.phone}
                       onChange={handleChange}
                     />
@@ -593,6 +651,8 @@ export default function Cart() {
                     <input
                       name="email"
                       type="email"
+                      autoComplete="email"
+                      required
                       value={form.email}
                       onChange={handleChange}
                     />
@@ -675,6 +735,8 @@ export default function Cart() {
                         {t('cartPage.address')}
                         <input
                           name="address"
+                          autoComplete="street-address"
+                          required
                           value={form.address}
                           onChange={handleChange}
                         />
@@ -694,6 +756,8 @@ export default function Cart() {
                         {t('cartPage.city')}
                         <input
                           name="city"
+                          autoComplete="address-level2"
+                          required
                           value={form.city}
                           onChange={handleChange}
                         />
@@ -703,6 +767,8 @@ export default function Cart() {
                         {t('cartPage.postalCode')}
                         <input
                           name="postalCode"
+                          autoComplete="postal-code"
+                          required
                           value={form.postalCode}
                           onChange={handleChange}
                         />
@@ -785,7 +851,11 @@ export default function Cart() {
                   </label>
                 </div>
 
-                <p className="checkout-callout">{t('cartPage.secure')}</p>
+                <p className="checkout-callout">
+                  {payment === 'card'
+                    ? t('cartPage.cardRedirectHint')
+                    : t('cartPage.cashDescription')}
+                </p>
 
                 <div className="checkout-payment-logos">
                   <span className="ds-pay ds-pay--visa">
@@ -854,22 +924,32 @@ export default function Cart() {
                 </strong>
               </div>
 
+              {!isCheckoutDetailsComplete && (
+                <p className="checkout-summary__secure ds-result" role="status">
+                  {t('cartPage.fillRequiredFields')}
+                </p>
+              )}
+
+              {isCheckoutDetailsComplete && !acceptedTerms && (
+                <p className="checkout-summary__secure ds-result" role="status">
+                  {t('cartPage.acceptTermsHint')}
+                </p>
+              )}
+
               <label className="checkout-consent">
                 <input
                   type="checkbox"
                   checked={acceptedTerms}
-                  onChange={(event) =>
-                    setAcceptedTerms(event.target.checked)
-                  }
+                  required
+                  onChange={(event) => setAcceptedTerms(event.target.checked)}
                 />
-
                 <span>{t('cartPage.terms')}</span>
               </label>
 
               <button
                 type="submit"
                 className="checkout-submit ds-hit"
-                disabled={!cart.items.length || checkoutLoading || !acceptedTerms}
+                disabled={!cart.items.length || checkoutLoading || !isCheckoutEligible}
               >
                 {checkoutLoading
                   ? t('cartPage.processing')
