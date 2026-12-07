@@ -92,6 +92,8 @@
     "wholesaleHint": "A short request for wholesale.",
     "closeForm": "Close form",
     "rights": "All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
     "note": "Questions about delivery and wholesale.",
     "newsletterTitle": "Newsletter",
     "contactTitle": "Contact",
@@ -208,6 +210,8 @@
     "categoryNames": {
       "bed-linen": "Bed Linen",
       "natural-fabrics": "Natural Fabrics",
+      "textile-fabrics": "Fabrics",
+      "textile-home": "Home Textiles",
       "bath-towels": "Bath Towels",
       "duvet-covers": "Duvet Covers",
       "drapery-curtains": "Drapery & Curtains",
@@ -269,7 +273,6 @@
     "error": "Failed to load products. Please try again.",
     "empty": "No products found",
     "emptyText": "Try selecting a different category.",
-    "categories": "Categories",
     "products": "Our Products",
     "addToCart": "Add to cart",
     "cartAdding": "Adding...",
@@ -303,6 +306,7 @@
       "title": "Big love for the littlest people",
       "description": "Soft cotton for quiet naps, first mornings, and small hands.",
       "cta": "See the set",
+      "trust": "100% hypoallergenic cotton · Gentle on delicate skin",
       "mediaAlt": "Ventum Baby seasonal photograph",
       "caption": "First morning"
     },
@@ -315,9 +319,39 @@
       "washText": "It keeps its softness for the next nap."
     },
     "categories": {
+      "label": "Categories",
       "heading": "Little sections",
       "subheading": "Choose a section to filter the set",
-      "all": "The whole set"
+      "all": "The whole set",
+      "items": {
+        "clothing": "Clothing",
+        "bedding": "Bedding sets",
+        "nursery": "Nursery",
+        "essentials": "Essentials"
+      }
+    },
+    "quickView": "Quick view",
+    "quickViewClose": "Close quick view",
+    "fallbackProducts": {
+      "previewNotice": "A curated preview is available while live products load or if the catalog is unavailable.",
+      "addedToPreview": "Added to preview bag",
+      "addedNotice": "Added to your on-page preview bag. Checkout is unavailable until the live catalog reconnects.",
+      "firstOutfit": {
+        "name": "Soft cotton first outfit",
+        "description": "A gentle bodysuit and bonnet for a comfortable first few days."
+      },
+      "cribLinen": {
+        "name": "Baby crib linen set",
+        "description": "Natural fabric and a quiet shade for a softer night's sleep."
+      },
+      "stroller": {
+        "name": "Lightweight city stroller",
+        "description": "A comfortable ride with an easy-fold frame for everyday journeys."
+      },
+      "highChair": {
+        "name": "Wooden feeding chair",
+        "description": "A sturdy wooden seat for your little one's first meals."
+      }
     },
     "story": {
       "eyebrow": "Brand story",
@@ -325,19 +359,24 @@
       "philosophy": "Cloth that stays gentle on the skin, from the first wrap to the next nap.",
       "pillar1": "Cotton that breathes",
       "pillar2": "Quiet colours for the nursery",
-      "pillar3": "Room to grow"
+      "pillar3": "Room to grow",
+      "cta": "Read our story"
     },
     "care": {
       "eyebrow": "Parent care guide",
       "title": "How to care for the first set",
       "intro": "Short steps for washing, drying, and the next nap.",
+      "cta": "Read the guide",
+      "hide": "Hide the guide",
       "step1": "Wash it alone the first time, in mild water.",
       "step2": "Skip fabric softener.",
       "step3": "Dry it in the shade and fold it without ironing."
     },
     "collection": {
+      "eyebrow": "Parents' most loved",
       "heading": "The little collection",
       "count": "Items: {{count}}",
+      "previewBasket": "In your preview bag: {{count}}",
       "categoryLabel": "Section",
       "searchLabel": "Search",
       "resetFilters": "Clear filters",
@@ -353,6 +392,7 @@
     "close": "Close request form",
     "formTitle": "Send a wholesale inquiry",
     "name": "Name",
+    "company": "Company",
     "phone": "Phone",
     "email": "Email",
     "message": "Tell us about your business",
@@ -360,7 +400,8 @@
     "submitting": "Sending...",
     "success": "Thank you. Our team will be in touch.",
     "error": "Could not send your inquiry. Please try again.",
-    "required": "Please complete all fields."
+    "required": "Please complete all fields.",
+    "invalidEmail": "Please enter a valid email address."
   },
   "account": {
     "title": "My account",

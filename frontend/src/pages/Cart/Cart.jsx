@@ -234,6 +234,35 @@ export default function Cart() {
       }
     } finally {
       setUpdatingSku(null)
+  setError('')
+  setUpdatingSku(sku)
+
+  setCart((current) => {
+    const items = current.items.map((item) => {
+      if (item.sku !== sku) return item
+
+      const price = Number(item.price ?? 0)
+
+      return {
+        ...item,
+        qty,
+        line_total: (price * qty).toFixed(2),
+      }
+    })
+
+    const total = items.reduce(
+      (sum, item) => sum + Number(item.line_total ?? 0),
+      0,
+    )
+
+    return {
+      ...current,
+      items,
+      count: items.reduce(
+        (sum, item) => sum + Number(item.qty ?? 0),
+        0,
+      ),
+      total: total.toFixed(2),
     }
   }
 
