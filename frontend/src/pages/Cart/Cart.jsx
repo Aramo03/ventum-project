@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { mediaUrl } from '../../api/client.js'
 import {
+  CART_UPDATED_EVENT,
   checkout as startCheckout,
   deleteCartItem,
   fetchCartItemImage,
@@ -141,6 +142,8 @@ export default function Cart() {
 
   useEffect(() => {
     loadCart()
+    window.addEventListener(CART_UPDATED_EVENT, loadCart)
+    return () => window.removeEventListener(CART_UPDATED_EVENT, loadCart)
   }, [loadCart])
 
   useEffect(() => {

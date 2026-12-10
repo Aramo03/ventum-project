@@ -98,6 +98,7 @@ class CheckoutAndIdramTests(TestCase):
         order = Order.objects.get(bill_no=response.data["bill_no"])
         self.assertEqual(order.amount, Decimal("1250.00"))
         self.assertEqual(order.status, Order.STATUS_PENDING)
+        self.assertEqual(order.payment, Order.PAYMENT_CARD)
         self.assertIsNone(order.paid_at)
 
     def test_cash_checkout_without_pickup_returns_pending_bill(self):
@@ -115,6 +116,7 @@ class CheckoutAndIdramTests(TestCase):
         self.assertNotIn("payment_url", response.data)
         order = Order.objects.get(bill_no=response.data["bill_no"])
         self.assertEqual(order.status, Order.STATUS_PENDING)
+        self.assertEqual(order.payment, Order.PAYMENT_CASH)
         self.assertIsNone(order.paid_at)
 
     def test_card_number_in_checkout_payload_is_ignored(self):

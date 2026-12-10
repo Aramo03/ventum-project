@@ -56,3 +56,46 @@ export function safeReturnPath(from) {
   if (!from.startsWith('/') || from.startsWith('//')) return ''
   return from
 }
+
+export function formatAccountAmount(amount, currency) {
+  const value = Number(amount)
+  const safe = Number.isFinite(value) ? Math.round(value) : 0
+  return `${safe.toLocaleString('en-US')} ${currency}`
+}
+
+function accountLocale(language) {
+  if (language === 'am') return 'hy-AM'
+  if (language === 'ru') return 'ru-RU'
+  return 'en-GB'
+}
+
+export function formatOrderDate(value, language) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+
+  return new Intl.DateTimeFormat(accountLocale(language), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(date)
+}
+
+export function formatOrderDateTime(value, language) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+
+  return new Intl.DateTimeFormat(accountLocale(language), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+}
+
+export function orderItemCount(order) {
+  if (!Array.isArray(order?.items)) return null
+  return order.items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0)
+}

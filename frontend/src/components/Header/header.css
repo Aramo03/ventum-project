@@ -368,6 +368,39 @@
   text-align: center;
 }
 
+.site-header__search-label {
+  padding: 10px 14px 2px;
+  margin: 0;
+  color: #8c9088;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.site-header__search-category {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid #eeeeea;
+  background: #fff;
+
+  color: var(--header-text);
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.site-header__search-category:hover,
+.site-header__search-category.is-active {
+  background: #f7f8f4;
+}
+
 .site-header__search-product {
   width: 100%;
   min-width: 0;
@@ -394,7 +427,8 @@
   border-bottom: none;
 }
 
-.site-header__search-product:hover {
+.site-header__search-product:hover,
+.site-header__search-product.is-active {
   background: #f7f8f4;
 }
 

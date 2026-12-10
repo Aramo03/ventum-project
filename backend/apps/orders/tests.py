@@ -5,6 +5,9 @@ from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.cart.models import Cart, CartItem
+from apps.catalog.models import Category, Product
+
 from .models import Order, OrderLine
 
 User = get_user_model()
@@ -127,3 +130,112 @@ class OrderListAndDetailApiTests(APITestCase):
         own_resp = self.client.get(own_url)
         self.assertEqual(own_resp.status_code, status.HTTP_200_OK)
         self.assertEqual(own_resp.data["bill_no"], "BILL-OWN-200")
+
+
+class OrderCashCheckoutApiTests(APITestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            email="cash-checkout@example.com",
+            password="StrongPassword123!",
+        )
+        category = Category.objects.create(slug="cash-checkout", store="textile")
+        self.checked_out = Product.objects.create(
+            category=category,
+            price=Decimal("32900.00"),
+            sku="TEXTILE-HOME-001",
+            is_published=True,
+        )
+        self.kept = Product.objects.create(
+            category=category,
+            price=Decimal("5000.00"),
+            sku="TEXTILE-KEEP-001",
+            is_published=True,
+        )
+        cart = Cart.objects.create(user=self.user)
+        CartItem.objects.create(cart=cart, product=self.checked_out, qty=2)
+        CartItem.objects.create(cart=cart, product=self.kept, qty=1)
+        self.cash_order = Order.objects.create(
+            user=self.user,
+            bill_no="VNT-CASH",
+            status="pending",
+            payment="cash",
+            amount=Decimal("32900.00"),
+            email=self.user.email,
+            name="Cash Buyer",
+        )
+        OrderLine.objects.create(
+            order=self.cash_order,
+            sku="TEXTILE-HOME-001",
+            name="Bed linen",
+            qty=1,
+            price=Decimal("32900.00"),
+            line_total=Decimal("32900.00"),
+        )
+        self.card_order = Order.objects.create(
+            user=self.user,
+            bill_no="VNT-CARD",
+            status="paid",
+            payment="card",
+            amount=Decimal("5000.00"),
+            email=self.user.email,
+            name="Cash Buyer",
+        )
+        OrderLine.objects.create(
+            order=self.card_order,
+            sku="TEXTILE-KEEP-001",
+            name="Kept item",
+            qty=1,
+            price=Decimal("5000.00"),
+            line_total=Decimal("5000.00"),
+        )
+        token = RefreshToken.for_user(self.user).access_token
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+    def test_cash_checkout_deletes_matching_cart_lines_and_keeps_the_rest(self):
+        url = reverse("orders:order-cash-checkout", kwargs={"bill_no": "VNT-CASH"})
+
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["removed"], ["TEXTILE-HOME-001"])
+        self.assertEqual(response.data["cart"]["count"], 1)
+        self.assertEqual(
+            [item["sku"] for item in response.data["cart"]["items"]],
+            ["TEXTILE-KEEP-001"],
+        )
+        self.assertFalse(
+            CartItem.objects.filter(cart__user=self.user, product=self.checked_out).exists()
+        )
+        self.assertTrue(
+            CartItem.objects.filter(cart__user=self.user, product=self.kept).exists()
+        )
+
+        again = self.client.get("/api/cart/")
+        self.assertEqual(again.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [item["sku"] for item in again.data["items"]],
+            ["TEXTILE-KEEP-001"],
+        )
+
+        self.cash_order.refresh_from_db()
+        self.assertIsNotNone(self.cash_order.cash_checked_at)
+        listed = self.client.get(reverse("orders:order-list"))
+        self.assertEqual(listed.status_code, status.HTTP_200_OK)
+        rows = listed.data["results"] if isinstance(listed.data, dict) else listed.data
+        bills = [row["bill_no"] for row in rows]
+        self.assertNotIn("VNT-CASH", bills)
+        self.assertIn("VNT-CARD", bills)
+
+        hidden = self.client.get(reverse("orders:order-detail", kwargs={"bill_no": "VNT-CASH"}))
+        self.assertEqual(hidden.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_card_checkout_does_not_change_the_cart(self):
+        url = reverse("orders:order-cash-checkout", kwargs={"bill_no": "VNT-CARD"})
+
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(CartItem.objects.filter(cart__user=self.user).count(), 2)
+        self.card_order.refresh_from_db()
+        self.assertIsNone(self.card_order.cash_checked_at)
