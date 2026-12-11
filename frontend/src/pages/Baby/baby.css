@@ -347,7 +347,7 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  color: #7f9178;
+  color: #7d9a68;
 }
 
 .baby-hero > :not(.baby-motifs),
@@ -360,10 +360,19 @@
 
 .baby-motif {
   position: absolute;
-  width: 26px;
-  height: 26px;
+  width: 14px;
+  height: 14px;
+  opacity: 0.2;
+  transform: rotate(var(--motif-turn, 0deg));
+}
+
+.baby-motif:nth-child(odd) {
+  color: #c4a56a;
+  opacity: 0.18;
+}
+
+.baby-motif:nth-child(3n) {
   opacity: 0.22;
-  transform: rotate(var(--motif-turn, 0deg)) scale(var(--motif-scale, 1));
 }
 
 .baby-motif svg {
@@ -372,49 +381,82 @@
   height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.35;
+  stroke-width: 1.25;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.baby-motif--star svg,
-.baby-motif--moon svg {
-  fill: currentColor;
-  stroke: none;
-}
-
-.baby-motif--band {
-  top: 16px;
+.baby-motif--band,
+.baby-motif--band2 {
+  top: 6px;
   left: var(--motif-x);
 }
 
-.baby-motif--left {
-  left: 18px;
+.baby-motif--floor,
+.baby-motif--floor2 {
+  bottom: 6px;
+  left: var(--motif-x);
+}
+
+.baby-motif--left,
+.baby-motif--left2 {
+  left: 3px;
   top: var(--motif-y);
 }
 
-.baby-motif--right {
-  right: 18px;
+.baby-motif--right,
+.baby-motif--right2 {
+  right: 3px;
   top: var(--motif-y);
 }
 
-@media (max-width: 1023px) {
+.baby-motif--band2,
+.baby-motif--floor2,
+.baby-motif--left2,
+.baby-motif--right2 {
+  display: none;
+}
+
+@media (min-width: 1024px) {
   .baby-motif {
-    width: 14px;
-    height: 14px;
-    opacity: 0.2;
+    width: 20px;
+    height: 20px;
   }
 
   .baby-motif--band {
     top: 8px;
   }
 
+  .baby-motif--band2 {
+    display: block;
+    top: 34px;
+  }
+
+  .baby-motif--floor {
+    bottom: 8px;
+  }
+
+  .baby-motif--floor2 {
+    display: block;
+    bottom: 34px;
+  }
+
   .baby-motif--left {
-    left: 3px;
+    left: 14px;
+  }
+
+  .baby-motif--left2 {
+    display: block;
+    left: 40px;
   }
 
   .baby-motif--right {
-    right: 3px;
+    right: 14px;
+  }
+
+  .baby-motif--right2 {
+    display: block;
+    right: 40px;
   }
 }
 

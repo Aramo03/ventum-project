@@ -128,6 +128,8 @@
     "cash": "Cash",
     "visa": "Visa",
     "mastercard": "Mastercard",
+    "available": "Available",
+    "unavailable": "Unavailable",
     "sizes": "Size",
     "details": "View details",
     "inCart": "In the cart",

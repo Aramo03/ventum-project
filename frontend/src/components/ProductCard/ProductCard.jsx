@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import {
   addProductToCart,
   formatProductPrice,
+  productAvailable,
   productExtras,
   productImageSrc,
 } from './productCard'
@@ -36,6 +37,7 @@ export default function ProductCard({
   const [note, setNote] = useState(null)
 
   const extras = productExtras(product)
+  const available = productAvailable(product)
   const sizeKey = extras.sizes.map((item) => item.id).join('|')
 
   const [selectedSize, setSelectedSize] = useState('')
@@ -205,6 +207,17 @@ export default function ProductCard({
             aria-hidden="true"
           />
         )}
+
+        <span
+          className={
+            available
+              ? 'product-card__status product-card__status--available'
+              : 'product-card__status product-card__status--unavailable'
+          }
+        >
+          <span className="product-card__status-dot" aria-hidden="true" />
+          {available ? t('productCard.available') : t('productCard.unavailable')}
+        </span>
 
         {extras.discount && (
           <span className="ds-badge ds-badge--discount product-card__discount">

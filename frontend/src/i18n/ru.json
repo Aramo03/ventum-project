@@ -128,6 +128,8 @@
     "cash": "Наличные",
     "visa": "Visa",
     "mastercard": "Mastercard",
+    "available": "В наличии",
+    "unavailable": "Нет в наличии",
     "sizes": "Размер",
     "details": "Подробнее",
     "inCart": "В корзине",

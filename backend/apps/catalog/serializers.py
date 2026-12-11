@@ -65,7 +65,7 @@ class ProductListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ("sku", "store", "price", "name", "category", "image")
+        fields = ("sku", "store", "price", "name", "category", "image", "is_published")
 
     @extend_schema_field(serializers.CharField())
     def get_name(self, product):

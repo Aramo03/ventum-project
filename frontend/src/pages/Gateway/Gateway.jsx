@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client.js'
 import { STORE_LINKS } from './gateway.js'
+import Motifs from '../../design/Motifs.jsx'
 import '../../design/controls.css'
 import './gateway.css'
 
@@ -56,6 +57,7 @@ function StoryPanel({ store, t }) {
       data-brand={story.kind}
       aria-labelledby={`gateway-${story.kind}-title`}
     >
+      <Motifs theme={story.kind} layout="panel" />
       <Link
         className="gateway-panel__cover"
         to={store.to}

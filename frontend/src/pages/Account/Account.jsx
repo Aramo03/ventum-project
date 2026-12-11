@@ -5,6 +5,7 @@ import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import CashReceipt from '../../components/CashReceipt/CashReceipt.jsx'
 import { isCashOrder } from '../../components/CashReceipt/cashReceipt.js'
 import { confirmCashOrderCheckout } from '../Cart/cart.js'
+import Motifs from '../../design/Motifs.jsx'
 import {
   fetchCurrentUser,
   fetchOrderDetails,
@@ -307,6 +308,7 @@ function AccountScreen() {
 
   return (
     <main className="account-page">
+      <Motifs layout="spread" />
       <section
         className={user ? 'account-session' : 'account-shell'}
         aria-labelledby="account-title"

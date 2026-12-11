@@ -15,6 +15,7 @@ import {
   updateCartItem,
 } from './cart.js'
 
+import Motifs from '../../design/Motifs.jsx'
 import '../../design/controls.css'
 import './cart.css'
 
@@ -328,6 +329,7 @@ export default function Cart() {
 
   return (
     <main className="cart-page">
+      <Motifs layout="field" />
       <header className="cart-page__header">
         <div className="cart-page__breadcrumbs">
           <Link className="ds-hit" to="/">{t('cartPage.crumbHome')}</Link>
