@@ -1,14 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
+import { LANGUAGES } from '../../components/Header/header.js'
+import CashReceipt from '../../components/CashReceipt/CashReceipt.jsx'
+import { isCashOrder } from '../../components/CashReceipt/cashReceipt.js'
+import { confirmCashOrderCheckout } from '../Cart/cart.js'
+import Motifs from '../../design/Motifs.jsx'
 import {
   fetchCurrentUser,
+  cancelOrder,
+  changePassword,
+  fetchOrderDetails,
+  fetchOrders,
   loginWithEmail,
   loginWithGoogle,
   logout,
   registerWithEmail,
   safeReturnPath,
+  updateProfile,
 } from './account.js'
 import './account.css'
 
@@ -21,6 +31,7 @@ const CODE_KEYS = {
   google_unavailable: 'account.googleUnavailable',
   google_invalid: 'account.googleInvalid',
   google_email_unverified: 'account.googleEmailUnverified',
+  current_password_invalid: 'account.currentPasswordInvalid',
 }
 
 function GoogleMark() {
@@ -32,6 +43,59 @@ function GoogleMark() {
       <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.163 6.656 3.58 9 3.58z" />
     </svg>
   )
+}
+
+function displayName(user) {
+  return [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim()
+}
+
+function initials(user) {
+  const name = displayName(user)
+  if (name) {
+    return name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase()
+  }
+  const email = String(user?.email || '').trim()
+  return (email[0] || 'V').toUpperCase()
+}
+
+function money(value) {
+  const number = Number(value)
+  if (!Number.isFinite(number)) return '0.00'
+  return number.toFixed(2)
+}
+
+function formatWhen(value, language) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(language || 'en', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)
+}
+
+function formatDay(value, language) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(language || 'en', { dateStyle: 'long' }).format(date)
+}
+
+function orderStatusLabel(status, t) {
+  if (status === 'paid') return t('account.orderPaid')
+  if (status === 'cancelled') return t('account.orderCancelled')
+  return t('account.orderPending')
+}
+
+function orderStatusClass(status) {
+  if (status === 'paid') return 'account-badge account-badge--paid'
+  if (status === 'cancelled') return 'account-badge account-badge--cancelled'
+  return 'account-badge'
 }
 
 function messageFor(error, t, fallbackKey) {
@@ -50,7 +114,7 @@ function messageFor(error, t, fallbackKey) {
 }
 
 function AccountScreen() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const [user, setUser] = useState(null)
@@ -66,6 +130,117 @@ function AccountScreen() {
   const [formError, setFormError] = useState('')
   const slotRef = useRef(null)
   const [slotWidth, setSlotWidth] = useState(0)
+  const [orders, setOrders] = useState([])
+  const [ordersLoading, setOrdersLoading] = useState(false)
+  const [ordersError, setOrdersError] = useState(false)
+  const [selectedOrder, setSelectedOrder] = useState(null)
+  const [orderDetails, setOrderDetails] = useState(null)
+  const [orderLoading, setOrderLoading] = useState(false)
+  const [orderError, setOrderError] = useState(false)
+  const [cancelArmed, setCancelArmed] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState(false)
+  const [receiptOrder, setReceiptOrder] = useState(null)
+  const [cashChecks, setCashChecks] = useState({})
+  const [confirmingBill, setConfirmingBill] = useState('')
+  const orderRowRefs = useRef(new Map())
+  const orderRequestId = useRef(0)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const [ordersReady, setOrdersReady] = useState(false)
+  const [openSetting, setOpenSetting] = useState('')
+  const [profileFirst, setProfileFirst] = useState('')
+  const [profileLast, setProfileLast] = useState('')
+  const [profileSaving, setProfileSaving] = useState(false)
+  const [profileNotice, setProfileNotice] = useState('')
+  const [profileNoticeError, setProfileNoticeError] = useState(false)
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [nextPassword, setNextPassword] = useState('')
+  const [nextPasswordConfirm, setNextPasswordConfirm] = useState('')
+  const [passwordSaving, setPasswordSaving] = useState(false)
+  const [passwordNotice, setPasswordNotice] = useState('')
+  const [passwordNoticeError, setPasswordNoticeError] = useState(false)
+  const [newsletterSaving, setNewsletterSaving] = useState(false)
+  const [newsletterNotice, setNewsletterNotice] = useState('')
+  const [newsletterNoticeError, setNewsletterNoticeError] = useState(false)
+
+  const loadOrders = useCallback(async () => {
+    setOrdersLoading(true)
+    setOrdersError(false)
+    try {
+      const data = await fetchOrders()
+      const list = Array.isArray(data) ? data : (data?.results ?? data?.orders ?? [])
+      setOrders(Array.isArray(list) ? list : [])
+    } catch (error) {
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      } else {
+        setOrdersError(true)
+      }
+    } finally {
+      setOrdersLoading(false)
+      setOrdersReady(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    setProfileFirst(user?.first_name || '')
+    setProfileLast(user?.last_name || '')
+  }, [user])
+
+  useEffect(() => {
+    if (!user) {
+      setOrders([])
+      setOrdersReady(false)
+      setHistoryOpen(false)
+      setOpenSetting('')
+      return
+    }
+    loadOrders()
+  }, [user, loadOrders])
+
+  const openOrder = useCallback(async (billNo) => {
+    const requestId = ++orderRequestId.current
+    setSelectedOrder(billNo)
+    setOrderDetails(null)
+    setOrderError(false)
+    setCancelArmed(false)
+    setCancelError(false)
+    setOrderLoading(true)
+    try {
+      const details = await fetchOrderDetails(billNo)
+      if (requestId === orderRequestId.current) setOrderDetails(details)
+    } catch (error) {
+      if (requestId !== orderRequestId.current) return
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      } else {
+        setOrderError(true)
+      }
+    } finally {
+      if (requestId === orderRequestId.current) setOrderLoading(false)
+    }
+  }, [])
+
+  const closeOrder = useCallback(() => {
+    const billNo = selectedOrder
+    orderRequestId.current += 1
+    setSelectedOrder(null)
+    setOrderDetails(null)
+    setCancelArmed(false)
+    setCancelError(false)
+    if (billNo) requestAnimationFrame(() => orderRowRefs.current.get(billNo)?.focus())
+  }, [selectedOrder])
+
+  useEffect(() => {
+    if (!selectedOrder) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeOrder()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedOrder, closeOrder])
 
   useEffect(() => {
     let active = true
@@ -151,14 +326,379 @@ function AccountScreen() {
     }
   }
 
+  async function handleCancel(billNo) {
+    setCancelling(true)
+    setCancelError(false)
+    try {
+      const updated = await cancelOrder(billNo)
+      setOrderDetails(updated)
+      setOrders((current) => current.map((order) => (
+        order.bill_no === billNo ? { ...order, status: updated.status } : order
+      )))
+      setCancelArmed(false)
+      if (receiptOrder?.bill_no === billNo) setReceiptOrder(null)
+    } catch (error) {
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      } else {
+        setCancelError(true)
+      }
+    } finally {
+      setCancelling(false)
+    }
+  }
+
+  async function confirmCash(order) {
+    if (!isCashOrder(order) || cashChecks[order.bill_no]?.checkedAt || confirmingBill) return
+    setConfirmingBill(order.bill_no)
+    try {
+      const result = await confirmCashOrderCheckout(order.bill_no)
+      if (!isCashOrder(result)) return
+      setOrders((current) => current.filter((item) => item.bill_no !== order.bill_no))
+      if (selectedOrder === order.bill_no) {
+        orderRequestId.current += 1
+        setSelectedOrder(null)
+        setOrderDetails(null)
+        setCancelArmed(false)
+        setCancelError(false)
+      }
+      setReceiptOrder(null)
+    } catch (error) {
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      }
+    } finally {
+      setConfirmingBill('')
+    }
+  }
+
   function handleLogout() {
     logout()
     setUser(null)
     setFormError('')
+    setSelectedOrder(null)
+    setReceiptOrder(null)
+    setCashChecks({})
+    setConfirmingBill('')
+    setCancelArmed(false)
+    setCancelError(false)
+    setHistoryOpen(false)
+    setOpenSetting('')
+    setOrders([])
+    setOrdersReady(false)
   }
+
+  function toggleHistory() {
+    if (historyOpen) {
+      closeOrder()
+      setHistoryOpen(false)
+      return
+    }
+    setHistoryOpen(true)
+  }
+
+  function toggleSetting(id) {
+    setOpenSetting((current) => (current === id ? '' : id))
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault()
+    setProfileSaving(true)
+    setProfileNotice('')
+    setProfileNoticeError(false)
+    try {
+      const updated = await updateProfile({
+        first_name: profileFirst.trim(),
+        last_name: profileLast.trim(),
+      })
+      setUser((current) => ({ ...current, ...updated }))
+      setProfileNotice(t('account.detailsSaved'))
+    } catch (error) {
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      } else {
+        setProfileNotice(messageFor(error, t, 'account.detailsError'))
+        setProfileNoticeError(true)
+      }
+    } finally {
+      setProfileSaving(false)
+    }
+  }
+
+  async function savePassword(event) {
+    event.preventDefault()
+    setPasswordSaving(true)
+    setPasswordNotice('')
+    setPasswordNoticeError(false)
+    try {
+      const updated = await changePassword({
+        current_password: currentPassword,
+        password: nextPassword,
+        password_confirm: nextPasswordConfirm,
+      })
+      setUser((current) => ({ ...current, ...updated }))
+      setCurrentPassword('')
+      setNextPassword('')
+      setNextPasswordConfirm('')
+      setPasswordNotice(t('account.passwordSaved'))
+    } catch (error) {
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      } else {
+        setPasswordNotice(messageFor(error, t, 'account.passwordError'))
+        setPasswordNoticeError(true)
+      }
+    } finally {
+      setPasswordSaving(false)
+    }
+  }
+
+  async function toggleNewsletter() {
+    const next = !user?.newsletter
+    setNewsletterSaving(true)
+    setNewsletterNotice('')
+    setNewsletterNoticeError(false)
+    try {
+      const updated = await updateProfile({ newsletter: next })
+      setUser((current) => ({ ...current, ...updated }))
+      setNewsletterNotice(t(next ? 'account.newsletterOnSaved' : 'account.newsletterOffSaved'))
+    } catch (error) {
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      } else {
+        setNewsletterNotice(t('account.newsletterError'))
+        setNewsletterNoticeError(true)
+      }
+    } finally {
+      setNewsletterSaving(false)
+    }
+  }
+
+  async function selectAccountLanguage(code) {
+    const current = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0]
+    if (current === code) return
+    await i18n.changeLanguage(code)
+  }
+
+  const fullName = displayName(user)
+  const paidOrders = orders.filter((order) => order.status === 'paid')
+  const pendingCount = orders.filter((order) => order.status === 'pending').length
+  const paidTotal = paidOrders.reduce((sum, order) => sum + (Number(order.amount) || 0), 0)
+  const signedIn = !checkingSession && !loadError && Boolean(user)
+  const language = i18n.resolvedLanguage || i18n.language
 
   return (
     <main className="account-page">
+      <Motifs layout="spread" />
+      {signedIn && (
+        <div className="account-board">
+          <header className="account-hero">
+            <div className="account-identity">
+              <span className="account-avatar" aria-hidden="true">{initials(user)}</span>
+              <div className="account-identity-copy">
+                <p className="vt-eyebrow">{t('account.signedInAs')}</p>
+                <h1 id="account-title">{fullName || t('account.title')}</h1>
+                <p className="account-lead">{t('account.profileLead')}</p>
+              </div>
+            </div>
+            <button className="vt-button vt-button--ghost ds-hit" onClick={handleLogout} type="button">
+              {t('account.logout')}
+            </button>
+          </header>
+
+          <dl className="account-facts">
+            <div>
+              <dt>{t('account.email')}</dt>
+              <dd>{user.email}</dd>
+            </div>
+            {fullName && (
+              <div>
+                <dt>{t('account.name')}</dt>
+                <dd>{fullName}</dd>
+              </div>
+            )}
+          </dl>
+
+          <section className="account-order-summary ds-swap" aria-label={t('account.ordersTitle')}>
+            <div><span>{t('account.orderAll')}</span><strong>{orders.length}</strong></div>
+            <div><span>{t('account.orderPending')}</span><strong>{pendingCount}</strong></div>
+            <div><span>{t('account.orderPaid')}</span><strong>{paidOrders.length}</strong></div>
+            <div><span>{t('account.paidSum')}</span><strong>{money(paidTotal)} {t('checkout.currency')}</strong></div>
+          </section>
+
+          <section className="account-orders" aria-labelledby="account-orders-title">
+            <div className="account-orders-head">
+              <h2 id="account-orders-title">{t('account.ordersTitle')}</h2>
+            </div>
+
+            {ordersLoading && (
+              <div className="account-order-skeleton ds-skeleton" role="status" aria-label={t('account.ordersLoading')}>
+                <span /><span /><span />
+              </div>
+            )}
+            {ordersError && (
+              <div className="account-orders-message ds-result" role="alert">
+                <p>{t('account.ordersError')}</p>
+                <button className="vt-button ds-hit" onClick={loadOrders} type="button">{t('account.retry')}</button>
+              </div>
+            )}
+            {!ordersLoading && !ordersError && orders.length === 0 && (
+              <div className="account-orders-message ds-result">
+                <p>{t('account.ordersEmpty')}</p>
+                <div className="account-empty-links">
+                  <Link className="vt-button ds-hit" to="/textile">{t('nav.textile')}</Link>
+                  <Link className="vt-button vt-button--ghost ds-hit" to="/baby">{t('nav.baby')}</Link>
+                </div>
+              </div>
+            )}
+
+            {!ordersLoading && !ordersError && orders.length > 0 && (
+              <div className={selectedOrder ? 'account-order-layout has-detail' : 'account-order-layout'}>
+                <ul className="account-order-list ds-swap">
+                  {orders.map((order) => {
+                    const placed = formatWhen(order.created_at, language)
+                    const itemCount = Array.isArray(order.items) ? order.items.length : 0
+                    const isOpen = selectedOrder === order.bill_no
+                    return (
+                      <li key={order.bill_no}>
+                        <button
+                          className={isOpen ? 'account-order-row ds-hit is-open' : 'account-order-row ds-hit'}
+                          aria-expanded={isOpen}
+                          aria-label={t('account.orderOpen', { bill: order.bill_no })}
+                          ref={(node) => node ? orderRowRefs.current.set(order.bill_no, node) : orderRowRefs.current.delete(order.bill_no)}
+                          onClick={() => openOrder(order.bill_no)}
+                          type="button"
+                        >
+                          <span>
+                            <strong>{order.bill_no}</strong>
+                            <small className={orderStatusClass(order.status)}>
+                              {orderStatusLabel(order.status, t)}
+                            </small>
+                            {isCashOrder(order) && <small>{t('productCard.cash')}</small>}
+                            {placed && <small>{t('account.placed', { date: placed })}</small>}
+                            {itemCount > 0 && <small>{t('account.itemCount', { count: itemCount })}</small>}
+                          </span>
+                          <span className="account-order-amount">{money(order.amount)} {t('checkout.currency')}</span>
+                          <span aria-hidden="true">→</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+
+                {selectedOrder && (
+                  <div className="account-order-detail-stick">
+                  <section className="account-order-detail ds-result" aria-labelledby="account-order-detail-title">
+                    <div className="account-order-detail__heading">
+                      <h3 id="account-order-detail-title">{selectedOrder}</h3>
+                      <button className="vt-button vt-button--ghost ds-hit" onClick={closeOrder} type="button">{t('account.orderClose')}</button>
+                    </div>
+                    {orderLoading && <p role="status">{t('account.ordersLoading')}</p>}
+                    {orderError && (
+                      <div role="alert">
+                        <p>{t('account.ordersError')}</p>
+                        <button className="vt-button ds-hit" onClick={() => openOrder(selectedOrder)} type="button">{t('account.retry')}</button>
+                      </div>
+                    )}
+                    {orderDetails && (
+                      <>
+                        <p className="account-order-meta">
+                          <span className={orderStatusClass(orderDetails.status)}>
+                            {orderStatusLabel(orderDetails.status, t)}
+                          </span>
+                          <strong>{money(orderDetails.amount)} {t('checkout.currency')}</strong>
+                        </p>
+                        {orderDetails.created_at && (
+                          <p>{t('account.placed', { date: formatWhen(orderDetails.created_at, language) })}</p>
+                        )}
+                        {orderDetails.status === 'paid' && orderDetails.paid_at && (
+                          <p>{t('account.paidOn', { date: formatWhen(orderDetails.paid_at, language) })}</p>
+                        )}
+                        <ul className="account-order-lines">
+                          {(orderDetails.items ?? []).map((item, index) => (
+                            <li key={`${item.sku ?? index}-${index}`}>
+                              <span>
+                                <strong>{item.name}</strong>
+                                <small>{item.sku} · {t('account.lineQty', { count: item.qty })}</small>
+                              </span>
+                              <strong>{money(item.line_total)} {t('checkout.currency')}</strong>
+                            </li>
+                          ))}
+                        </ul>
+                        {isCashOrder(orderDetails) && orderDetails.status !== 'cancelled' && (
+                          <button
+                            className="account-receipt ds-hit"
+                            disabled={confirmingBill === orderDetails.bill_no}
+                            onClick={() => setReceiptOrder(orderDetails)}
+                            type="button"
+                          >
+                            {t('account.receipt')}
+                          </button>
+                        )}
+                        {orderDetails.status === 'pending' && (
+                          <div className="account-cancel ds-result">
+                            {cancelError && <p role="alert">{t('account.cancelError')}</p>}
+                            {!cancelArmed && (
+                              <button
+                                className="vt-button vt-button--ghost ds-hit"
+                                disabled={cancelling}
+                                onClick={() => setCancelArmed(true)}
+                                type="button"
+                              >
+                                {t('account.cancelOrder')}
+                              </button>
+                            )}
+                            {cancelArmed && (
+                              <>
+                                <p>{t('account.cancelConfirm')}</p>
+                                <div className="account-cancel-actions">
+                                  <button
+                                    className="vt-button ds-hit"
+                                    disabled={cancelling}
+                                    onClick={() => handleCancel(orderDetails.bill_no)}
+                                    type="button"
+                                  >
+                                    {cancelling ? t('account.cancelling') : t('account.cancelYes')}
+                                  </button>
+                                  <button
+                                    className="vt-button vt-button--ghost ds-hit"
+                                    disabled={cancelling}
+                                    onClick={() => setCancelArmed(false)}
+                                    type="button"
+                                  >
+                                    {t('account.cancelKeep')}
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </section>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+          {receiptOrder && isCashOrder(receiptOrder) && (
+            <CashReceipt
+              order={receiptOrder}
+              draft={cashChecks[receiptOrder.bill_no]}
+              confirming={confirmingBill === receiptOrder.bill_no}
+              onConfirm={() => confirmCash(receiptOrder)}
+              onClose={() => setReceiptOrder(null)}
+            />
+          )}
+        </div>
+      )}
+
+      {!signedIn && (
       <section className="vt-panel" aria-labelledby="account-title">
         <div className="vt-type">
           <p className="vt-eyebrow">{t('brand')}</p>
@@ -173,38 +713,17 @@ function AccountScreen() {
 
         {!checkingSession && loadError && (
           <>
-            <p className="vt-status vt-status--error" role="alert">
+            <p className="vt-status vt-status--error ds-result" role="alert">
               {t('account.profileError')}
             </p>
             <button
-              className="vt-button vt-button--ghost"
+              className="vt-button vt-button--ghost ds-hit"
               onClick={() => window.location.reload()}
               type="button"
             >
               {t('account.retry')}
             </button>
           </>
-        )}
-
-        {!checkingSession && !loadError && user && (
-          <div className="account-profile">
-            <p className="vt-status vt-status--ok">{t('account.signedInAs')}</p>
-            <dl>
-              <div>
-                <dt>{t('account.email')}</dt>
-                <dd>{user.email}</dd>
-              </div>
-              {(user.first_name || user.last_name) && (
-                <div>
-                  <dt>{t('account.name')}</dt>
-                  <dd>{[user.first_name, user.last_name].filter(Boolean).join(' ')}</dd>
-                </div>
-              )}
-            </dl>
-            <button className="vt-button" onClick={handleLogout} type="button">
-              {t('account.logout')}
-            </button>
-          </div>
         )}
 
         {!checkingSession && !loadError && !user && (
@@ -217,7 +736,7 @@ function AccountScreen() {
               >
                 <button
                   type="button"
-                  className="account-google-button"
+                  className="account-google-button ds-hit"
                   disabled={isSubmitting}
                   aria-hidden={googleClientId ? true : undefined}
                   tabIndex={googleClientId ? -1 : 0}
@@ -258,7 +777,7 @@ function AccountScreen() {
             <div className="account-modes" role="tablist" aria-label={t('account.title')}>
               <button
                 type="button"
-                className={mode === 'login' ? 'vt-button' : 'vt-button vt-button--ghost'}
+                className={mode === 'login' ? 'vt-button ds-hit' : 'vt-button vt-button--ghost ds-hit'}
                 aria-selected={mode === 'login'}
                 onClick={() => {
                   setMode('login')
@@ -269,7 +788,7 @@ function AccountScreen() {
               </button>
               <button
                 type="button"
-                className={mode === 'register' ? 'vt-button' : 'vt-button vt-button--ghost'}
+                className={mode === 'register' ? 'vt-button ds-hit' : 'vt-button vt-button--ghost ds-hit'}
                 aria-selected={mode === 'register'}
                 onClick={() => {
                   setMode('register')
@@ -344,11 +863,11 @@ function AccountScreen() {
                 </label>
               )}
               {formError && (
-                <p className="vt-status vt-status--error" role="alert">
+                <p className="vt-status vt-status--error ds-result" role="alert">
                   {formError}
                 </p>
               )}
-              <button className="vt-button" disabled={isSubmitting} type="submit">
+              <button className="vt-button ds-hit" disabled={isSubmitting} type="submit">
                 {isSubmitting
                   ? t(mode === 'register' ? 'account.creatingAccount' : 'account.signingIn')
                   : t(mode === 'register' ? 'account.createAccount' : 'account.login')}
@@ -357,6 +876,7 @@ function AccountScreen() {
           </div>
         )}
       </section>
+      )}
     </main>
   )
 }

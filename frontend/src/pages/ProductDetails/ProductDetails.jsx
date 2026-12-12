@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { api, AUTH_CHANGED_EVENT, mediaUrl } from '../../api/client'
@@ -25,6 +25,7 @@ import leafIcon from '../../assets/product-details/leaf.svg'
 import washIcon from '../../assets/product-details/wash.svg'
 import messageIcon from '../../assets/product-details/message.svg'
 import makerLogo from '../../assets/product-details/maker-logo.png'
+import Slider from '../../components/Slider/Slider.jsx'
 import {
   FALLBACK_SIZES,
   discountLabel,
@@ -35,6 +36,7 @@ import {
 } from './productDetails'
 
 import './productDetails.css'
+import Motifs from '../../design/Motifs.jsx'
 
 function Icon({ src, width, height }) {
   return <img className="product-details__icon" src={src} width={width} height={height} alt="" />
@@ -42,6 +44,7 @@ function Icon({ src, width, height }) {
 
 export default function ProductDetails() {
   const { sku } = useParams()
+  const navigate = useNavigate()
   const { t } = useTranslation()
   const pendingRef = useRef(false)
   const zoomRef = useRef(null)
@@ -60,6 +63,7 @@ export default function ProductDetails() {
   const [inCart, setInCart] = useState(false)
   const [justAdded, setJustAdded] = useState(false)
   const [selectedSize, setSelectedSize] = useState('100')
+  const [selectedColor, setSelectedColor] = useState('sage')
   const [wished, setWished] = useState(false)
   const [copied, setCopied] = useState('')
   const [shareOpen, setShareOpen] = useState(false)
@@ -67,6 +71,7 @@ export default function ProductDetails() {
   const [zoomed, setZoomed] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
   const [useStudio, setUseStudio] = useState(false)
+  const [galleryPaused, setGalleryPaused] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -108,6 +113,7 @@ export default function ProductDetails() {
 
   const extras = productExtras(product)
   const sizeKey = extras.sizes.map((item) => item.id).join('|')
+  const colorKey = extras.colors.map((item) => item.id).join('|')
 
   useEffect(() => {
     if (!extras.sizes.length) {
@@ -117,6 +123,11 @@ export default function ProductDetails() {
     const preset = extras.sizes.find((item) => item.selected)
     setSelectedSize(preset?.id || extras.sizes[0]?.id || '')
   }, [product, sizeKey])
+
+  useEffect(() => {
+    const colors = productExtras(product).colors
+    setSelectedColor(colors[0]?.id || 'sage')
+  }, [product, colorKey])
 
   useEffect(() => {
     const node = zoomRef.current
@@ -206,7 +217,11 @@ export default function ProductDetails() {
       setJustAdded(true)
       setCartStatus('added')
     } catch (error) {
-      setCartStatus(error.response?.status === 401 ? 'signIn' : 'failed')
+      if (error.response?.status === 401) {
+        navigate('/account', { state: { from: `/product/${encodeURIComponent(product.sku)}` } })
+        return
+      }
+      setCartStatus('failed')
     } finally {
       pendingRef.current = false
       setPending(false)
@@ -260,9 +275,10 @@ export default function ProductDetails() {
   if (loading) {
     return (
       <main className="product-details page" aria-busy="true">
+        <Motifs theme={brand} />
         <div className="product-details__inner">
           <p className="product-details__loading" role="status">{t('productDetails.loading')}</p>
-          <div className="product-details__skeleton" aria-hidden="true" />
+          <div className="product-details__skeleton ds-skeleton" aria-hidden="true" />
         </div>
       </main>
     )
@@ -271,6 +287,7 @@ export default function ProductDetails() {
   if (missing) {
     return (
       <main className="product-details page">
+        <Motifs theme={brand} />
         <div className="product-details__message">
           <h1>{t('productDetails.notFound')}</h1>
           <p>{t('productDetails.notFoundText')}</p>
@@ -283,6 +300,7 @@ export default function ProductDetails() {
   if (loadFailed || !product) {
     return (
       <main className="product-details page">
+        <Motifs theme={brand} />
         <div className="product-details__message">
           <h1>{t('productDetails.loadErrorTitle')}</h1>
           <p>{t('productDetails.loadError')}</p>
@@ -304,7 +322,12 @@ export default function ProductDetails() {
   const previous = extras.oldPrice
   const discount = extras.discount
   const stock = extras.stock
-  const sizes = extras.sizes
+  const sizes = extras.sizes.length
+    ? extras.sizes
+    : FALLBACK_SIZES.map((item) => ({ id: item.id, label: t(item.labelKey) }))
+  const colors = extras.colors.length
+    ? extras.colors
+    : [{ id: 'sage', label: t('productDetails.colorName') }]
   const selected = sizes.find((item) => item.id === selectedSize) || sizes[0]
   const summary = product.description || t('productDetails.summaryFallback')
   const storyTitle = product.store === 'baby'
@@ -325,6 +348,7 @@ export default function ProductDetails() {
 
   return (
     <main className="product-details page" data-brand={brand}>
+      <Motifs theme={brand} />
       <div className="product-details__inner">
         <nav className="product-details__crumbs" aria-label={t('productDetails.breadcrumbs')}>
           <Link to={backTo}>{t('productDetails.home')}</Link>
@@ -339,17 +363,42 @@ export default function ProductDetails() {
         </nav>
 
         <div className="product-details__overview">
-          <section className="product-details__gallery" aria-label={t('productDetails.gallery')}>
+          <section
+            className="product-details__gallery"
+            aria-label={t('productDetails.gallery')}
+            onMouseEnter={() => setGalleryPaused(true)}
+            onMouseLeave={() => setGalleryPaused(false)}
+            onFocus={() => setGalleryPaused(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setGalleryPaused(false)
+            }}
+          >
             <div className="product-details__stage">
-              {photoSrc ? (
-                <img
-                  key={photoSrc}
-                  className="product-details__photo"
-                  src={photoSrc}
-                  alt={active?.alt || product.name || ''}
-                />
-              ) : (
+              {images.length === 0 ? (
                 <div className="product-details__placeholder">{storeName}</div>
+              ) : (
+                <Slider
+                  label={t('productDetails.gallery')}
+                  index={activeIndex}
+                  onIndexChange={setImageIndex}
+                  autoplay
+                  loop
+                  dots={false}
+                  paused={galleryPaused || zoomed || guideOpen || justAdded}
+                >
+                  {images.map((image, index) => (
+                    <img
+                      key={`${image.url}-${index === activeIndex ? 'current' : 'idle'}`}
+                      className={
+                        index === activeIndex
+                          ? 'product-details__photo ds-swap'
+                          : 'product-details__photo'
+                      }
+                      src={mediaUrl(image.url)}
+                      alt={image.alt || product.name || ''}
+                    />
+                  ))}
+                </Slider>
               )}
               <span className="product-details__collection">{t('productDetails.collection')}</span>
               {many ? (
@@ -363,7 +412,7 @@ export default function ProductDetails() {
               {photoSrc ? (
                 <button
                   type="button"
-                  className="product-details__zoom"
+                  className="product-details__zoom ds-hit"
                   aria-label={t('productDetails.zoom')}
                   onClick={() => setZoomed(true)}
                 >
@@ -380,8 +429,8 @@ export default function ProductDetails() {
                     key={`${image.thumb}-${index}`}
                     className={
                       index === activeIndex
-                        ? 'product-details__thumb is-active'
-                        : 'product-details__thumb'
+                        ? 'product-details__thumb ds-hit is-active'
+                        : 'product-details__thumb ds-hit'
                     }
                     onClick={() => setImageIndex(index)}
                     aria-label={t('productDetails.showImage', { index: index + 1 })}
@@ -438,7 +487,7 @@ export default function ProductDetails() {
 
             <hr className="product-details__rule" />
 
-            {(sizes.length > 0 || extras.colors.length > 0) && (
+            {(sizes.length > 0 || colors.length > 0) && (
             <div className="product-details__options">
               {sizes.length > 0 && (
               <div>
@@ -466,11 +515,21 @@ export default function ProductDetails() {
               </div>
               )}
 
-              {extras.colors.length > 0 && (
+              {colors.length > 0 && (
               <div className="product-details__color">
                 <h2>{t('productDetails.color')}</h2>
-                {extras.colors.map((color) => (
-                  <button key={color.id} type="button" className="product-details__swatch" aria-pressed="true">
+                {colors.map((color) => (
+                  <button
+                    key={color.id}
+                    type="button"
+                    className={
+                      selectedColor === color.id
+                        ? 'product-details__swatch is-selected'
+                        : 'product-details__swatch'
+                    }
+                    aria-pressed={selectedColor === color.id}
+                    onClick={() => setSelectedColor(color.id)}
+                  >
                     <span className="product-details__dot" aria-hidden="true" />
                     {color.label}
                   </button>
@@ -510,10 +569,20 @@ export default function ProductDetails() {
                 ) : null}
               </button>
               <div className="product-details__pay">
-                <button type="button" onClick={purchase} disabled={pending}>
+                <button
+                  type="button"
+                  className="ds-btn ds-btn--card"
+                  onClick={purchase}
+                  disabled={pending}
+                >
                   {pending ? t('productDetails.adding') : t('productCard.card')}
                 </button>
-                <button type="button" onClick={purchase} disabled={pending}>
+                <button
+                  type="button"
+                  className="ds-btn ds-btn--cash"
+                  onClick={purchase}
+                  disabled={pending}
+                >
                   {pending ? t('productDetails.adding') : t('productCard.cash')}
                 </button>
               </div>
@@ -599,15 +668,23 @@ export default function ProductDetails() {
               </p>
             ) : null}
 
+            {cartStatus === 'added' && (
+              <p className="product-details__status ds-result" role="status">
+                {t('productCard.added')}
+              </p>
+            )}
             {cartStatus === 'signIn' && (
-              <p className="product-details__status product-details__status--error" role="alert">
+              <p className="product-details__status product-details__status--error ds-result" role="alert">
                 {t('productCard.signIn')} {t('productCard.signInNeed')}{' '}
                 <Link to="/account" state={{ from: returnPath }}>{t('accountLink')}</Link>
               </p>
             )}
             {cartStatus === 'failed' && (
-              <p className="product-details__status product-details__status--error" role="alert">
-                {t('productCard.failed')}
+              <p className="product-details__status product-details__status--error ds-result" role="alert">
+                {t('productCard.failed')}{' '}
+                <button type="button" className="ds-hit" onClick={purchase}>
+                  {t('productDetails.retry')}
+                </button>
               </p>
             )}
           </section>
@@ -677,7 +754,7 @@ export default function ProductDetails() {
           if (event.target === event.currentTarget) setJustAdded(false)
         }}
       >
-        <div className="product-details__added">
+        <div className="product-details__added ds-result">
           <div className="product-details__added-head">
             <h2>
               <Icon src={checkIcon} width={16} height={16} />

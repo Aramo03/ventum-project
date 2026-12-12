@@ -1,11 +1,12 @@
 
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import {
   addProductToCart,
   formatProductPrice,
+  productAvailable,
   productExtras,
   productImageSrc,
 } from './productCard'
@@ -19,11 +20,16 @@ import {
 import '../../design/controls.css'
 import './productCard.css'
 
-export default function ProductCard({ product, brand }) {
+export default function ProductCard({
+  product,
+  brand,
+  onQuickView,
+  quickViewLabel,
+}) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   const pendingRef = useRef(false)
-  const toastTimer = useRef(null)
 
   const [pending, setPending] = useState(null)
   const [quantity, setQuantity] = useState(0)
@@ -31,6 +37,7 @@ export default function ProductCard({ product, brand }) {
   const [note, setNote] = useState(null)
 
   const extras = productExtras(product)
+  const available = productAvailable(product)
   const sizeKey = extras.sizes.map((item) => item.id).join('|')
 
   const [selectedSize, setSelectedSize] = useState('')
@@ -96,29 +103,12 @@ export default function ProductCard({ product, brand }) {
     }
   }, [product?.sku])
 
-  // Clear notification timer
-  useEffect(() => {
-    return () => {
-      if (toastTimer.current) {
-        clearTimeout(toastTimer.current)
-      }
-    }
-  }, [])
-
   function showNote(type, key) {
     setNote({ type, key })
-
-    if (toastTimer.current) {
-      clearTimeout(toastTimer.current)
-    }
-
-    toastTimer.current = setTimeout(() => {
-      setNote(null)
-    }, 3000)
   }
 
   // Add product to cart
-  async function handleAddToCart() {
+  async function handleAddToCart(paymentChoice) {
     if (
       pendingRef.current ||
       locked ||
@@ -127,6 +117,16 @@ export default function ProductCard({ product, brand }) {
 
     pendingRef.current = true
     setPending('add')
+    let previousPaymentChoice = null
+
+    if (paymentChoice === 'card' || paymentChoice === 'cash') {
+      try {
+        previousPaymentChoice = sessionStorage.getItem(CART_PAYMENT_KEY)
+        sessionStorage.setItem(CART_PAYMENT_KEY, paymentChoice)
+      } catch {
+        previousPaymentChoice = null
+      }
+    }
 
     try {
       await addProductToCart(product.sku)
@@ -134,12 +134,24 @@ export default function ProductCard({ product, brand }) {
       setQuantity(1)
       showNote('ok', 'productCard.added')
     } catch (error) {
-      const key =
-        error.response?.status === 401
-          ? 'productCard.signIn'
-          : 'productCard.failed'
-
-      showNote('error', key)
+      if (paymentChoice === 'card' || paymentChoice === 'cash') {
+        try {
+          if (previousPaymentChoice) {
+            sessionStorage.setItem(CART_PAYMENT_KEY, previousPaymentChoice)
+          } else {
+            sessionStorage.removeItem(CART_PAYMENT_KEY)
+          }
+        } catch {
+          // Cart selection is only a convenience; never block adding the item.
+        }
+      }
+      if (error.response?.status === 401) {
+        navigate('/account', {
+          state: { from: `/product/${encodeURIComponent(product.sku)}` },
+        })
+        return
+      }
+      showNote('error', 'productCard.failed')
     } finally {
       pendingRef.current = false
       setPending(null)
@@ -168,17 +180,19 @@ export default function ProductCard({ product, brand }) {
 
       {note && (
         <div
-          className={`product-cart-toast product-cart-toast--${note.type}`}
+          className={`product-cart-toast product-cart-toast--${note.type} ds-result`}
           role={note.type === 'ok' ? 'status' : 'alert'}
         >
           <span className="product-cart-toast__icon">
             {note.type === 'ok' ? '✓' : '!'}
           </span>
 
-          <span>
-            {t(note.key)}
-            {note.key === 'productCard.signIn' ? ` ${t('productCard.signInNeed')}` : ''}
-          </span>
+          <span>{t(note.key)}</span>
+          {note.type === 'error' ? (
+            <button type="button" className="ds-hit" onClick={handleAddToCart}>
+              {t('catalogState.retry')}
+            </button>
+          ) : null}
         </div>
       )}
 
@@ -214,6 +228,17 @@ export default function ProductCard({ product, brand }) {
             aria-hidden="true"
           />
         )}
+
+        <span
+          className={
+            available
+              ? 'product-card__status product-card__status--available'
+              : 'product-card__status product-card__status--unavailable'
+          }
+        >
+          <span className="product-card__status-dot" aria-hidden="true" />
+          {available ? t('productCard.available') : t('productCard.unavailable')}
+        </span>
 
         {extras.discount && (
           <span className="ds-badge ds-badge--discount product-card__discount">
@@ -329,15 +354,17 @@ export default function ProductCard({ product, brand }) {
             <div className="product-card__pay">
               <button
                 type="button"
+                className="ds-btn ds-btn--card"
                 disabled={locked || pending !== null}
-                onClick={handleAddToCart}
+                onClick={() => handleAddToCart('card')}
               >
                 {pending === 'add' ? t('productCard.adding') : t('productCard.card')}
               </button>
               <button
                 type="button"
+                className="ds-btn ds-btn--cash"
                 disabled={locked || pending !== null}
-                onClick={handleAddToCart}
+                onClick={() => handleAddToCart('cash')}
               >
                 {pending === 'add' ? t('productCard.adding') : t('productCard.cash')}
               </button>
@@ -370,6 +397,15 @@ export default function ProductCard({ product, brand }) {
             <Link className="ds-btn product-card__details" to={detailsPath}>
               {t('productCard.details')}
             </Link>
+          ) : null}
+          {onQuickView ? (
+            <button
+              type="button"
+              className="product-card__quick-view"
+              onClick={() => onQuickView(product)}
+            >
+              {quickViewLabel || t('productCard.details')}
+            </button>
           ) : null}
         </div>
 

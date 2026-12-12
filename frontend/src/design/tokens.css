@@ -35,7 +35,7 @@
   --ds-selected-fg: #ffffff;
   --ds-surface: #ffffff;
   --ds-line: #e4e4e4;
-  --ds-canvas: #ffffff;
+  --ds-canvas: #f6f3ec;
   --ds-cover: #2f353b;
   --ds-cover-muted: #c5c9cd;
   --ds-danger: #b42318;
@@ -55,16 +55,16 @@
   --ds-radius-pill: 4px;
 
   --ds-elev-0: none;
-  --ds-elev-1: 0 1px 2px rgb(47 53 59 / 6%);
-  --ds-elev-2: 0 12px 32px rgb(47 53 59 / 8%);
+  --ds-elev-1: 0 10px 30px rgb(28 38 31 / 6%);
+  --ds-elev-2: 0 24px 60px rgb(28 38 31 / 10%);
 
   --ds-media-ratio: 4 / 3;
 
   --ds-font-body: "Noto Sans Armenian", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --ds-font-display: "Noto Sans Armenian", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --ds-type-display: 4rem;
-  --ds-type-title: 2.5rem;
-  --ds-type-heading: 1.75rem;
+  --ds-font-display: "Noto Serif Armenian", "Noto Serif", "Iowan Old Style", Palatino, Georgia, serif;
+  --ds-type-display: clamp(3rem, 6vw, 4.75rem);
+  --ds-type-title: clamp(2rem, 3.4vw, 2.75rem);
+  --ds-type-heading: 1.35rem;
   --ds-type-body: 1rem;
   --ds-type-small: 0.875rem;
   --ds-type-caption: 0.75rem;
@@ -82,6 +82,16 @@
 
   --ds-motion-shift: 0.75rem;
   --ds-motion-scale: 0.98;
+
+  --ds-page-x: 20px;
+  --ds-section-y: 32px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --ds-page-x: 64px;
+    --ds-section-y: 56px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

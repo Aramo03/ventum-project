@@ -6,6 +6,7 @@ from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Sum
 from django.shortcuts import render
 from django.utils import timezone
 from google.auth.transport import requests as google_requests
@@ -13,22 +14,71 @@ from google.oauth2 import id_token
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.cart.models import Cart
 from apps.catalog.models import Category, Product, Store
 from apps.content.models import HomeBlock
 from apps.leads.models import NewsletterSubscriber, WholesaleInquiry
+from apps.orders.models import Order
 
 from .models import User
 from .serializers import GoogleCredentialSerializer, RegisterSerializer
 
 
 class CurrentUserSerializer(serializers.ModelSerializer):
+    has_password = serializers.SerializerMethodField()
+    newsletter = serializers.BooleanField(required=False, write_only=True)
+
     class Meta:
         model = User
-        fields = ("email", "first_name", "last_name")
+        fields = (
+            "email",
+            "first_name",
+            "last_name",
+            "date_joined",
+            "has_password",
+            "newsletter",
+        )
+        read_only_fields = ("email", "date_joined")
+
+    def get_has_password(self, obj):
+        return obj.has_usable_password()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["newsletter"] = NewsletterSubscriber.objects.filter(
+            email__iexact=instance.email
+        ).exists()
+        return data
+
+    def update(self, instance, validated_data):
+        newsletter = validated_data.pop("newsletter", serializers.empty)
+        for field in ("first_name", "last_name"):
+            if field in validated_data:
+                setattr(instance, field, validated_data[field].strip())
+        instance.save()
+        if newsletter is not serializers.empty:
+            existing = NewsletterSubscriber.objects.filter(
+                email__iexact=instance.email
+            ).first()
+            if newsletter and existing is None:
+                NewsletterSubscriber.objects.create(email=instance.email)
+            elif not newsletter and existing is not None:
+                existing.delete()
+        return instance
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        trim_whitespace=False,
+    )
+    password = serializers.CharField(trim_whitespace=False)
+    password_confirm = serializers.CharField(trim_whitespace=False)
 
 
 @staff_member_required(login_url="/api/admin/login/")
@@ -57,6 +107,16 @@ def analytics(request):
         "user_total": User.objects.count(),
         "staff_total": User.objects.filter(is_staff=True).count(),
         "home_block_total": HomeBlock.objects.count(),
+        "orders_total": Order.objects.count(),
+        "orders_pending": Order.objects.filter(status=Order.STATUS_PENDING).count(),
+        "orders_paid": Order.objects.filter(status=Order.STATUS_PAID).count(),
+        "orders_cancelled": Order.objects.filter(status=Order.STATUS_CANCELLED).count(),
+        "orders_revenue": Order.objects.filter(status=Order.STATUS_PAID).aggregate(
+            total=Sum("amount")
+        )["total"]
+        or 0,
+        "recent_orders": Order.objects.select_related("user").order_by("-created_at")[:6],
+        "open_carts": Cart.objects.count(),
     })
     return render(request, "admin/analytics.html", context)
 
@@ -67,6 +127,52 @@ class CurrentUserView(APIView):
 
     def get(self, request):
         return Response(CurrentUserSerializer(request.user).data)
+
+    def patch(self, request):
+        serializer = CurrentUserSerializer(
+            request.user,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+
+class PasswordChangeThrottle(UserRateThrottle):
+    scope = "password_change"
+
+
+class PasswordChangeView(APIView):
+    permission_classes = (IsAuthenticated,)
+    throttle_classes = (PasswordChangeThrottle,)
+
+    def post(self, request):
+        serializer = PasswordChangeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        password = serializer.validated_data["password"]
+        password_confirm = serializer.validated_data["password_confirm"]
+        current_password = serializer.validated_data.get("current_password", "")
+        user = request.user
+
+        if password != password_confirm:
+            return coded_error("password_mismatch", "Passwords do not match.", 400)
+
+        if user.has_usable_password() and not user.check_password(current_password):
+            return coded_error(
+                "current_password_invalid",
+                "The current password is incorrect.",
+                400,
+            )
+
+        try:
+            validate_password(password, user=user)
+        except DjangoValidationError as exc:
+            return coded_error("invalid_password", exc.messages, 400)
+
+        user.set_password(password)
+        user.save(update_fields=["password"])
+        return Response(CurrentUserSerializer(user).data)
 
 
 class RegisterThrottle(AnonRateThrottle):

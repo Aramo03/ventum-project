@@ -9,11 +9,11 @@ Wave 1 и Wave 2 закрыты. Чужие фичи волны 3 не писа�
 
 ## Доска merge — Wave 7
 
-Последняя волна. Покупка и движение к deploy. Волна 6 закрыта и этой таблицей не открывается. Экраны не рисовать. В `main` не пушить. Библиотеку анимации, библиотеку слайдера и номер карты не принимать.
+Волна 7 открыта. Покупка и движение к deploy. Ворота открытия пройдены: волна 6 лежит в `dev`. Волна 6 закрыта и этой таблицей не открывается. Экраны не рисовать. В `main` не пушить. Библиотеку анимации, библиотеку слайдера и номер карты не принимать.
 
 | # | Имя | Ветка | Зона | После кого | PR | Статус |
 |---|-----|--------|------|------------|----|--------|
-| 1 | Lead | `feat/lead` | lead | — | — | не начато |
+| 1 | Lead | `feat/lead` | lead | — | — | в ревью |
 | 2 | Suro | `feat/suro-api` | gateway | Mariam | — | не начато |
 | 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | не начато |
 | 4 | Hayk | `feat/hayk-gateway` | checkout-cart-account | Svet | — | не начато |
@@ -25,6 +25,14 @@ Wave 1 и Wave 2 закрыты. Чужие фичи волны 3 не писа�
 | 10 | Ashot | `feat/ashot-ui` | slider-tokens | Lead | — | не начато |
 
 Очередь именами: **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**.
+
+Следующий в очереди — Ashot. Строка Lead — `в ревью`, пока этот PR не в `dev`. Остальные девять строк — `не начато`. Волну 7 эта доска не закрывает.
+
+Колонка «Статус» здесь только из трёх значений, одних и тех же на русском, английском и армянском:
+
+- `не начато` — работа этой волны ещё не в ревью
+- `в ревью` — доска или PR открыты, ворота ученика не пройдены
+- `в dev` — смержено, и имя из «После кого» уже было в `dev`
 
 Номера PR не выдуманы: колонка PR остаётся `—`, пока merge не случился.
 
@@ -167,15 +175,17 @@ Wave 1 и Wave 2 закрыты. Чужие фичи волны 3 не писа�
 
 ## English
 
-Student **1**, branch `feat/lead`. The `#` column is the student number and matches [TASK.md](../../../TASK.md) and the headings in [task-wave3.md](../../../task-wave3.md). “After” is the person who must already be in `dev`. Current task: [task-wave7.md](../../../task-wave7.md), section “1 — Lead”. Wave 6 is closed: [task-wave6.md](../../../task-wave6.md). Wave 5 is closed: [task-wave5.md](../../../task-wave5.md). Give your agent [01-lead.md](../../agents/01-lead.md) in full.
+Student **1**, branch `feat/lead`. The `#` column is the student number and matches [TASK.md](../../../TASK.md) and the headings in [task-wave3.md](../../../task-wave3.md). “After” is the person who must already be in `dev`. Current task: [task-wave7.md](../../../task-wave7.md), section “1 — Lead”. Wave 6 is closed: [task-wave6.md](../../../task-wave6.md). Wave 5 is closed: [task-wave5.md](../../../task-wave5.md). Wave 4 is closed: [task-wave4.md](../../../task-wave4.md). Purchase contract: [task-wave3.md](../../../task-wave3.md). Give your agent [01-lead.md](../../agents/01-lead.md) in full.
+
+Wave 1 and Wave 2 are closed. Do not write Wave 3 features yourself. **Finish Wave 3 by the end of January 2027.** Do not start Postgres.
 
 ### Wave 7 board
 
-The last wave. Purchase and motion, ready to deploy. Wave 6 stays closed. Do not draw screens. Do not push `main`. Do not accept an animation library, a slider library, or a stored card number.
+Wave 7 is open. Purchase and motion, ready to deploy. The open gate is passed: Wave 6 is in `dev`. Wave 6 stays closed and is not reopened by this table. Do not draw screens. Do not push `main`. Do not accept an animation library, a slider library, or a stored card number.
 
 | # | Name | Branch | Zone | After | PR | Status |
 |---|------|--------|------|-------|----|--------|
-| 1 | Lead | `feat/lead` | lead | — | — | not started |
+| 1 | Lead | `feat/lead` | lead | — | — | in review |
 | 2 | Suro | `feat/suro-api` | gateway | Mariam | — | not started |
 | 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | not started |
 | 4 | Hayk | `feat/hayk-gateway` | checkout-cart-account | Svet | — | not started |
@@ -187,6 +197,14 @@ The last wave. Purchase and motion, ready to deploy. Wave 6 stays closed. Do not
 | 10 | Ashot | `feat/ashot-ui` | slider-tokens | Lead | — | not started |
 
 Name queue: **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**.
+
+Ashot is next. The Lead row stays `in review` until this pull request is in `dev`. The other nine rows stay `not started`. This board does not close Wave 7.
+
+The status column on this board uses only three values, the same in Russian, English, and Armenian:
+
+- `not started` — this wave’s work is not in review yet
+- `in review` — the board or a pull request is open, and that student’s gates are not passed
+- `in dev` — it is merged, and the name in “After” was already in `dev`
 
 Merge Wave 7 in this order. Base — `dev`. Gates — the “Lead does not merge until” line in [task-wave7.md](../../../task-wave7.md).
 
@@ -220,8 +238,6 @@ Merge Wave 6 PRs in this order. Base — `dev`. Gates — the “Lead does not m
 **Do not open Wave 6 until:** the registration and purchase-screen pull request is in `dev`.
 
 **Do not close Wave 6 until:** nine zones are in `dev`, three JSON files parse, `/`, `/textile`, `/baby`, `/product/:sku`, `/cart`, and `/account` open, a short page’s `main` reaches the bottom of the window, a long page’s `main` is not clipped, `python manage.py test` is green, and the diff has no Postgres and no new payment method.
-
-Wave 1 and Wave 2 are closed. Do not write Wave 3 features yourself. **Finish Wave 3 by the end of January 2027.** Do not start Postgres.
 
 ### Wave 5 board
 
@@ -327,17 +343,17 @@ Student 10 is in `dev`. The list above is checked. `python manage.py test` is 40
 
 ## Հայերեն
 
-Աշակերտ **1**, ճյուղը՝ `feat/lead`։ `#` սյունը աշակերտի համարն է և համընկնում է [TASK.md](../../../TASK.md)-ի ու [task-wave3.md](../../../task-wave3.md)-ի վերնագրերի հետ։ «Ումից հետո» նշանակում է՝ ով արդեն պետք է լինի `dev`-ում։ Ընթացիկ առաջադրանք՝ [task-wave7.md](../../../task-wave7.md), բաժին «1 — Lead»։ Wave 6-ը փակ է՝ [task-wave6.md](../../../task-wave6.md)։ Wave 5-ը փակ է՝ [task-wave5.md](../../../task-wave5.md)։ Գործակալին տուր ամբողջ [01-lead.md](../../agents/01-lead.md) ֆայլը։
+Աշակերտ **1**, ճյուղը՝ `feat/lead`։ `#` սյունը աշակերտի համարն է և համընկնում է [TASK.md](../../../TASK.md)-ի ու [task-wave3.md](../../../task-wave3.md)-ի վերնագրերի հետ։ «Ումից հետո» նշանակում է՝ ով արդեն պետք է լինի `dev`-ում։ Ընթացիկ առաջադրանք՝ [task-wave7.md](../../../task-wave7.md), բաժին «1 — Lead»։ Wave 6-ը փակ է՝ [task-wave6.md](../../../task-wave6.md)։ Wave 5-ը փակ է՝ [task-wave5.md](../../../task-wave5.md)։ Wave 4-ը փակ է՝ [task-wave4.md](../../../task-wave4.md)։ Գնման պայմանագիր՝ [task-wave3.md](../../../task-wave3.md)։ Գործակալին տուր ամբողջ [01-lead.md](../../agents/01-lead.md) ֆայլը։
 
 Wave 1-ը և Wave 2-ը փակ են։ Wave 3-ի ֆիչերն ինքդ չգրել։ **Wave 3-ն ավարտել մինչև 2027-ի հունվարի վերջ։** Postgres չբարձրացնել։
 
 ### Wave 7-ի տախտակ
 
-Վերջին ալիքը. գնում և շարժում՝ deploy-ի համար։ Wave 6-ը փակ է մնում։ Էկրաններ չնկարել։ `main` չpush անել։ Անիմացիայի գրադարան, սլայդերի գրադարան և պահված քարտի համար չընդունել։
+Wave 7-ը բաց է. գնում և շարժում՝ deploy-ի համար։ Բացման դուռն անցած է. Wave 6-ը `dev`-ում է։ Wave 6-ը փակ է մնում և այս աղյուսակով չի բացվում։ Էկրաններ չնկարել։ `main` չpush անել։ Անիմացիայի գրադարան, սլայդերի գրադարան և պահված քարտի համար չընդունել։
 
 | # | Անուն | Ճյուղ | Գոտի | Ումից հետո | PR | Կարգավիճակ |
 |---|------|--------|------|------------|----|------------|
-| 1 | Lead | `feat/lead` | lead | — | — | չսկսված |
+| 1 | Lead | `feat/lead` | lead | — | — | գրախոսության մեջ |
 | 2 | Suro | `feat/suro-api` | gateway | Mariam | — | չսկսված |
 | 3 | Artush | `feat/artush-i18n` | i18n | Hayk | — | չսկսված |
 | 4 | Hayk | `feat/hayk-gateway` | checkout-cart-account | Svet | — | չսկսված |
@@ -349,6 +365,14 @@ Wave 1-ը և Wave 2-ը փակ են։ Wave 3-ի ֆիչերն ինքդ չգրել�
 | 10 | Ashot | `feat/ashot-ui` | slider-tokens | Lead | — | չսկսված |
 
 Հերթը՝ **Lead → Ashot → Daniel → Vach → Mariam → Suro → Karen → Svet → Hayk → Artush**։
+
+Հաջորդը Ashot-ն է։ Lead-ի տողը `գրախոսության մեջ` է, քանի դեռ այս PR-ը `dev`-ում չէ։ Մյուս ինը տողերը `չսկսված` են։ Այս տախտակը Wave 7-ը չի փակում։
+
+«Կարգավիճակ» սյունն այստեղ միայն երեք արժեք ունի, նույնը ռուսերենում, անգլերենում և հայերենում.
+
+- `չսկսված` — այս ալիքի աշխատանքը դեռ գրախոսության մեջ չէ
+- `գրախոսության մեջ` — տախտակը կամ PR-ը բաց է, աշակերտի դռները անցած չեն
+- `dev-ում` — միավորված է, և «Ումից հետո» սյան անունն արդեն `dev`-ում էր
 
 Wave 7-ի PR-ները միավորել այս հերթով։ Base-ը `dev` է։ Դուռը [task-wave7.md](../../../task-wave7.md)-ի «Lead-ը չի merge անում, քանի դեռ» տողն է։
 

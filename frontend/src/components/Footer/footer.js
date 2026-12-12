@@ -1,6 +1,7 @@
 export const NEWSLETTER_STATES = {
   IDLE: "default",
   INVALID: "invalid",
+  ERROR: "error",
   LOADING: "loading",
   SUCCESS: "success",
   DISABLED: "disabled",

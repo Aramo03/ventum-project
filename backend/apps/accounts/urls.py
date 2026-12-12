@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .views import CurrentUserView, GoogleLoginView, RegisterView
+from .views import CurrentUserView, GoogleLoginView, PasswordChangeView, RegisterView
 
 urlpatterns = [
     path("token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
@@ -9,4 +9,5 @@ urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),
     path("google/", GoogleLoginView.as_view(), name="google_login"),
     path("me/", CurrentUserView.as_view(), name="current_user"),
+    path("password/", PasswordChangeView.as_view(), name="password_change"),
 ]

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { HOME_PATH } from './notFound.js'
+import Motifs from '../../design/Motifs.jsx'
 import './notFound.css'
 
 export default function NotFound() {
@@ -8,6 +9,7 @@ export default function NotFound() {
 
   return (
     <main className="not-found-page">
+      <Motifs layout="spread" />
       <section className="vt-panel" aria-labelledby="not-found-title">
         <div className="vt-type">
           <p className="vt-eyebrow">{t('pages.notFoundEyebrow')}</p>

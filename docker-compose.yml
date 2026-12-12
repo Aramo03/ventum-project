@@ -37,20 +37,40 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-}
       DB_HOST: db
       DB_PORT: "5432"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      ORDER_NOTIFY_EMAIL: ${ORDER_NOTIFY_EMAIL:-}
+      IDRAM_REC_ACCOUNT: ${IDRAM_REC_ACCOUNT:-}
+      IDRAM_SECRET_KEY: ${IDRAM_SECRET_KEY:-}
+      IDRAM_PAYMENT_URL: ${IDRAM_PAYMENT_URL:-https://web.idram.am/payment.aspx}
+      IDRAM_LANGUAGE: ${IDRAM_LANGUAGE:-RU}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-True}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Ventum <noreply@example.com>}
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
 
   frontend:
     build:
       context: ./frontend
       args:
         VITE_BASE_URL: ${VITE_BASE_URL:-}
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     ports:
       - "3000:3000"
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
     volumes:
       - mediafiles:/usr/share/nginx/media:ro
 

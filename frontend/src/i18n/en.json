@@ -92,6 +92,8 @@
     "wholesaleHint": "A short request for wholesale.",
     "closeForm": "Close form",
     "rights": "All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
     "note": "Questions about delivery and wholesale.",
     "newsletterTitle": "Newsletter",
     "contactTitle": "Contact",
@@ -114,11 +116,6 @@
   "common": {
     "loading": "Loading..."
   },
-  "catalogState": {
-    "errorTitle": "Failed to load",
-    "errorText": "Check your internet connection and try again",
-    "errorAction": "Try again"
-  },
   "productCard": {
     "addToCart": "Add to cart",
     "adding": "Adding...",
@@ -131,6 +128,8 @@
     "cash": "Cash",
     "visa": "Visa",
     "mastercard": "Mastercard",
+    "available": "Available",
+    "unavailable": "Unavailable",
     "sizes": "Size",
     "details": "View details",
     "inCart": "In the cart",
@@ -154,16 +153,10 @@
     "emptyText": "Try changing your search term or category.",
     "error": "Network error. Failed to load data.",
     "currency": "AMD",
-    "addToCart": "Add to cart",
+    "addToCart": "Add to Cart",
     "cartSuccess": "Added to cart",
     "cartSignIn": "Sign in required",
-    "heroTitle": "Woven for quiet, sunlit mornings",
-    "heroText": "Linen and cotton for a slower start to the day.",
-    "quote": "Quality you feel at the very first touch",
-    "collectionTitle": "The Gentle Collection",
-    "noteTitle": "A slower note on linen for your bedside",
-    "noteText": "Soft cloth, quiet colours, and mornings that take their time.",
-  "heroEyebrow": "VENTUM TEXTILE · NATURAL HOME SANCTUARY",
+    "heroEyebrow": "VENTUM TEXTILE · NATURAL HOME SANCTUARY",
     "heroTitle": "Woven for quiet, sunlit mornings.",
     "heroSubtitle": "Experience breathable organic cottons, artisanal weaves, and timeless textures crafted to bring effortless serenity to every corner of your home.",
     "exploreCollection": "Explore the Collection",
@@ -187,18 +180,18 @@
     "sortFeatured": "Sort by: Featured",
     "sortPriceAsc": "Price: Low to High",
     "sortPriceDesc": "Price: High to Low",
-    "addToCart": "Add to Cart",
     "addingToCart": "Adding...",
     "addedToCart": "Added to cart",
     "signInRequired": "Sign in required to add items to cart.",
     "addError": "Could not add item to cart.",
-    "loading": "Loading products...",
-    "empty": "No textile products found.",
     "errorLoad": "Could not load Textile catalog. Please try again.",
     "noImage": "No image",
     "viewAll": "View All Products",
     "showLess": "Show Less",
     "currencyAmd": "AMD",
+    "quote": "Quality you feel at the very first touch",
+    "noteTitle": "A slower note on linen for your bedside",
+    "noteText": "Soft cloth, quiet colours, and mornings that take their time.",
     "editorial": {
       "eyebrow": "Ventum Textile",
       "title": "Woven for quiet, sunlit mornings.",
@@ -219,6 +212,8 @@
     "categoryNames": {
       "bed-linen": "Bed Linen",
       "natural-fabrics": "Natural Fabrics",
+      "textile-fabrics": "Fabrics",
+      "textile-home": "Home Textiles",
       "bath-towels": "Bath Towels",
       "duvet-covers": "Duvet Covers",
       "drapery-curtains": "Drapery & Curtains",
@@ -275,13 +270,11 @@
     "showAll": "Show all products",
     "backToTop": "Back to collection top"
   },
-  
   "baby": {
     "loading": "Loading Baby products...",
     "error": "Failed to load products. Please try again.",
     "empty": "No products found",
     "emptyText": "Try selecting a different category.",
-    "categories": "Categories",
     "products": "Our Products",
     "addToCart": "Add to cart",
     "cartAdding": "Adding...",
@@ -299,11 +292,23 @@
     "giftText": "A small set, chosen for softness and slow mornings.",
     "noteTitle": "A soft note for the bedside",
     "noteText": "Breathable cotton, calm colours, and room to grow.",
+    "slider": {
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "cart": {
+      "add": "Add to cart",
+      "adding": "Adding...",
+      "addedLabel": "Added",
+      "success": "Added to cart.",
+      "signInRequired": "Sign in is required to add items to the cart."
+    },
     "editorial": {
       "eyebrow": "Ventum Baby",
       "title": "Big love for the littlest people",
       "description": "Soft cotton for quiet naps, first mornings, and small hands.",
       "cta": "See the set",
+      "trust": "100% hypoallergenic cotton · Gentle on delicate skin",
       "mediaAlt": "Ventum Baby seasonal photograph",
       "caption": "First morning"
     },
@@ -316,9 +321,39 @@
       "washText": "It keeps its softness for the next nap."
     },
     "categories": {
+      "label": "Categories",
       "heading": "Little sections",
       "subheading": "Choose a section to filter the set",
-      "all": "The whole set"
+      "all": "The whole set",
+      "items": {
+        "clothing": "Clothing",
+        "bedding": "Bedding sets",
+        "nursery": "Nursery",
+        "essentials": "Essentials"
+      }
+    },
+    "quickView": "Quick view",
+    "quickViewClose": "Close quick view",
+    "fallbackProducts": {
+      "previewNotice": "A curated preview is available while live products load or if the catalog is unavailable.",
+      "addedToPreview": "Added to preview bag",
+      "addedNotice": "Added to your on-page preview bag. Checkout is unavailable until the live catalog reconnects.",
+      "firstOutfit": {
+        "name": "Soft cotton first outfit",
+        "description": "A gentle bodysuit and bonnet for a comfortable first few days."
+      },
+      "cribLinen": {
+        "name": "Baby crib linen set",
+        "description": "Natural fabric and a quiet shade for a softer night's sleep."
+      },
+      "stroller": {
+        "name": "Lightweight city stroller",
+        "description": "A comfortable ride with an easy-fold frame for everyday journeys."
+      },
+      "highChair": {
+        "name": "Wooden feeding chair",
+        "description": "A sturdy wooden seat for your little one's first meals."
+      }
     },
     "story": {
       "eyebrow": "Brand story",
@@ -326,19 +361,24 @@
       "philosophy": "Cloth that stays gentle on the skin, from the first wrap to the next nap.",
       "pillar1": "Cotton that breathes",
       "pillar2": "Quiet colours for the nursery",
-      "pillar3": "Room to grow"
+      "pillar3": "Room to grow",
+      "cta": "Read our story"
     },
     "care": {
       "eyebrow": "Parent care guide",
       "title": "How to care for the first set",
       "intro": "Short steps for washing, drying, and the next nap.",
+      "cta": "Read the guide",
+      "hide": "Hide the guide",
       "step1": "Wash it alone the first time, in mild water.",
       "step2": "Skip fabric softener.",
       "step3": "Dry it in the shade and fold it without ironing."
     },
     "collection": {
+      "eyebrow": "Parents' most loved",
       "heading": "The little collection",
       "count": "Items: {{count}}",
+      "previewBasket": "In your preview bag: {{count}}",
       "categoryLabel": "Section",
       "searchLabel": "Search",
       "resetFilters": "Clear filters",
@@ -354,6 +394,7 @@
     "close": "Close request form",
     "formTitle": "Send a wholesale inquiry",
     "name": "Name",
+    "company": "Company",
     "phone": "Phone",
     "email": "Email",
     "message": "Tell us about your business",
@@ -361,7 +402,8 @@
     "submitting": "Sending...",
     "success": "Thank you. Our team will be in touch.",
     "error": "Could not send your inquiry. Please try again.",
-    "required": "Please complete all fields."
+    "required": "Please complete all fields.",
+    "invalidEmail": "Please enter a valid email address."
   },
   "account": {
     "title": "My account",
@@ -369,6 +411,7 @@
     "profileError": "Could not check your account. Check your connection and try again.",
     "retry": "Try again",
     "signedInAs": "You are signed in.",
+    "active": "Active account",
     "email": "Email",
     "name": "Name",
     "password": "Password",
@@ -392,7 +435,49 @@
     "registerError": "Could not create the account. Try again.",
     "googleUnavailable": "Google sign-in is unavailable.",
     "googleInvalid": "Could not verify the Google account.",
-    "googleEmailUnverified": "The Google email address is not verified."
+    "googleEmailUnverified": "The Google email address is not verified.",
+    "ordersTitle": "Orders",
+    "ordersEmpty": "There are no orders yet.",
+    "ordersLoading": "Loading orders…",
+    "ordersError": "Could not load orders.",
+    "orderAll": "All orders",
+    "orderPending": "Pending",
+    "orderPaid": "Paid",
+    "paidSum": "Total paid orders",
+    "orderOpen": "Open order {{bill}}",
+    "orderClose": "Close",
+    "lineQty": "Quantity: {{count}}",
+    "profileLead": "Your orders and account details.",
+    "placed": "Placed {{date}}",
+    "paidOn": "Paid on {{date}}",
+    "itemCount": "{{count}} items",
+    "orderCancelled": "Cancelled",
+    "cancelOrder": "Cancel order",
+    "cancelConfirm": "Cancel this order? It stays in your history.",
+    "cancelYes": "Yes, cancel",
+    "cancelKeep": "Keep order",
+    "cancelling": "Cancelling…",
+    "cancelError": "Could not cancel the order.",
+    "orderDetails": "Details",
+    "receipt": "Order checkout",
+    "receiptTitle": "Cash receipt",
+    "printReceipt": "Print receipt",
+    "cashCheckoutTitle": "Order checkout",
+    "cashReceived": "Cash received (AMD)",
+    "cashChange": "Change",
+    "cashShort": "The amount received is less than the order total.",
+    "receiptNote": "Receipt note / number",
+    "receiptNotePlaceholder": "Optional",
+    "confirmReceipt": "Order checkout",
+    "receiptChecked": "Receipt confirmed",
+    "paymentMethod": "Payment method",
+    "receiptDate": "Date",
+    "receiptStatus": "Status",
+    "receiptItem": "Item",
+    "receiptQty": "Qty",
+    "receiptAmount": "Amount",
+    "receiptTotal": "Total",
+    "filterEmpty": "No orders in this section."
   },
   "productDetails": {
     "loading": "Loading product...",
@@ -475,6 +560,8 @@
   "searchError": "Search failed. Please try again.",
   "searchLoading": "Searching…",
   "searchEmpty": "No products found.",
+  "searchCategories": "Categories",
+  "searchProducts": "Products",
   "cartPage": {
     "signInTitle": "Please sign in",
     "signInMessage": "You need to sign in to view your shopping cart.",
@@ -496,9 +583,51 @@
     "remove": "Remove",
     "total": "Total",
     "processing": "Processing…",
-    "checkout": "Checkout"
+    "checkout": "Checkout",
+    "crumbHome": "Home",
+    "crumbCart": "Cart",
+    "crumbCheckout": "Checkout",
+    "title": "Complete your order",
+    "lead": "Fill in your details to complete your order.",
+    "stepCart": "Cart",
+    "stepCheckout": "Checkout",
+    "stepDone": "Complete",
+    "cashTitle": "Cash",
+    "cardTitle": "Card",
+    "cashPending": "Your order is recorded. Number: {{bill}}. Payment is still pending.",
+    "fillRequiredFields": "Complete all required fields.",
+    "acceptTermsHint": "Accept the user agreement to continue.",
+    "cardRedirectHint": "After continuing, enter your card details on Idram's secure page.",
+    "terms": "I agree to the order terms and privacy policy.",
+    "continue": "Continue shopping",
+    "qtyLine": "Quantity: {{count}}",
+    "goods": "Goods subtotal",
+    "grandTotal": "Grand total",
+    "pay": "Continue to payment",
+    "placeCash": "Place cash order",
+    "secure": "Payment is completed on Idram. Card details are not entered here.",
+    "contactTitle": "Contact details",
+    "contactDescription": "Enter your contact information.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone number",
+    "email": "Email",
+    "fulfillmentTitle": "How to receive your order",
+    "fulfillmentDescription": "Choose a convenient way to receive your order.",
+    "fulfillmentYerevan": "Delivery in Yerevan",
+    "deliveryTime": "2–3 business days",
+    "fulfillmentPickup": "Pick up in store",
+    "pickupReady": "Available for store pickup.",
+    "address": "Street, building, apartment",
+    "apartmentPhone": "Apartment phone",
+    "city": "City",
+    "postalCode": "Postal code",
+    "paymentTitle": "Payment method",
+    "paymentDescription": "Choose how you would like to pay.",
+    "cashDescription": "The order stays pending until cash payment.",
+    "cardDescription": "Secure payment through Idram.",
+    "cardUnavailable": "Card payment is temporarily unavailable."
   },
-  
   "smallComforts": "Little comforts. Made with love.",
   "allProducts": "All products",
   "ourStory": "Our story",
@@ -510,6 +639,11 @@
   "productCount_one": "{{count}} product",
   "productCount_few": "{{count}} products",
   "productCount_many": "{{count}} products",
-  "productCount_other": "{{count}} products"
-
+  "productCount_other": "{{count}} products",
+  "slider": {
+    "prev": "Previous",
+    "next": "Next",
+    "dot": "Slide {{index}}",
+    "position": "{{current}} / {{total}}"
+  }
 }

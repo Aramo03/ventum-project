@@ -120,6 +120,49 @@ export function productColors(product) {
   return [{ id: single, label: single, hint: '', swatch: '' }]
 }
 
+const UNAVAILABLE_WORDS = new Set([
+  'false',
+  '0',
+  'no',
+  'off',
+  'unavailable',
+  'disabled',
+  'out',
+  'out_of_stock',
+  'outofstock',
+])
+
+function flagValue(value) {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number' && Number.isFinite(value)) return value > 0
+  if (typeof value !== 'string') return null
+
+  const text = value.trim().toLowerCase()
+  if (!text) return null
+  if (UNAVAILABLE_WORDS.has(text)) return false
+  if (text === 'true' || text === '1' || text === 'yes' || text === 'available' || text === 'enabled' || text === 'in_stock') {
+    return true
+  }
+  return null
+}
+
+/** Published and in-stock products are available. A missing flag stays available. */
+export function productAvailable(product) {
+  const source = product && typeof product === 'object' ? product : {}
+  const keys = ['is_published', 'is_available', 'available', 'enabled', 'is_enabled', 'in_stock']
+
+  for (const key of keys) {
+    if (source[key] === undefined || source[key] === null) continue
+    const parsed = flagValue(source[key])
+    if (parsed !== null) return parsed
+  }
+
+  const stock = textField(source.stock_status ?? source.stock).toLowerCase()
+  if (/out of stock|unavailable|нет в наличии|առկա չէ/.test(stock)) return false
+
+  return true
+}
+
 export function productExtras(product) {
   const source =
     product && typeof product === 'object'

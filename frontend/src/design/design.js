@@ -12,11 +12,17 @@ export const LIBRARY = [
   { href: '#type', name: 'Type', note: 'Armenian display and body. Scale for am, en, ru.' },
   { href: '#rhythm', name: 'Space and surface', note: 'Measure, value, elevation, 4:3 media.' },
   { href: '#motion', name: 'Motion', note: 'Durations, easing, shift, and scale tokens.' },
+  { href: '#slider', name: 'Slider', note: 'One slide, three slides, several cards. Hit, result, swap.' },
   { href: '#controls', name: 'Store controls', note: 'Switch, search, category, primary action.' },
   { href: '#purchase', name: 'Button, size, badge', note: 'Six states. Card and Cash. Visa and Mastercard.' },
   { href: '#card', name: 'Product card', note: 'Anatomy and interaction states. Specimen only.' },
   { href: '#form', name: '08 / Form', note: 'Newsletter field states. No live request.' },
   { href: '#feedback', name: '09 / Feedback', note: 'Empty, skeleton, and error. No live request.' },
+]
+
+export const FIELD_TOKENS = [
+  { token: '--ds-page-x', value: '20px / 64px', role: 'Page inline padding, below and from 1024px' },
+  { token: '--ds-section-y', value: '32px / 56px', role: 'Section block padding, below and from 1024px' },
 ]
 
 export const MOTION_TOKENS = [
