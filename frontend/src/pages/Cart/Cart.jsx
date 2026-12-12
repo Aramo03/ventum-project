@@ -88,12 +88,7 @@ function getStoreLabel(store, t) {
 }
 
 function getInitialPaymentChoice() {
-  try {
-    const choice = sessionStorage.getItem(CART_PAYMENT_KEY)
-    return choice === 'cash' || choice === 'card' ? choice : 'card'
-  } catch {
-    return 'card'
-  }
+  return 'cash'
 }
 
 export default function Cart() {
@@ -234,35 +229,6 @@ export default function Cart() {
       }
     } finally {
       setUpdatingSku(null)
-  setError('')
-  setUpdatingSku(sku)
-
-  setCart((current) => {
-    const items = current.items.map((item) => {
-      if (item.sku !== sku) return item
-
-      const price = Number(item.price ?? 0)
-
-      return {
-        ...item,
-        qty,
-        line_total: (price * qty).toFixed(2),
-      }
-    })
-
-    const total = items.reduce(
-      (sum, item) => sum + Number(item.line_total ?? 0),
-      0,
-    )
-
-    return {
-      ...current,
-      items,
-      count: items.reduce(
-        (sum, item) => sum + Number(item.qty ?? 0),
-        0,
-      ),
-      total: total.toFixed(2),
     }
   }
 
@@ -308,7 +274,7 @@ export default function Cart() {
       const supportedLanguage = ['am', 'en', 'ru'].includes(language)
         ? language
         : null
-      const selectedPayment = delivery === 'pickup' ? 'cash' : payment
+      const selectedPayment = 'cash'
       const payload = {
         ...(supportedLanguage ? { language: supportedLanguage } : {}),
         payment: selectedPayment,
@@ -826,18 +792,15 @@ export default function Cart() {
                   </label>
 
                   <label
-                    className={`checkout-option ds-hit ${
-                      payment === 'card'
-                        ? 'checkout-option--active'
-                        : ''
-                    }`}
+                    className="checkout-option checkout-option--disabled"
+                    aria-disabled="true"
                   >
                     <input
                       type="radio"
                       name="payment"
                       value="card"
-                      checked={payment === 'card'}
-                      onChange={() => setPayment('card')}
+                      checked={false}
+                      disabled
                     />
 
                     <span className="checkout-option__icon">
@@ -846,7 +809,7 @@ export default function Cart() {
 
                     <span>
                       <strong>{t('cartPage.cardTitle')}</strong>
-                      <small>{t('cartPage.cardDescription')}</small>
+                      <small>{t('cartPage.cardUnavailable')}</small>
                     </span>
                   </label>
                 </div>

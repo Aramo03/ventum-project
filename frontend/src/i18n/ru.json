@@ -445,7 +445,18 @@
     "paidSum": "Сумма оплаченных заказов",
     "orderOpen": "Открыть заказ {{bill}}",
     "orderClose": "Закрыть",
-    "lineQty": "Количество: {{count}}"
+    "lineQty": "Количество: {{count}}",
+    "profileLead": "Ваши заказы и данные аккаунта.",
+    "placed": "Оформлен {{date}}",
+    "paidOn": "Дата оплаты: {{date}}",
+    "itemCount": "Позиций: {{count}}",
+    "orderCancelled": "Отменён",
+    "cancelOrder": "Отменить заказ",
+    "cancelConfirm": "Отменить этот заказ? Он останется в истории.",
+    "cancelYes": "Да, отменить",
+    "cancelKeep": "Оставить",
+    "cancelling": "Отменяем…",
+    "cancelError": "Не удалось отменить заказ."
   },
   "productDetails": {
     "loading": "Загружаем товар...",
@@ -591,7 +602,8 @@
     "paymentTitle": "Способ оплаты",
     "paymentDescription": "Выберите удобный способ оплаты.",
     "cashDescription": "Заказ останется в ожидании до оплаты наличными.",
-    "cardDescription": "Безопасная оплата через Idram."
+    "cardDescription": "Безопасная оплата через Idram.",
+    "cardUnavailable": "Оплата картой временно недоступна."
   },
   "smallComforts": "Маленькие уютные радости. Сделано с любовью.",
   "allProducts": "Все товары",

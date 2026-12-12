@@ -181,6 +181,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "register": "5/hour",
         "google_login": "10/hour",
+        "password_change": "10/hour",
     },
 }
 
@@ -225,18 +226,36 @@ IDRAM_LANGUAGE = env.str("IDRAM_LANGUAGE", default="RU")
 ORDER_NOTIFY_EMAIL = env.str("ORDER_NOTIFY_EMAIL", default="")
 
 UNFOLD = {
-    "SITE_TITLE": "Ventum Admin",
+    "SITE_TITLE": "Ventum",
     "SITE_HEADER": "Ventum",
+    "SITE_SUBHEADER": "Store admin",
+    "SITE_SYMBOL": "storefront",
+    "SHOW_BACK_BUTTON": True,
+    "COLORS": {
+        "primary": {
+            "50": "244 249 236",
+            "100": "228 241 208",
+            "200": "201 226 166",
+            "300": "168 208 112",
+            "400": "139 192 70",
+            "500": "118 184 42",
+            "600": "92 148 30",
+            "700": "71 114 26",
+            "800": "58 90 24",
+            "900": "48 74 24",
+            "950": "24 40 10",
+        },
+    },
     "SIDEBAR": {
         "show_search": True,
         "show_all_applications": False,
         "navigation": [
             {
-                "title": "Analytics",
+                "title": "Overview",
                 "items": [
                     {
                         "title": "Analytics",
-                        "icon": "analytics",
+                        "icon": "monitoring",
                         "link": "/api/admin/analytics/",
                     }
                 ],
@@ -249,20 +268,27 @@ UNFOLD = {
                 ],
             },
             {
-                "title": "Leads",
+                "title": "Sales",
                 "items": [
-                    {"title": "Newsletter subscribers", "icon": "mail", "link": "/api/admin/leads/newslettersubscriber/"},
-                    {"title": "Wholesale inquiries", "icon": "business", "link": "/api/admin/leads/wholesaleinquiry/"},
+                    {"title": "Orders", "icon": "receipt_long", "link": "/api/admin/orders/order/"},
+                    {"title": "Open carts", "icon": "shopping_cart", "link": "/api/admin/cart/cart/"},
+                ],
+            },
+            {
+                "title": "Customers",
+                "items": [
+                    {"title": "Newsletter", "icon": "mail", "link": "/api/admin/leads/newslettersubscriber/"},
+                    {"title": "Wholesale", "icon": "business", "link": "/api/admin/leads/wholesaleinquiry/"},
                 ],
             },
             {
                 "title": "Content",
                 "items": [
-                    {"title": "Home blocks", "icon": "web", "link": "/api/admin/content/homeblock/"},
+                    {"title": "Homepage", "icon": "web", "link": "/api/admin/content/homeblock/"},
                 ],
             },
             {
-                "title": "Users",
+                "title": "Access",
                 "items": [
                     {"title": "Users", "icon": "person", "link": "/api/admin/accounts/user/"},
                     {"title": "Groups", "icon": "groups", "link": "/api/admin/auth/group/"},

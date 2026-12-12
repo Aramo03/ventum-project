@@ -33,3 +33,23 @@ class OrderDetailView(APIView):
         )
         serializer = OrderDetailSerializer(order)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class OrderCancelView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(request=None, responses={200: OrderDetailSerializer})
+    def post(self, request, bill_no: str):
+        order = get_object_or_404(
+            Order.objects.prefetch_related("items"),
+            bill_no=bill_no,
+            user=request.user,
+        )
+        if order.status != Order.STATUS_PENDING:
+            return Response(
+                {"code": "not_pending", "detail": "Only a pending order can be cancelled."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        order.status = Order.STATUS_CANCELLED
+        order.save(update_fields=("status",))
+        return Response(OrderDetailSerializer(order).data, status=status.HTTP_200_OK)

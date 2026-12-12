@@ -445,7 +445,18 @@
     "paidSum": "Վճարված պատվերների գումարը",
     "orderOpen": "Բացել պատվերը {{bill}}",
     "orderClose": "Փակել",
-    "lineQty": "Քանակ՝ {{count}}"
+    "lineQty": "Քանակ՝ {{count}}",
+    "profileLead": "Ձեր պատվերները և հաշվի տվյալները։",
+    "placed": "Տրված է {{date}}",
+    "paidOn": "Վճարման ամսաթիվ՝ {{date}}",
+    "itemCount": "{{count}} ապրանք",
+    "orderCancelled": "Չեղարկված",
+    "cancelOrder": "Չեղարկել պատվերը",
+    "cancelConfirm": "Չեղարկե՞լ այս պատվերը։ Այն կմնա պատմության մեջ։",
+    "cancelYes": "Այո, չեղարկել",
+    "cancelKeep": "Թողնել",
+    "cancelling": "Չեղարկվում է…",
+    "cancelError": "Չհաջողվեց չեղարկել պատվերը։"
   },
   "productDetails": {
     "loading": "Ապրանքը բեռնվում է...",
@@ -591,7 +602,8 @@
     "paymentTitle": "Վճարման եղանակ",
     "paymentDescription": "Ընտրեք ձեզ հարմար վճարման եղանակը։",
     "cashDescription": "Պատվերը կմնա սպասման մեջ՝ մինչև կանխիկ վճարումը։",
-    "cardDescription": "Անվտանգ վճարում Idram-ի միջոցով։"
+    "cardDescription": "Անվտանգ վճարում Idram-ի միջոցով։",
+    "cardUnavailable": "Քարտով վճարումը ժամանակավորապես անջատված է։"
   },
   "smallComforts": "Փոքր հարմարավետություններ։ Պատրաստված սիրով։",
   "allProducts": "Բոլոր ապրանքները",

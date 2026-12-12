@@ -1,7 +1,17 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
+from unfold.decorators import display
 
 from .models import HomeBlock, HomeBlockTranslation
+
+
+def preferred_translation(rows, attr="title"):
+    by_language = {row.language: getattr(row, attr, "") for row in rows}
+    for code in ("en", "ru", "am"):
+        text = str(by_language.get(code) or "").strip()
+        if text:
+            return text
+    return ""
 
 
 class HomeBlockTranslationInline(TabularInline):
@@ -14,10 +24,21 @@ class HomeBlockTranslationInline(TabularInline):
 
 @admin.register(HomeBlock)
 class HomeBlockAdmin(ModelAdmin):
-    list_display = ("slot", "order")
-    list_display_links = ("slot",)
+    list_display = ("slot", "display_title", "order")
+    list_display_links = ("slot", "display_title")
     list_editable = ("order",)
     list_filter = ("slot",)
-    ordering = ("order",)
+    ordering = ("order", "id")
     search_fields = ("translations__title", "translations__text")
+    empty_value_display = "—"
     inlines = [HomeBlockTranslationInline]
+    fieldsets = (
+        ("Homepage block", {"fields": ("slot", "order")}),
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("translations")
+
+    @display(description="Title", ordering="order")
+    def display_title(self, obj):
+        return preferred_translation(obj.translations.all()) or "—"

@@ -428,6 +428,18 @@
   background: var(--checkout-green-light);
 }
 
+.checkout-option--disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.checkout-option--disabled:hover,
+.checkout-option--disabled:active {
+  border-color: var(--checkout-border);
+  background: transparent;
+  transform: none;
+}
+
 .checkout-option input {
   flex: 0 0 auto;
   order: 2;

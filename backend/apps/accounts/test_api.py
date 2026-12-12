@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from apps.catalog.models import Category, Product, ProductTranslation
+from apps.leads.models import NewsletterSubscriber
 
 User = get_user_model()
 
@@ -125,6 +126,109 @@ class AuthApiTests(TestCase):
         self.assertEqual(response.data["code"], "invalid_password")
         self.assertTrue(response.data["messages"])
         self.assertFalse(User.objects.filter(email="new@example.com").exists())
+
+    def test_profile_updates_name_without_changing_email(self):
+        user = User.objects.create_user(
+            email="buyer@example.com",
+            password=STRONG_PASSWORD,
+            first_name="Ara",
+        )
+        self.client.force_authenticate(user=user)
+        response = self.client.patch(
+            "/api/auth/me/",
+            {
+                "email": "other@example.com",
+                "first_name": " Ani ",
+                "last_name": "Petrosyan",
+                "newsletter": True,
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["email"], "buyer@example.com")
+        self.assertEqual(response.data["first_name"], "Ani")
+        self.assertEqual(response.data["last_name"], "Petrosyan")
+        self.assertTrue(response.data["newsletter"])
+        self.assertTrue(response.data["has_password"])
+        self.assertIn("date_joined", response.data)
+        user.refresh_from_db()
+        self.assertEqual(user.email, "buyer@example.com")
+        self.assertEqual(user.first_name, "Ani")
+        self.assertTrue(
+            NewsletterSubscriber.objects.filter(email__iexact="buyer@example.com").exists()
+        )
+
+        turned_off = self.client.patch(
+            "/api/auth/me/",
+            {"newsletter": False},
+            format="json",
+        )
+        self.assertEqual(turned_off.status_code, 200)
+        self.assertFalse(turned_off.data["newsletter"])
+        self.assertEqual(turned_off.data["first_name"], "Ani")
+        self.assertFalse(NewsletterSubscriber.objects.exists())
+
+    def test_password_change_checks_the_current_password(self):
+        user = User.objects.create_user(
+            email="buyer@example.com",
+            password=STRONG_PASSWORD,
+        )
+        self.client.force_authenticate(user=user)
+        rejected = self.client.post(
+            "/api/auth/password/",
+            {
+                "current_password": "wrong-password",
+                "password": "New-password-9",
+                "password_confirm": "New-password-9",
+            },
+            format="json",
+        )
+        self.assertEqual(rejected.status_code, 400)
+        self.assertEqual(rejected.data["code"], "current_password_invalid")
+
+        mismatch = self.client.post(
+            "/api/auth/password/",
+            {
+                "current_password": STRONG_PASSWORD,
+                "password": "New-password-9",
+                "password_confirm": "Other-password-9",
+            },
+            format="json",
+        )
+        self.assertEqual(mismatch.status_code, 400)
+        self.assertEqual(mismatch.data["code"], "password_mismatch")
+
+        updated = self.client.post(
+            "/api/auth/password/",
+            {
+                "current_password": STRONG_PASSWORD,
+                "password": "New-password-9",
+                "password_confirm": "New-password-9",
+            },
+            format="json",
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertTrue(updated.data["has_password"])
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("New-password-9"))
+
+    def test_account_without_password_can_set_one(self):
+        user = User.objects.create_user(email="google@example.com", password=None)
+        user.set_unusable_password()
+        user.save(update_fields=["password"])
+        self.client.force_authenticate(user=user)
+        response = self.client.post(
+            "/api/auth/password/",
+            {
+                "password": "New-password-9",
+                "password_confirm": "New-password-9",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["has_password"])
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("New-password-9"))
 
 
 @override_settings(GOOGLE_CLIENT_ID="test-client-id")

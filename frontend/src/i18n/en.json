@@ -443,7 +443,18 @@
     "paidSum": "Total paid orders",
     "orderOpen": "Open order {{bill}}",
     "orderClose": "Close",
-    "lineQty": "Quantity: {{count}}"
+    "lineQty": "Quantity: {{count}}",
+    "profileLead": "Your orders and account details.",
+    "placed": "Placed {{date}}",
+    "paidOn": "Paid on {{date}}",
+    "itemCount": "{{count}} items",
+    "orderCancelled": "Cancelled",
+    "cancelOrder": "Cancel order",
+    "cancelConfirm": "Cancel this order? It stays in your history.",
+    "cancelYes": "Yes, cancel",
+    "cancelKeep": "Keep order",
+    "cancelling": "Cancelling…",
+    "cancelError": "Could not cancel the order."
   },
   "productDetails": {
     "loading": "Loading product...",
@@ -589,7 +600,8 @@
     "paymentTitle": "Payment method",
     "paymentDescription": "Choose how you would like to pay.",
     "cashDescription": "The order stays pending until cash payment.",
-    "cardDescription": "Secure payment through Idram."
+    "cardDescription": "Secure payment through Idram.",
+    "cardUnavailable": "Card payment is temporarily unavailable."
   },
   "smallComforts": "Little comforts. Made with love.",
   "allProducts": "All products",

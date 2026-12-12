@@ -127,3 +127,51 @@ class OrderListAndDetailApiTests(APITestCase):
         own_resp = self.client.get(own_url)
         self.assertEqual(own_resp.status_code, status.HTTP_200_OK)
         self.assertEqual(own_resp.data["bill_no"], "BILL-OWN-200")
+
+    def test_only_pending_order_can_be_cancelled(self):
+        pending = Order.objects.create(
+            user=self.user,
+            bill_no="BILL-CANCEL",
+            status="pending",
+            amount=Decimal("1800.00"),
+        )
+        paid = Order.objects.create(
+            user=self.user,
+            bill_no="BILL-PAID",
+            status="paid",
+            amount=Decimal("2200.00"),
+        )
+        foreign = Order.objects.create(
+            user=self.other_user,
+            bill_no="BILL-FOREIGN-CANCEL",
+            status="pending",
+            amount=Decimal("900.00"),
+        )
+
+        pending_url = reverse("orders:order-cancel", kwargs={"bill_no": pending.bill_no})
+        anonymous = self.client.post(pending_url)
+        self.assertEqual(anonymous.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        self._authenticate(self.user)
+        cancelled = self.client.post(pending_url)
+        self.assertEqual(cancelled.status_code, status.HTTP_200_OK)
+        self.assertEqual(cancelled.data["status"], "cancelled")
+        pending.refresh_from_db()
+        self.assertEqual(pending.status, Order.STATUS_CANCELLED)
+
+        again = self.client.post(pending_url)
+        self.assertEqual(again.status_code, status.HTTP_400_BAD_REQUEST)
+
+        paid_resp = self.client.post(
+            reverse("orders:order-cancel", kwargs={"bill_no": paid.bill_no}),
+        )
+        self.assertEqual(paid_resp.status_code, status.HTTP_400_BAD_REQUEST)
+        paid.refresh_from_db()
+        self.assertEqual(paid.status, "paid")
+
+        foreign_resp = self.client.post(
+            reverse("orders:order-cancel", kwargs={"bill_no": foreign.bill_no}),
+        )
+        self.assertEqual(foreign_resp.status_code, status.HTTP_404_NOT_FOUND)
+        foreign.refresh_from_db()
+        self.assertEqual(foreign.status, "pending")

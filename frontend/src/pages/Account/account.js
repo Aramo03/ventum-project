@@ -5,6 +5,16 @@ export async function fetchCurrentUser() {
   return response.data
 }
 
+export async function updateProfile(payload) {
+  const response = await api.patch('/api/auth/me/', payload)
+  return response.data
+}
+
+export async function changePassword(payload) {
+  const response = await api.post('/api/auth/password/', payload)
+  return response.data
+}
+
 export async function fetchOrders() {
   const response = await api.get('/api/orders/')
   return response.data
@@ -13,6 +23,13 @@ export async function fetchOrders() {
 export async function fetchOrderDetails(billNo) {
   const response = await api.get(
     `/api/orders/${encodeURIComponent(billNo)}/`,
+  )
+  return response.data
+}
+
+export async function cancelOrder(billNo) {
+  const response = await api.post(
+    `/api/orders/${encodeURIComponent(billNo)}/cancel/`,
   )
   return response.data
 }
