@@ -9,15 +9,23 @@ class Order(models.Model):
         (STATUS_PENDING, 'Pending'),
         (STATUS_PAID, 'Paid'),
     ]
+    PAYMENT_CARD = 'card'
+    PAYMENT_CASH = 'cash'
+    PAYMENT_CHOICES = [
+        (PAYMENT_CARD, 'Card'),
+        (PAYMENT_CASH, 'Cash'),
+    ]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='orders')
     bill_no = models.CharField(max_length=64, unique=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    payment = models.CharField(max_length=16, choices=PAYMENT_CHOICES, default=PAYMENT_CARD)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     email = models.EmailField()
     name = models.CharField(max_length=255)
     idram_trans_id = models.CharField(max_length=128, blank=True, null=True)
     paid_at = models.DateTimeField(blank=True, null=True)
+    cash_checked_at = models.DateTimeField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

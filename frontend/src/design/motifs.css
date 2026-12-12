@@ -1,0 +1,102 @@
+/*
+  Small light marks in page padding and the gaps between sections.
+  Textile and Baby never share one layer.
+*/
+
+.ds-motifs {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+main:has(> .ds-motifs) {
+  position: relative;
+}
+
+main:has(> .ds-motifs) > :not(.ds-motifs) {
+  position: relative;
+  z-index: 1;
+}
+
+.ds-motif {
+  position: absolute;
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: #6f9a58;
+  opacity: 0.2;
+  transform: rotate(var(--motif-turn, 0deg));
+}
+
+.ds-motifs--textile .ds-motif:nth-child(4n) {
+  color: #b08948;
+  opacity: 0.18;
+}
+
+.ds-motifs--textile .ds-motif:nth-child(4n + 2) {
+  opacity: 0.22;
+}
+
+.ds-motifs--baby .ds-motif {
+  color: #7d9a68;
+  opacity: 0.2;
+}
+
+.ds-motifs--baby .ds-motif:nth-child(odd) {
+  color: #c4a56a;
+  opacity: 0.18;
+}
+
+.ds-motifs--baby .ds-motif:nth-child(3n) {
+  opacity: 0.22;
+}
+
+.ds-motif svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ds-motif--gutter-a,
+.ds-motif--gutter-b,
+.ds-motif--gutter-c {
+  display: none;
+}
+
+@media (min-width: 1120px) {
+  .ds-motif--gutter-a {
+    display: block;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ds-motif--gutter-b {
+    display: block;
+  }
+}
+
+@media (min-width: 1440px) {
+  .ds-motif--gutter-c {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  main.cart-page > .ds-motifs .ds-motif,
+  main.product-details > .ds-motifs .ds-motif {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ds-motifs--panel .ds-motif {
+    width: 16px;
+    height: 16px;
+  }
+}

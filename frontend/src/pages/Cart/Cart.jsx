@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { mediaUrl } from '../../api/client.js'
 import {
+  CART_UPDATED_EVENT,
   checkout as startCheckout,
   deleteCartItem,
   fetchCartItemImage,
@@ -14,6 +15,7 @@ import {
   updateCartItem,
 } from './cart.js'
 
+import Motifs from '../../design/Motifs.jsx'
 import '../../design/controls.css'
 import './cart.css'
 
@@ -174,6 +176,8 @@ export default function Cart() {
 
   useEffect(() => {
     loadCart()
+    window.addEventListener(CART_UPDATED_EVENT, loadCart)
+    return () => window.removeEventListener(CART_UPDATED_EVENT, loadCart)
   }, [loadCart])
 
   useEffect(() => {
@@ -368,6 +372,7 @@ export default function Cart() {
 
   return (
     <main className="cart-page">
+      <Motifs layout="field" />
       <header className="cart-page__header">
         <div className="cart-page__breadcrumbs">
           <Link className="ds-hit" to="/">{t('cartPage.crumbHome')}</Link>

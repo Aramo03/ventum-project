@@ -9,6 +9,7 @@ import {
   isPaidStatus,
   orderLineRows,
 } from './checkout.js'
+import Motifs from '../../design/Motifs.jsx'
 import './checkout.css'
 
 export default function CheckoutFail() {
@@ -65,6 +66,7 @@ export default function CheckoutFail() {
 
   return (
     <main className="checkout-page">
+      <Motifs layout="spread" />
       <section className="vt-panel" aria-labelledby="checkout-fail-title">
         <div className="vt-type">
           <p className="vt-eyebrow">{t('checkout.eyebrowFail')}</p>

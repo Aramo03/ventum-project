@@ -69,6 +69,7 @@ class CheckoutView(APIView):
                 user=request.user,
                 bill_no=f"VNT-TMP-{uuid4().hex}",
                 status="pending",
+                payment=payment,
                 amount=amount.quantize(Decimal("0.01")),
                 email=request.user.email,
                 name=" ".join(

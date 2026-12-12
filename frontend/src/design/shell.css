@@ -11,7 +11,15 @@
   min-height: 100vh;
 }
 
-.ds-shell > main {
+.ds-shell > main,
+.ds-shell > .ds-page-fade,
+.ds-shell > .ds-page-fade > main {
   flex: 1 0 auto;
   min-height: min-content;
+}
+
+.ds-shell > .ds-page-fade {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }

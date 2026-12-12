@@ -25,8 +25,31 @@
   transition: transform var(--ds-duration-slow) var(--ds-ease-standard);
 }
 
-.vt-slider__track.is-dragging {
+.vt-slider__track.is-dragging,
+.vt-slider.is-flowing .vt-slider__track {
   transition: none;
+}
+
+.vt-slider.is-flowing .vt-slider__viewport {
+  container-type: inline-size;
+}
+
+.vt-slider.is-flowing .vt-slider__track {
+  width: max-content;
+  gap: 0;
+  will-change: transform;
+}
+
+.vt-slider__half {
+  display: flex;
+  flex: none;
+  gap: var(--slider-gap, 0px);
+  padding-inline-end: var(--slider-gap, 0px);
+}
+
+.vt-slider.is-flowing .vt-slider__slide {
+  flex-basis: calc((100cqw - (var(--slider-visible, 1) - 1) * var(--slider-gap, 0px)) / var(--slider-visible, 1));
+  width: calc((100cqw - (var(--slider-visible, 1) - 1) * var(--slider-gap, 0px)) / var(--slider-visible, 1));
 }
 
 .vt-slider__slide {
@@ -133,7 +156,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .vt-slider__track,
-  .vt-slider__track.is-dragging {
+  .vt-slider__track.is-dragging,
+  .vt-slider.is-flowing .vt-slider__track {
     transition: none;
   }
 }

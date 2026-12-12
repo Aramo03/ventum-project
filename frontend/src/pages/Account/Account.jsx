@@ -2,13 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
+import CashReceipt from '../../components/CashReceipt/CashReceipt.jsx'
+import { isCashOrder } from '../../components/CashReceipt/cashReceipt.js'
+import { confirmCashOrderCheckout } from '../Cart/cart.js'
+import Motifs from '../../design/Motifs.jsx'
 import {
   fetchCurrentUser,
   fetchOrderDetails,
   fetchOrders,
+  formatAccountAmount,
+  formatOrderDate,
+  formatOrderDateTime,
   loginWithEmail,
   loginWithGoogle,
   logout,
+  orderItemCount,
   registerWithEmail,
   safeReturnPath,
 } from './account.js'
@@ -36,6 +44,28 @@ function GoogleMark() {
   )
 }
 
+function accountInitials(user) {
+  const first = String(user?.first_name || '').trim()
+  const last = String(user?.last_name || '').trim()
+
+  if (first && last) {
+    return `${Array.from(first)[0]}${Array.from(last)[0]}`.toLocaleUpperCase()
+  }
+
+  const source = first || last || String(user?.email || '').split('@')[0]
+  const chars = Array.from(source).filter((char) => /\p{L}|\p{N}/u.test(char))
+  return (chars.slice(0, 2).join('') || '·').toLocaleUpperCase()
+}
+
+function accountDisplayName(user) {
+  const name = [user?.first_name, user?.last_name]
+    .map((part) => String(part || '').trim())
+    .filter(Boolean)
+    .join(' ')
+
+  return name || String(user?.email || '')
+}
+
 function messageFor(error, t, fallbackKey) {
   const code = error.response?.data?.code
   const messages = error.response?.data?.messages
@@ -52,7 +82,7 @@ function messageFor(error, t, fallbackKey) {
 }
 
 function AccountScreen() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const [user, setUser] = useState(null)
@@ -69,9 +99,13 @@ function AccountScreen() {
   const slotRef = useRef(null)
   const [slotWidth, setSlotWidth] = useState(0)
   const [orders, setOrders] = useState([])
+  const [orderFilter, setOrderFilter] = useState('all')
   const [ordersLoading, setOrdersLoading] = useState(false)
   const [ordersError, setOrdersError] = useState(false)
   const [selectedOrder, setSelectedOrder] = useState(null)
+  const [receiptOrder, setReceiptOrder] = useState(null)
+  const [cashChecks, setCashChecks] = useState({})
+  const [confirmingBill, setConfirmingBill] = useState('')
   const [orderDetails, setOrderDetails] = useState(null)
   const [orderLoading, setOrderLoading] = useState(false)
   const [orderError, setOrderError] = useState(false)
@@ -229,16 +263,62 @@ function AccountScreen() {
     logout()
     setUser(null)
     setFormError('')
+    setReceiptOrder(null)
+    setCashChecks({})
+    setConfirmingBill('')
     setSelectedOrder(null)
+    setOrderFilter('all')
   }
+
+  async function confirmCash(order) {
+    if (!isCashOrder(order) || cashChecks[order.bill_no]?.checkedAt || confirmingBill) return
+    setConfirmingBill(order.bill_no)
+    try {
+      const result = await confirmCashOrderCheckout(order.bill_no)
+      if (!isCashOrder(result)) return
+      setOrders((current) => current.filter((item) => item.bill_no !== order.bill_no))
+      if (selectedOrder === order.bill_no) {
+        orderRequestId.current += 1
+        setSelectedOrder(null)
+        setOrderDetails(null)
+      }
+      setReceiptOrder(null)
+    } catch {
+      return
+    } finally {
+      setConfirmingBill('')
+    }
+  }
+
+  const currency = t('checkout.currency')
+  const language = i18n.resolvedLanguage || i18n.language
+  const pendingCount = orders.filter((order) => order.status !== 'paid').length
+  const paidOrders = orders.filter((order) => order.status === 'paid')
+  const paidTotal = paidOrders.reduce((sum, order) => sum + (Number(order.amount) || 0), 0)
+  const visibleOrders = orders.filter((order) => {
+    if (orderFilter === 'pending') return order.status !== 'paid'
+    if (orderFilter === 'paid') return order.status === 'paid'
+    return true
+  })
+  const orderFilters = [
+    { id: 'all', label: t('account.orderAll'), value: String(orders.length) },
+    { id: 'pending', label: t('account.orderPending'), value: String(pendingCount) },
+    { id: 'paid', label: t('account.orderPaid'), value: String(paidOrders.length) },
+  ]
 
   return (
     <main className="account-page">
-      <section className="vt-panel" aria-labelledby="account-title">
-        <div className="vt-type">
-          <p className="vt-eyebrow">{t('brand')}</p>
-          <h1 id="account-title">{t('account.title')}</h1>
-        </div>
+      <Motifs layout="spread" />
+      <section
+        className={user ? 'account-session' : 'account-shell'}
+        aria-labelledby="account-title"
+      >
+        {!user && (
+          <div className="vt-type">
+            <p className="vt-eyebrow">{t('brand')}</p>
+            <h1 id="account-title">{t('account.title')}</h1>
+          </div>
+        )}
 
         {checkingSession && (
           <p className="vt-status" role="status">
@@ -262,28 +342,41 @@ function AccountScreen() {
         )}
 
         {!checkingSession && !loadError && user && (
-          <div className="account-profile">
-            <p className="vt-status vt-status--ok">{t('account.signedInAs')}</p>
-            <dl>
-              <div>
-                <dt>{t('account.email')}</dt>
-                <dd>{user.email}</dd>
-              </div>
-              {(user.first_name || user.last_name) && (
-                <div>
-                  <dt>{t('account.name')}</dt>
-                  <dd>{[user.first_name, user.last_name].filter(Boolean).join(' ')}</dd>
+          <>
+            <header className="account-hero">
+              <div className="account-hero__identity">
+                <span className="account-avatar" aria-hidden="true">{accountInitials(user)}</span>
+                <div className="account-hero__copy">
+                  <p className="account-kicker">{t('account.title')}</p>
+                  <h1 id="account-title">{accountDisplayName(user)}</h1>
+                  <p className="account-hero__email">{user.email}</p>
+                  <span className="account-badge">{t('account.active')}</span>
                 </div>
-              )}
-            </dl>
+              </div>
+              <button className="account-logout ds-hit" onClick={handleLogout} type="button">
+                {t('account.logout')}
+              </button>
+            </header>
 
             <section className="account-orders" aria-labelledby="account-orders-title">
               <h2 id="account-orders-title">{t('account.ordersTitle')}</h2>
-              <div className="account-order-summary ds-swap">
-                <div><span>{t('account.orderAll')}</span><strong>{orders.length}</strong></div>
-                <div><span>{t('account.orderPending')}</span><strong>{orders.filter((order) => order.status === 'pending').length}</strong></div>
-                <div><span>{t('account.orderPaid')}</span><strong>{orders.filter((order) => order.status === 'paid').length}</strong></div>
-                <div><span>{t('account.paidSum')}</span><strong>{orders.filter((order) => order.status === 'paid').reduce((sum, order) => sum + (Number(order.amount) || 0), 0)} {t('checkout.currency')}</strong></div>
+              <div className="account-stats" role="group" aria-label={t('account.ordersTitle')}>
+                {orderFilters.map((filter) => (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    className={`account-stat ds-hit${orderFilter === filter.id ? ' is-active' : ''}`}
+                    aria-pressed={orderFilter === filter.id}
+                    onClick={() => setOrderFilter(filter.id)}
+                  >
+                    <span>{filter.label}</span>
+                    <strong>{filter.value}</strong>
+                  </button>
+                ))}
+                <div className="account-stat account-stat--sum">
+                  <span>{t('account.paidSum')}</span>
+                  <strong className="account-money">{formatAccountAmount(paidTotal, currency)}</strong>
+                </div>
               </div>
 
               {ordersLoading && (
@@ -300,23 +393,76 @@ function AccountScreen() {
               {!ordersLoading && !ordersError && orders.length === 0 && (
                 <p className="account-orders-message ds-result">{t('account.ordersEmpty')}</p>
               )}
-              {!ordersLoading && !ordersError && orders.length > 0 && (
+              {!ordersLoading && !ordersError && orders.length > 0 && visibleOrders.length === 0 && (
+                <p className="account-orders-message ds-result">{t('account.filterEmpty')}</p>
+              )}
+              {!ordersLoading && !ordersError && visibleOrders.length > 0 && (
                 <ul className="account-order-list ds-swap">
-                  {orders.map((order) => (
-                    <li key={order.bill_no}>
-                      <button
-                        className="account-order-row ds-hit"
-                        aria-label={t('account.orderOpen', { bill: order.bill_no })}
-                        ref={(node) => node ? orderRowRefs.current.set(order.bill_no, node) : orderRowRefs.current.delete(order.bill_no)}
-                        onClick={() => openOrder(order.bill_no)}
-                        type="button"
-                      >
-                        <span><strong>{order.bill_no}</strong><small>{order.status === 'paid' ? t('account.orderPaid') : t('account.orderPending')}</small></span>
-                        <span>{order.amount} {t('checkout.currency')}</span>
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </li>
-                  ))}
+                  {visibleOrders.map((order) => {
+                    const paid = order.status === 'paid'
+                    const cash = isCashOrder(order)
+                    const dateLabel = formatOrderDate(order.created_at, language)
+                    const itemCount = orderItemCount(order)
+                    const checkedAt = cashChecks[order.bill_no]?.checkedAt
+                    const paymentLabel = cash
+                      ? t('productCard.cash')
+                      : String(order.payment || '').toLowerCase() === 'card'
+                        ? t('productCard.card')
+                        : ''
+
+                    return (
+                      <li key={order.bill_no}>
+                        <article className="account-order-card">
+                          <div className="account-order-main">
+                            <strong>{order.bill_no}</strong>
+                            <div className="account-order-meta">
+                              {dateLabel && (
+                                <time dateTime={order.created_at}>{dateLabel}</time>
+                              )}
+                              {itemCount !== null && (
+                                <span>{t('account.itemCount', { count: itemCount })}</span>
+                              )}
+                              {paymentLabel && <span className="account-pay-label">{paymentLabel}</span>}
+                              <span className={`account-pill ${paid ? 'account-pill--paid' : 'account-pill--pending'}`}>
+                                {paid ? t('account.orderPaid') : t('account.orderPending')}
+                              </span>
+                              {checkedAt && (
+                                <span className="account-checked">
+                                  <span className="account-pill account-pill--checked">{t('account.receiptChecked')}</span>
+                                  <time dateTime={checkedAt}>{formatOrderDateTime(checkedAt, language)}</time>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="account-order-side">
+                            <span className="account-money">{formatAccountAmount(order.amount, currency)}</span>
+                            <div className="account-order-actions">
+                              {cash && (
+                                <button
+                                  className="account-receipt ds-hit"
+                                  type="button"
+                                  onClick={() => {
+                                    if (isCashOrder(order)) setReceiptOrder(order)
+                                  }}
+                                >
+                                  {t('account.receipt')}
+                                </button>
+                              )}
+                              <button
+                                className="account-details ds-hit"
+                                type="button"
+                                aria-label={t('account.orderOpen', { bill: order.bill_no })}
+                                ref={(node) => node ? orderRowRefs.current.set(order.bill_no, node) : orderRowRefs.current.delete(order.bill_no)}
+                                onClick={() => openOrder(order.bill_no)}
+                              >
+                                {t('account.orderDetails')} →
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
 
@@ -335,12 +481,17 @@ function AccountScreen() {
                   )}
                   {orderDetails && (
                     <>
-                      <p>{orderDetails.status === 'paid' ? t('account.orderPaid') : t('account.orderPending')} · {orderDetails.amount} {t('checkout.currency')}</p>
+                      <p className="account-order-detail__status">
+                        <span className={`account-pill ${orderDetails.status === 'paid' ? 'account-pill--paid' : 'account-pill--pending'}`}>
+                          {orderDetails.status === 'paid' ? t('account.orderPaid') : t('account.orderPending')}
+                        </span>
+                        <span className="account-money">{formatAccountAmount(orderDetails.amount, currency)}</span>
+                      </p>
                       <ul className="account-order-lines">
                         {(orderDetails.items ?? []).map((item, index) => (
                           <li key={`${item.sku ?? index}-${index}`}>
                             <span><strong>{item.name}</strong><small>{item.sku} · {t('account.lineQty', { count: item.qty })}</small></span>
-                            <strong>{item.line_total} {t('checkout.currency')}</strong>
+                            <strong className="account-money">{formatAccountAmount(item.line_total, currency)}</strong>
                           </li>
                         ))}
                       </ul>
@@ -349,10 +500,16 @@ function AccountScreen() {
                 </section>
               )}
             </section>
-            <button className="vt-button ds-hit" onClick={handleLogout} type="button">
-              {t('account.logout')}
-            </button>
-          </div>
+            {receiptOrder && isCashOrder(receiptOrder) && (
+              <CashReceipt
+                order={receiptOrder}
+                draft={cashChecks[receiptOrder.bill_no]}
+                confirming={confirmingBill === receiptOrder.bill_no}
+                onConfirm={() => confirmCash(receiptOrder)}
+                onClose={() => setReceiptOrder(null)}
+              />
+            )}
+          </>
         )}
 
         {!checkingSession && !loadError && !user && (

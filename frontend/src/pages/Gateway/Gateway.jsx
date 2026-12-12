@@ -2,36 +2,36 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client.js'
-import { BABY_NAV_ITEMS, NAV_ITEMS } from '../../components/Header/header.js'
 import { STORE_LINKS } from './gateway.js'
+import Motifs from '../../design/Motifs.jsx'
 import '../../design/controls.css'
 import './gateway.css'
 
-import textileLogo from './textile-logo.jpg'
-import bedroomPhoto from './bedroom.jpg'
-import babyLogo from './baby-logo.jpg'
-import nurseryPhoto from './nursery.jpg'
+const CATEGORY_TARGETS = {
+  textile: ['textile-home', 'textile-fabrics', ''],
+  baby: ['baby-care', 'baby-newborn', 'baby-bedding', ''],
+}
 
 const STORY_DETAILS = {
   '/textile': {
     kind: 'textile',
-    logo: textileLogo,
-    photo: bedroomPhoto,
+    mark: '/brand/ventum-textile.jpg',
     caption: 'gateway.textileCaption',
     designation: 'gateway.textileType',
     title: 'gateway.textileTitle',
     description: 'gateway.textileDescription',
     action: 'gateway.textileAction',
+    categories: 'gateway.textileCategories',
   },
   '/baby': {
     kind: 'baby',
-    logo: babyLogo,
-    photo: nurseryPhoto,
+    mark: '/brand/ventum-baby.jpg',
     caption: 'gateway.babyCaption',
     designation: 'gateway.babyType',
     title: 'gateway.babyTitle',
     description: 'gateway.babyDescription',
     action: 'gateway.babyAction',
+    categories: 'gateway.babyCategories',
   },
 }
 
@@ -48,43 +48,59 @@ function HomeBlock({ hero }) {
 
 function StoryPanel({ store, t }) {
   const story = STORY_DETAILS[store.to]
-  const categories = story.kind === 'baby' ? BABY_NAV_ITEMS : NAV_ITEMS
+  const categories = t(story.categories).split(' · ')
+  const targets = CATEGORY_TARGETS[story.kind]
 
   return (
     <section
-      className={`gateway-panel gateway-panel--${story.kind} ds-hit ds-reveal`}
+      className={`gateway-panel gateway-panel--${story.kind}`}
       data-brand={story.kind}
       aria-labelledby={`gateway-${story.kind}-title`}
     >
-      <div className="gateway-panel__tag">
-        <span>{t(story.caption)}</span>
-      </div>
-
-      <img className="gateway-panel__logo" src={story.logo} alt={t(store.key)} />
-
-      <span className="gateway-panel__designation">{t(story.designation)}</span>
-      <h2 id={`gateway-${story.kind}-title`}>{t(story.title)}</h2>
-      <p className="gateway-panel__description">{t(story.description)}</p>
-
-      <Link className="gateway-panel__action ds-btn ds-btn--card" to={store.to}>
-        {t(story.action)}
-      </Link>
-
-      <img
-        className="gateway-panel__photo"
-        src={story.photo}
-        alt=""
-        loading="lazy"
+      <Motifs theme={story.kind} layout="panel" />
+      <Link
+        className="gateway-panel__cover"
+        to={store.to}
+        tabIndex={-1}
+        aria-hidden="true"
       />
 
+      <div className="gateway-panel__top">
+        <span className="gateway-panel__kicker">
+          Ventum {t(story.designation)}
+        </span>
+        <span className="gateway-panel__tag">{t(story.caption)}</span>
+      </div>
+
+      <div className="gateway-panel__copy">
+        <p className="gateway-panel__mark">
+          <strong>VENTUM</strong>
+          <span>{t(story.designation)}</span>
+        </p>
+        <h2 id={`gateway-${story.kind}-title`}>{t(story.title)}</h2>
+        <p className="gateway-panel__description">{t(story.description)}</p>
+        <Link className="gateway-panel__action ds-btn ds-btn--card" to={store.to}>
+          {t(story.action)}
+        </Link>
+      </div>
+
+      <div className="gateway-panel__frame">
+        <img className="gateway-panel__photo" src={story.mark} alt="" />
+      </div>
+
       <ul className="gateway-panel__categories" aria-label={t(story.caption)}>
-        {categories.map((category) => (
-          <li key={category.slug}>
-            <Link to={`${store.to}?category=${encodeURIComponent(category.slug)}`}>
-              {t(category.key)}
-            </Link>
-          </li>
-        ))}
+        {categories.map((label, index) => {
+          const slug = targets[index] || ''
+          const to = slug
+            ? `${store.to}?category=${encodeURIComponent(slug)}`
+            : store.to
+
+          return (
+            <li key={`${story.kind}-${index}`}>
+              <Link to={to}>{label}</Link>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

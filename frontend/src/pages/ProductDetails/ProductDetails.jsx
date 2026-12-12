@@ -36,6 +36,7 @@ import {
 } from './productDetails'
 
 import './productDetails.css'
+import Motifs from '../../design/Motifs.jsx'
 
 function Icon({ src, width, height }) {
   return <img className="product-details__icon" src={src} width={width} height={height} alt="" />
@@ -274,6 +275,7 @@ export default function ProductDetails() {
   if (loading) {
     return (
       <main className="product-details page" aria-busy="true">
+        <Motifs theme={brand} />
         <div className="product-details__inner">
           <p className="product-details__loading" role="status">{t('productDetails.loading')}</p>
           <div className="product-details__skeleton ds-skeleton" aria-hidden="true" />
@@ -285,6 +287,7 @@ export default function ProductDetails() {
   if (missing) {
     return (
       <main className="product-details page">
+        <Motifs theme={brand} />
         <div className="product-details__message">
           <h1>{t('productDetails.notFound')}</h1>
           <p>{t('productDetails.notFoundText')}</p>
@@ -297,6 +300,7 @@ export default function ProductDetails() {
   if (loadFailed || !product) {
     return (
       <main className="product-details page">
+        <Motifs theme={brand} />
         <div className="product-details__message">
           <h1>{t('productDetails.loadErrorTitle')}</h1>
           <p>{t('productDetails.loadError')}</p>
@@ -344,6 +348,7 @@ export default function ProductDetails() {
 
   return (
     <main className="product-details page" data-brand={brand}>
+      <Motifs theme={brand} />
       <div className="product-details__inner">
         <nav className="product-details__crumbs" aria-label={t('productDetails.breadcrumbs')}>
           <Link to={backTo}>{t('productDetails.home')}</Link>

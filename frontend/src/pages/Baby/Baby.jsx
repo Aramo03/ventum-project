@@ -44,6 +44,13 @@ function BabyMark({ kind }) {
       </svg>
     );
   }
+  if (kind === 'cloud') {
+    return (
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path d="M7.2 16.6h9.1a3.2 3.2 0 0 0 .4-6.4 4.3 4.3 0 0 0-8.2-1.2 2.8 2.8 0 0 0-1.3 7.6Z" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" focusable="false">
       <circle cx="8" cy="7.1" r="2.05" />
@@ -56,29 +63,67 @@ function BabyMark({ kind }) {
   );
 }
 
+const BABY_KINDS = ['star', 'moon', 'bear', 'cloud'];
+const BABY_TURNS = ['-12deg', '14deg', '9deg', '-8deg', '16deg', '-6deg'];
+
+function babyScatter(offset, options = {}) {
+  const sides = options.sides !== false;
+  const secondFloor = options.floor2 !== false;
+  const band = ['8%', '23%', '38%', '53%', '68%', '83%', '95%'];
+  const band2 = ['15%', '31%', '47%', '63%', '79%', '93%'];
+  const floor = ['14%', '32%', '50%', '68%', '86%'];
+  const floor2 = ['6%', '24%', '42%', '60%', '78%', '94%'];
+  const marks = [
+    ...band.map((x, index) => ({
+      kind: BABY_KINDS[(index + offset) % BABY_KINDS.length],
+      place: 'band',
+      x,
+      turn: BABY_TURNS[index % BABY_TURNS.length],
+      scale: '1',
+    })),
+    ...band2.map((x, index) => ({
+      kind: BABY_KINDS[(index + offset + 1) % BABY_KINDS.length],
+      place: 'band2',
+      x,
+      turn: BABY_TURNS[(index + 2) % BABY_TURNS.length],
+      scale: '1',
+    })),
+    ...floor.map((x, index) => ({
+      kind: BABY_KINDS[(index + offset + 2) % BABY_KINDS.length],
+      place: 'floor',
+      x,
+      turn: BABY_TURNS[(index + 1) % BABY_TURNS.length],
+      scale: '1',
+    })),
+    ...(secondFloor ? floor2.map((x, index) => ({
+      kind: BABY_KINDS[(index + offset + 3) % BABY_KINDS.length],
+      place: 'floor2',
+      x,
+      turn: BABY_TURNS[(index + 4) % BABY_TURNS.length],
+      scale: '1',
+    })) : []),
+  ];
+
+  if (!sides) return marks;
+
+  return [
+    ...marks,
+    { kind: BABY_KINDS[offset % 4], place: 'left', y: '34%', turn: '10deg', scale: '1' },
+    { kind: BABY_KINDS[(offset + 1) % 4], place: 'left', y: '70%', turn: '-14deg', scale: '1' },
+    { kind: BABY_KINDS[(offset + 2) % 4], place: 'left2', y: '20%', turn: '8deg', scale: '1' },
+    { kind: BABY_KINDS[(offset + 3) % 4], place: 'left2', y: '86%', turn: '-6deg', scale: '1' },
+    { kind: BABY_KINDS[(offset + 2) % 4], place: 'right', y: '32%', turn: '-9deg', scale: '1' },
+    { kind: BABY_KINDS[(offset + 3) % 4], place: 'right', y: '72%', turn: '12deg', scale: '1' },
+    { kind: BABY_KINDS[offset % 4], place: 'right2', y: '18%', turn: '15deg', scale: '1' },
+    { kind: BABY_KINDS[(offset + 1) % 4], place: 'right2', y: '84%', turn: '-11deg', scale: '1' },
+  ];
+}
+
 const BABY_MOTIF_SETS = {
-  hero: [
-    { kind: 'star', place: 'band', x: '20%', turn: '-12deg', scale: '0.86' },
-    { kind: 'moon', place: 'band', x: '74%', turn: '14deg', scale: '1' },
-    { kind: 'bear', place: 'left', y: '48%', turn: '-8deg', scale: '0.9' },
-    { kind: 'star', place: 'right', y: '62%', turn: '18deg', scale: '0.78' },
-  ],
-  categories: [
-    { kind: 'moon', place: 'band', x: '66%', turn: '-10deg', scale: '0.88' },
-    { kind: 'star', place: 'left', y: '46%', turn: '16deg', scale: '0.8' },
-    { kind: 'bear', place: 'right', y: '64%', turn: '8deg', scale: '0.92' },
-  ],
-  collection: [
-    { kind: 'star', place: 'band', x: '40%', turn: '11deg', scale: '0.84' },
-    { kind: 'bear', place: 'band', x: '82%', turn: '-6deg', scale: '0.9' },
-    { kind: 'moon', place: 'left', y: '34%', turn: '12deg', scale: '0.86' },
-    { kind: 'star', place: 'right', y: '68%', turn: '-16deg', scale: '0.76' },
-  ],
-  story: [
-    { kind: 'moon', place: 'band', x: '32%', turn: '9deg', scale: '0.9' },
-    { kind: 'bear', place: 'left', y: '52%', turn: '-12deg', scale: '0.88' },
-    { kind: 'star', place: 'right', y: '40%', turn: '20deg', scale: '0.8' },
-  ],
+  hero: babyScatter(0, { floor2: false }),
+  categories: babyScatter(1, { sides: false }),
+  collection: babyScatter(2),
+  story: babyScatter(3),
 };
 
 function BabyMotifs({ variant }) {
@@ -500,6 +545,7 @@ export default function Baby() {
             visibleNarrow={1}
             gap="20px"
             controls="bar"
+            flow
           >
             {displayCategories.map((category, index) => (
               <button

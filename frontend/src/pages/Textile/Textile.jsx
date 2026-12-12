@@ -60,37 +60,77 @@ function TextileMark({ kind }) {
   );
 }
 
+const TEXTILE_KINDS = ['scissors', 'thread', 'tape', 'needle'];
+const TEXTILE_TURNS = ['-14deg', '11deg', '8deg', '-16deg', '13deg', '-7deg'];
+
+function textileScatter(offset, sides = true) {
+  const band = ['7%', '22%', '37%', '52%', '67%', '82%', '94%'];
+  const band2 = ['14%', '30%', '46%', '62%', '78%', '92%'];
+  const floor = ['12%', '30%', '48%', '66%', '84%'];
+  const floor2 = ['6%', '22%', '40%', '58%', '76%', '94%'];
+  const marks = [
+    ...band.map((x, index) => ({
+      kind: TEXTILE_KINDS[(index + offset) % TEXTILE_KINDS.length],
+      place: 'band',
+      x,
+      turn: TEXTILE_TURNS[index % TEXTILE_TURNS.length],
+      scale: '1',
+    })),
+    ...band2.map((x, index) => ({
+      kind: TEXTILE_KINDS[(index + offset + 2) % TEXTILE_KINDS.length],
+      place: 'band2',
+      x,
+      turn: TEXTILE_TURNS[(index + 3) % TEXTILE_TURNS.length],
+      scale: '1',
+    })),
+    ...floor.map((x, index) => ({
+      kind: TEXTILE_KINDS[(index + offset + 1) % TEXTILE_KINDS.length],
+      place: 'floor',
+      x,
+      turn: TEXTILE_TURNS[(index + 2) % TEXTILE_TURNS.length],
+      scale: '1',
+    })),
+    ...floor2.map((x, index) => ({
+      kind: TEXTILE_KINDS[(index + offset + 3) % TEXTILE_KINDS.length],
+      place: 'floor2',
+      x,
+      turn: TEXTILE_TURNS[(index + 1) % TEXTILE_TURNS.length],
+      scale: '1',
+    })),
+  ];
+
+  if (!sides) return marks;
+
+  return [
+    ...marks,
+    { kind: TEXTILE_KINDS[offset % 4], place: 'left', y: '36%', turn: '12deg', scale: '1' },
+    { kind: TEXTILE_KINDS[(offset + 2) % 4], place: 'left', y: '68%', turn: '-10deg', scale: '1' },
+    { kind: TEXTILE_KINDS[(offset + 1) % 4], place: 'left2', y: '22%', turn: '-8deg', scale: '1' },
+    { kind: TEXTILE_KINDS[(offset + 3) % 4], place: 'left2', y: '84%', turn: '14deg', scale: '1' },
+    { kind: TEXTILE_KINDS[(offset + 1) % 4], place: 'right', y: '30%', turn: '-12deg', scale: '1' },
+    { kind: TEXTILE_KINDS[(offset + 3) % 4], place: 'right', y: '74%', turn: '9deg', scale: '1' },
+    { kind: TEXTILE_KINDS[offset % 4], place: 'right2', y: '18%', turn: '11deg', scale: '1' },
+    { kind: TEXTILE_KINDS[(offset + 2) % 4], place: 'right2', y: '86%', turn: '-15deg', scale: '1' },
+  ];
+}
+
 const TEXTILE_MOTIF_SETS = {
-  hero: [
-    { kind: 'scissors', place: 'band', x: '24%', turn: '-16deg', scale: '0.92' },
-    { kind: 'tape', place: 'band', x: '76%', turn: '12deg', scale: '1' },
-    { kind: 'needle', place: 'left', y: '44%', turn: '20deg', scale: '0.86' },
-    { kind: 'thread', place: 'right', y: '60%', turn: '-11deg', scale: '1.05' },
-  ],
-  categories: [
-    { kind: 'thread', place: 'band', x: '68%', turn: '8deg', scale: '0.9' },
-    { kind: 'scissors', place: 'left', y: '48%', turn: '-18deg', scale: '0.84' },
-    { kind: 'tape', place: 'right', y: '64%', turn: '15deg', scale: '0.96' },
-  ],
-  story: [
-    { kind: 'needle', place: 'band', x: '36%', turn: '18deg', scale: '0.88' },
-    { kind: 'thread', place: 'left', y: '50%', turn: '-8deg', scale: '1' },
-    { kind: 'scissors', place: 'right', y: '42%', turn: '12deg', scale: '0.9' },
-  ],
-  collection: [
-    { kind: 'tape', place: 'band', x: '42%', turn: '-7deg', scale: '0.94' },
-    { kind: 'needle', place: 'band', x: '84%', turn: '18deg', scale: '0.82' },
-    { kind: 'thread', place: 'left', y: '36%', turn: '10deg', scale: '0.9' },
-    { kind: 'scissors', place: 'right', y: '70%', turn: '-15deg', scale: '0.86' },
+  hero: textileScatter(0),
+  categories: textileScatter(1, false),
+  story: textileScatter(2),
+  collection: textileScatter(3),
+  assurances: [
+    { kind: 'needle', place: 'left', y: '50%', turn: '12deg', scale: '1' },
+    { kind: 'thread', place: 'right', y: '50%', turn: '-10deg', scale: '1' },
   ],
 };
 
 function TextileMotifs({ variant }) {
   return (
     <div className="textile-motifs" aria-hidden="true">
-      {TEXTILE_MOTIF_SETS[variant].map((motif) => (
+      {TEXTILE_MOTIF_SETS[variant].map((motif, index) => (
         <span
-          key={`${variant}-${motif.kind}-${motif.place}-${motif.x || motif.y}`}
+          key={`${variant}-${index}`}
           className={`textile-motif textile-motif--${motif.place}`}
           style={{
             '--motif-x': motif.x,
@@ -408,6 +448,7 @@ export default function Textile() {
 
       {/* 2. Shopping assurances */}
       <section className="textile-assurances ds-reveal" aria-label={t('textile.assurances.label')}>
+        <TextileMotifs variant="assurances" />
         {isNarrow ? (
           <Slider label={t('textile.assurances.label')} visible={1} visibleNarrow={1}>
             {TEXTILE_HIGHLIGHTS.map((item) => (
@@ -456,6 +497,7 @@ export default function Textile() {
           visibleNarrow={1}
           gap="20px"
           controls="bar"
+          flow
         >
           {categoryCards.map((cat) => {
             const isSelected = currentCategory === cat.slug;
@@ -521,6 +563,7 @@ export default function Textile() {
               visibleNarrow={1}
               gap="20px"
               controls="bar"
+              flow
             >
               {featuredProducts.map((product) => (
                 <ProductCard
