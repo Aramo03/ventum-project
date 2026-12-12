@@ -5,6 +5,7 @@ import {
   AUTOPLAY_MS,
   approachSpeed,
   cycleWidthOf,
+  flowCopyCount,
   DRAG_THRESHOLD_PX,
   dragPassed,
   easeStandard,
@@ -70,6 +71,7 @@ export default function Slider({
   const [focused, setFocused] = useState(false)
   const [reduceMotion, setReduceMotion] = useState(() => prefersReducedMotion())
   const [resumeToken, setResumeToken] = useState(0)
+  const [flowCopies, setFlowCopies] = useState(4)
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 1023px)')
@@ -144,13 +146,24 @@ export default function Slider({
     return true
   }
 
+  function syncFlowCopies() {
+    const track = trackRef.current
+    const viewport = viewportRef.current
+    if (!track || !viewport) return
+    const cycle = cycleWidthOf(track)
+    if (!(cycle > 1)) return
+    const needed = flowCopyCount(viewport.clientWidth, cycle)
+    setFlowCopies((current) => (current === needed ? current : needed))
+  }
+
   function paintFlow() {
     const track = trackRef.current
     const cycle = flowRef.current.loop
     if (!track || !(cycle > 0)) return
     const x = wrapOffset(liveFlowOffset(), cycle)
     if (!Number.isFinite(x)) return
-    track.style.transform = `translate3d(${-x}px, 0, 0)`
+    const lead = track.childElementCount >= 3 ? cycle : 0
+    track.style.transform = `translate3d(${-(x + lead)}px, 0, 0)`
   }
 
   function beginNudge(delta) {
@@ -169,6 +182,7 @@ export default function Slider({
 
   useLayoutEffect(() => {
     if (!flowing) return
+    syncFlowCopies()
     paintFlow()
   })
 
@@ -273,6 +287,7 @@ export default function Slider({
     const onResize = () => {
       if (!trackRef.current) return
       measureFlow()
+      syncFlowCopies()
     }
     frame = window.requestAnimationFrame(tick)
     const resize = new ResizeObserver(onResize)
@@ -423,7 +438,7 @@ export default function Slider({
     setFocused(true)
   }
 
-  const many = pages > 1
+  const many = pages > 1 || flowing
   const bar = controls === 'bar'
   const rootClass = [
     'vt-slider',
@@ -456,7 +471,7 @@ export default function Slider({
       {t('slider.next')}
     </button>
   )
-  const dotButtons = dots ? (
+  const dotButtons = dots && pages > 1 ? (
     <div className="vt-slider__dots">
       {Array.from({ length: pages }, (_, dot) => (
         <button
@@ -471,14 +486,15 @@ export default function Slider({
     </div>
   ) : null
 
-  function renderSlide(slide, slideIndex, clone) {
+  function renderSlide(slide, slideIndex, clone, copy = 0) {
     return (
       <div
         className={clone ? 'vt-slider__slide vt-slider__slide--clone' : 'vt-slider__slide'}
-        key={clone ? `clone-${slide.key ?? slideIndex}` : (slide.key ?? slideIndex)}
+        key={clone ? `clone-${copy}-${slide.key ?? slideIndex}` : (slide.key ?? slideIndex)}
         data-index={slideIndex}
         aria-hidden={clone ? 'true' : undefined}
         ref={(node) => {
+          if (copy > 1) return
           slideNodes.current[clone ? slides.length + slideIndex : slideIndex] = node
         }}
       >
@@ -542,14 +558,15 @@ export default function Slider({
           }}
         >
           {flowing ? (
-            <>
-              <div className="vt-slider__half">
-                {slides.map((slide, slideIndex) => renderSlide(slide, slideIndex, false))}
+            Array.from({ length: flowCopies }, (_, copy) => (
+              <div
+                className="vt-slider__half"
+                key={copy === 0 ? 'origin' : `copy-${copy}`}
+                aria-hidden={copy === 0 ? undefined : 'true'}
+              >
+                {slides.map((slide, slideIndex) => renderSlide(slide, slideIndex, copy !== 0, copy))}
               </div>
-              <div className="vt-slider__half" aria-hidden="true">
-                {slides.map((slide, slideIndex) => renderSlide(slide, slideIndex, true))}
-              </div>
-            </>
+            ))
           ) : slides.map((slide, slideIndex) => renderSlide(slide, slideIndex, false))}
         </div>
       </div>
@@ -561,7 +578,7 @@ export default function Slider({
           {bar ? (
             <div className="vt-slider__bar">
               {prevButton}
-              {dotButtons}
+              {dotButtons ?? <span className="vt-slider__dots" />}
               {nextButton}
             </div>
           ) : (

@@ -42,8 +42,22 @@ export function approachSpeed(current, target, dt) {
 
 export function cycleWidthOf(track) {
   if (!track) return 0
-  const cycle = track.scrollWidth / 2
+  const halves = track.querySelectorAll(':scope > .vt-slider__half')
+  if (halves.length >= 2) {
+    const cycle = halves[1].getBoundingClientRect().left - halves[0].getBoundingClientRect().left
+    if (Number.isFinite(cycle) && cycle > 0) return cycle
+  }
+  const sets = Math.max(halves.length, 2)
+  const cycle = track.scrollWidth / sets
   return Number.isFinite(cycle) && cycle > 0 ? cycle : 0
+}
+
+/** Enough repeated sets that a card leaving one edge is already entering the other. */
+export function flowCopyCount(viewportWidth, cycleWidth) {
+  const view = Number(viewportWidth) || 0
+  const cycle = Number(cycleWidth) || 0
+  if (!(view > 0) || !(cycle > 0)) return 3
+  return Math.max(3, Math.ceil(view / cycle) + 2)
 }
 
 export function shortestDelta(from, to, loop) {
