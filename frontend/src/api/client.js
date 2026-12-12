@@ -11,11 +11,40 @@ export const api = axios.create({
   baseURL,
 })
 
+function sameSiteMediaPath(raw) {
+  if (!/^https?:\/\//i.test(raw) || typeof window === 'undefined') return ''
+
+  let url
+  try {
+    url = new URL(raw)
+  } catch {
+    return ''
+  }
+
+  if (!url.pathname.startsWith('/media/')) return ''
+  if (url.hostname !== window.location.hostname) return ''
+
+  const pagePort = window.location.port
+  const mediaPort = url.port
+  const mediaIsDefault =
+    mediaPort === '' || mediaPort === '80' || mediaPort === '443'
+  const pageIsDefault = pagePort === '' || pagePort === '80' || pagePort === '443'
+
+  if (mediaIsDefault && !pageIsDefault) {
+    return `${url.pathname}${url.search}`
+  }
+
+  return ''
+}
+
 export function mediaUrl(path) {
   if (typeof path !== 'string') return ''
 
   const raw = path.trim()
   if (!raw) return ''
+
+  const onThisSite = sameSiteMediaPath(raw)
+  if (onThisSite) return onThisSite
 
   if (/^https?:\/\//i.test(raw)) return raw
 
