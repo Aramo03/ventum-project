@@ -23,12 +23,14 @@ class OrderAdmin(ModelAdmin):
         "bill_no",
         "customer",
         "status_label",
+        "payment",
         "amount_amd",
         "email",
         "created_at",
+        "cash_checked_at",
     )
     list_display_links = ("bill_no", "customer")
-    list_filter = ("status", "created_at")
+    list_filter = ("status", "payment", "created_at")
     list_filter_submit = True
     list_select_related = ("user",)
     date_hierarchy = "created_at"
@@ -44,13 +46,30 @@ class OrderAdmin(ModelAdmin):
     ordering = ("-created_at",)
     empty_value_display = "—"
     save_on_top = True
-    readonly_fields = ("bill_no", "amount", "created_at", "paid_at", "idram_trans_id")
+    readonly_fields = (
+        "bill_no",
+        "amount",
+        "created_at",
+        "paid_at",
+        "idram_trans_id",
+        "cash_checked_at",
+    )
     inlines = [OrderLineInline]
     actions = ("mark_paid", "mark_cancelled")
     fieldsets = (
         (
             "Order",
-            {"fields": ("bill_no", "status", "amount", "created_at", "paid_at")},
+            {
+                "fields": (
+                    "bill_no",
+                    "status",
+                    "payment",
+                    "amount",
+                    "created_at",
+                    "paid_at",
+                    "cash_checked_at",
+                )
+            },
         ),
         ("Customer", {"fields": ("user", "name", "email")}),
         (

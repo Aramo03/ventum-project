@@ -34,6 +34,14 @@ export async function deleteCartItem(sku) {
   return response.data
 }
 
+export async function confirmCashOrderCheckout(billNo) {
+  const response = await api.post(
+    `/api/orders/${encodeURIComponent(billNo)}/cash-checkout/`,
+  )
+  notifyCartUpdated()
+  return response.data
+}
+
 export async function fetchCartItemImage(sku) {
   const response = await api.get(`/api/catalog/products/${encodeURIComponent(sku)}/`)
   const data = response.data || {}

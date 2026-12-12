@@ -116,7 +116,32 @@
   }
 }
 
+html[data-motion="io"] .ds-reveal:not(.is-inview) {
+  animation: none;
+  opacity: 0;
+  transform: translateY(var(--ds-motion-shift));
+}
+
+html[data-motion="io"] .ds-reveal.is-inview {
+  animation: ds-reveal var(--ds-duration-slow) var(--ds-ease-enter) both;
+}
+
+.ds-page-fade {
+  animation: ds-reveal var(--ds-duration-enter) var(--ds-ease-enter) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html[data-motion="io"] .ds-reveal:not(.is-inview),
+  html[data-motion="io"] .ds-reveal.is-inview {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .ds-page-fade {
+    animation: none;
+  }
+
   .ds-reveal {
     animation: none;
     opacity: 1;

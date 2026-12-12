@@ -3,6 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import { LANGUAGES } from '../../components/Header/header.js'
+import CashReceipt from '../../components/CashReceipt/CashReceipt.jsx'
+import { isCashOrder } from '../../components/CashReceipt/cashReceipt.js'
+import { confirmCashOrderCheckout } from '../Cart/cart.js'
+import Motifs from '../../design/Motifs.jsx'
 import {
   fetchCurrentUser,
   cancelOrder,
@@ -136,6 +140,9 @@ function AccountScreen() {
   const [cancelArmed, setCancelArmed] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState(false)
+  const [receiptOrder, setReceiptOrder] = useState(null)
+  const [cashChecks, setCashChecks] = useState({})
+  const [confirmingBill, setConfirmingBill] = useState('')
   const orderRowRefs = useRef(new Map())
   const orderRequestId = useRef(0)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -189,8 +196,8 @@ function AccountScreen() {
       setOpenSetting('')
       return
     }
-    if (historyOpen) loadOrders()
-  }, [user, historyOpen, loadOrders])
+    loadOrders()
+  }, [user, loadOrders])
 
   const openOrder = useCallback(async (billNo) => {
     const requestId = ++orderRequestId.current
@@ -329,6 +336,7 @@ function AccountScreen() {
         order.bill_no === billNo ? { ...order, status: updated.status } : order
       )))
       setCancelArmed(false)
+      if (receiptOrder?.bill_no === billNo) setReceiptOrder(null)
     } catch (error) {
       if (error.response?.status === 401) {
         logout()
@@ -341,11 +349,39 @@ function AccountScreen() {
     }
   }
 
+  async function confirmCash(order) {
+    if (!isCashOrder(order) || cashChecks[order.bill_no]?.checkedAt || confirmingBill) return
+    setConfirmingBill(order.bill_no)
+    try {
+      const result = await confirmCashOrderCheckout(order.bill_no)
+      if (!isCashOrder(result)) return
+      setOrders((current) => current.filter((item) => item.bill_no !== order.bill_no))
+      if (selectedOrder === order.bill_no) {
+        orderRequestId.current += 1
+        setSelectedOrder(null)
+        setOrderDetails(null)
+        setCancelArmed(false)
+        setCancelError(false)
+      }
+      setReceiptOrder(null)
+    } catch (error) {
+      if (error.response?.status === 401) {
+        logout()
+        setUser(null)
+      }
+    } finally {
+      setConfirmingBill('')
+    }
+  }
+
   function handleLogout() {
     logout()
     setUser(null)
     setFormError('')
     setSelectedOrder(null)
+    setReceiptOrder(null)
+    setCashChecks({})
+    setConfirmingBill('')
     setCancelArmed(false)
     setCancelError(false)
     setHistoryOpen(false)
@@ -458,6 +494,7 @@ function AccountScreen() {
 
   return (
     <main className="account-page">
+      <Motifs layout="spread" />
       {signedIn && (
         <div className="account-board">
           <header className="account-hero">
@@ -542,6 +579,7 @@ function AccountScreen() {
                             <small className={orderStatusClass(order.status)}>
                               {orderStatusLabel(order.status, t)}
                             </small>
+                            {isCashOrder(order) && <small>{t('productCard.cash')}</small>}
                             {placed && <small>{t('account.placed', { date: placed })}</small>}
                             {itemCount > 0 && <small>{t('account.itemCount', { count: itemCount })}</small>}
                           </span>
@@ -592,6 +630,16 @@ function AccountScreen() {
                             </li>
                           ))}
                         </ul>
+                        {isCashOrder(orderDetails) && orderDetails.status !== 'cancelled' && (
+                          <button
+                            className="account-receipt ds-hit"
+                            disabled={confirmingBill === orderDetails.bill_no}
+                            onClick={() => setReceiptOrder(orderDetails)}
+                            type="button"
+                          >
+                            {t('account.receipt')}
+                          </button>
+                        )}
                         {orderDetails.status === 'pending' && (
                           <div className="account-cancel ds-result">
                             {cancelError && <p role="alert">{t('account.cancelError')}</p>}
@@ -638,6 +686,15 @@ function AccountScreen() {
               </div>
             )}
           </section>
+          {receiptOrder && isCashOrder(receiptOrder) && (
+            <CashReceipt
+              order={receiptOrder}
+              draft={cashChecks[receiptOrder.bill_no]}
+              confirming={confirmingBill === receiptOrder.bill_no}
+              onConfirm={() => confirmCash(receiptOrder)}
+              onClose={() => setReceiptOrder(null)}
+            />
+          )}
         </div>
       )}
 

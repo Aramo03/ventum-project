@@ -4,7 +4,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("orders", "0001_initial"),
+        ("orders", "0003_order_cash_checked_at"),
     ]
 
     operations = [

@@ -9,6 +9,7 @@ import Gateway from './pages/Gateway/Gateway.jsx'
 import { useShop } from './design/useShop.js'
 import './design/shell.css'
 import './design/motion.css'
+import './design/atelier.css'
 
 const Textile = lazy(() => import('./pages/Textile/Textile.jsx'))
 const Baby = lazy(() => import('./pages/Baby/Baby.jsx'))
@@ -76,6 +77,45 @@ export default function App() {
   }, [pathname, t, i18n.language])
 
   useEffect(() => {
+    const root = document.documentElement
+    root.dataset.motion = 'io'
+    const seen = new WeakSet()
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-inview')
+          io.unobserve(entry.target)
+        })
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    )
+
+    const scan = () => {
+      document.querySelectorAll('.ds-reveal').forEach((node) => {
+        if (seen.has(node) || node.classList.contains('is-inview')) return
+        seen.add(node)
+        io.observe(node)
+      })
+    }
+
+    scan()
+    const host = document.getElementById('root')
+    const changes = host
+      ? new MutationObserver(scan)
+      : null
+    if (host && changes) {
+      changes.observe(host, { childList: true, subtree: true })
+    }
+
+    return () => {
+      io.disconnect()
+      changes?.disconnect()
+      delete root.dataset.motion
+    }
+  }, [pathname])
+
+  useEffect(() => {
     const chosen = activeLanguageCode(i18n.resolvedLanguage || i18n.language)
     let stored = ''
     try {
@@ -91,8 +131,9 @@ export default function App() {
   ) : (
     <Suspense
       fallback={
-        <main className="page" role="status">
-          {t('common.loading')}
+        <main className="page ds-loading" role="status">
+          <span className="ds-loading__mark">Ventum</span>
+          <span>{t('common.loading')}</span>
         </main>
       }
     >
@@ -115,7 +156,9 @@ export default function App() {
   return (
     <div className="ds-shell" {...(shop ? { 'data-shop': shop } : {})}>
       <Header />
-      {page}
+      <div key={pathname} className="ds-page-fade">
+        {page}
+      </div>
       <Footer />
     </div>
   )

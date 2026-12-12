@@ -1,0 +1,467 @@
+/*
+  Shared visual layer. Selectors stay under .ds-shell so they win
+  over page styles without changing markup contracts.
+*/
+
+.ds-loading {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.65rem;
+  min-height: 50vh;
+  color: #5c6758;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.ds-loading__mark {
+  font-family: var(--ds-font-display);
+  font-size: 1.8rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1c261f;
+}
+
+.ds-shell {
+  color: #243024;
+  background: #f6f3ec;
+}
+
+.ds-shell .site-header {
+  --header-accent: #3f5c38;
+  --header-text: #1c261f;
+  --header-muted: #6d766b;
+  --header-border: rgb(28 38 31 / 8%);
+  --header-background: rgb(246 243 236 / 88%);
+  --header-top: #efece4;
+  border-bottom-color: rgb(28 38 31 / 8%);
+  background: rgb(246 243 236 / 84%);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+
+.ds-shell .site-header.is-scrolled {
+  box-shadow: 0 10px 30px rgb(28 38 31 / 8%);
+}
+
+.ds-shell .site-header__main {
+  background: transparent;
+}
+
+.ds-shell .site-header__brand {
+  align-items: flex-start;
+  min-width: max-content;
+}
+
+.ds-shell .site-header__brand strong {
+  font-family: var(--ds-font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.ds-shell .site-header__brand span {
+  margin-top: 0.28rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.62rem;
+}
+
+.ds-shell .site-header__search,
+.ds-shell .site-header--textile .site-header__search,
+.ds-shell .site-header--baby .site-header__search {
+  border-radius: 999px;
+  border: 1px solid rgb(28 38 31 / 10%);
+  background: rgb(255 253 249 / 78%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%);
+}
+
+.ds-shell .site-header__search:focus-within,
+.ds-shell .site-header--textile .site-header__search:focus-within {
+  border-color: #3f5c38;
+  box-shadow: 0 0 0 4px rgb(63 92 56 / 12%);
+}
+
+.ds-shell .site-header__search-results {
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--ds-elev-2);
+}
+
+.ds-shell .site-header__lang[aria-pressed="true"],
+.ds-shell .site-header--textile .site-header__lang[aria-pressed="true"],
+.ds-shell .site-header--baby .site-header__lang[aria-pressed="true"] {
+  background: #1c261f;
+  color: #f7f3ea;
+}
+
+.ds-shell .vt-footer {
+  background: #1c261f;
+  color: #f4efe6;
+  border-top: 0;
+}
+
+.ds-shell .vt-footer__legal,
+.ds-shell .vt-footer__legal .vt-footer__copyright,
+.ds-shell .vt-footer__legal-link,
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-footer__tagline,
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-newsletter__label {
+  color: #d9d2c6;
+}
+
+.ds-shell .vt-footer__legal-link:hover,
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-footer__brand {
+  color: #f7f3ea;
+}
+
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-footer__brand {
+  font-family: var(--ds-font-display);
+  font-size: clamp(1.6rem, 2vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.ds-shell .vt-footer__sep,
+.ds-shell .vt-footer__divider,
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-footer__divider {
+  color: rgb(247 243 234 / 28%);
+  border-color: rgb(247 243 234 / 14%);
+}
+
+.ds-shell .vt-newsletter__row,
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-newsletter__row {
+  border-color: rgb(247 243 234 / 16%);
+  background: rgb(255 253 249 / 6%);
+}
+
+.ds-shell .vt-newsletter__input,
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-newsletter__input {
+  color: #f7f3ea;
+}
+
+.ds-shell .vt-newsletter__input::placeholder {
+  color: rgb(247 243 234 / 55%);
+}
+
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-newsletter__submit {
+  background: #f4efe4;
+  color: #1c261f;
+  box-shadow: none;
+}
+
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-newsletter__submit:hover:not(:disabled) {
+  background: #fff;
+}
+
+.ds-shell .vt-footer[data-footer-variant="store"] .vt-footer__mark {
+  border-color: rgb(247 243 234 / 18%);
+  background: rgb(255 253 249 / 8%);
+  color: #f7f3ea;
+  box-shadow: none;
+}
+
+.ds-shell .vt-footer[data-footer-variant="gateway"] {
+  background: #141816;
+}
+
+.ds-shell .textile-page,
+.ds-shell .baby-page,
+.ds-shell .product-details.page,
+.ds-shell .cart-page {
+  background: #f6f3ec;
+}
+
+.ds-shell .textile-editorial__title,
+.ds-shell .textile-story__title,
+.ds-shell .textile-section-title,
+.ds-shell .baby-hero__title,
+.ds-shell .baby-section-title,
+.ds-shell .product-details__purchase h1,
+.ds-shell .cart-page__header h1,
+.ds-shell .account-hero h1,
+.ds-shell .account-shell h1,
+.ds-shell .vt-type h1,
+.ds-shell .wholesale-block__offer h2,
+.ds-shell .catalog-state__title {
+  font-family: var(--ds-font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.ds-shell .textile-eyebrow,
+.ds-shell .baby-eyebrow,
+.ds-shell .account-kicker,
+.ds-shell .vt-eyebrow,
+.ds-shell .wholesale-block__eyebrow {
+  letter-spacing: 0.16em;
+  font-weight: 650;
+}
+
+.ds-shell .textile-editorial {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgb(255 255 255 / 55%), transparent 42%),
+    linear-gradient(160deg, #f7f4ec 0%, #ebe6da 100%);
+}
+
+.ds-shell .textile-editorial__media,
+.ds-shell .textile-story__media,
+.ds-shell .baby-photo {
+  overflow: hidden;
+}
+
+.ds-shell .textile-editorial__photo,
+.ds-shell .textile-story__photo,
+.ds-shell .textile-category-tile__media img,
+.ds-shell .baby-photo__img,
+.ds-shell .product-details__photo {
+  transition: transform 800ms var(--ds-ease-enter);
+}
+
+.ds-shell .textile-editorial__media:hover .textile-editorial__photo,
+.ds-shell .textile-story__media:hover .textile-story__photo,
+.ds-shell .textile-category-tile:hover .textile-category-tile__media img,
+.ds-shell .baby-photo:hover .baby-photo__img,
+.ds-shell .product-details__stage:hover .product-details__photo {
+  transform: scale(1.045);
+}
+
+.ds-shell .textile-assurances {
+  padding-block: 22px;
+  border: 0;
+  background: #1c261f;
+  color: #f4efe6;
+}
+
+.ds-shell .textile-assurance-item__icon {
+  border-color: rgb(244 239 228 / 24%);
+  background: rgb(244 239 228 / 8%);
+  color: #f4efe6;
+}
+
+.ds-shell .textile-categories {
+  background: #fbfaf6;
+}
+
+.ds-shell .textile-story,
+.ds-shell .baby-story {
+  background:
+    linear-gradient(180deg, #f3efe4 0%, #f7f4ec 100%);
+}
+
+.ds-shell .textile-products-grid .product-card,
+.ds-shell .baby-product-grid .product-card,
+.ds-shell .product-card {
+  border: 0;
+  border-radius: 20px;
+  background: #fffdf9;
+  box-shadow: 0 12px 32px rgb(28 38 31 / 6%);
+}
+
+.ds-shell .textile-products-grid .product-card:hover,
+.ds-shell .baby-product-grid .product-card:hover,
+.ds-shell .product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 44px rgb(28 38 31 / 12%);
+}
+
+.ds-shell .textile-products-grid .product-card__name,
+.ds-shell .product-card__name {
+  font-family: var(--ds-font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.ds-shell .product-card__media {
+  background: #f3efe6;
+}
+
+.ds-shell .product-card__add-button {
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.ds-shell .textile-btn,
+.ds-shell .baby-btn--primary,
+.ds-shell .ds-btn {
+  letter-spacing: 0.01em;
+}
+
+.ds-shell .textile-pill,
+.ds-shell .baby-chip {
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds-shell .baby-hero__title {
+  font-size: clamp(2.6rem, 4.4vw, 4.2rem);
+  line-height: 1.05;
+}
+
+.ds-shell .baby-hero {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgb(255 255 255 / 70%), transparent 36%),
+    #f7f3ea;
+}
+
+.ds-shell .baby-collection {
+  background: #fbfaf6;
+}
+
+.ds-shell .product-details[data-brand="textile"],
+.ds-shell .product-details[data-brand="baby"] {
+  --pd-action: #3f5c38;
+  --pd-action-shadow: rgb(63 92 56 / 22%);
+  --pd-action-soft: #f3f6f0;
+  background: #f6f3ec;
+}
+
+.ds-shell .product-details__stage {
+  border-radius: 28px;
+  box-shadow: var(--ds-elev-2);
+}
+
+.ds-shell .product-details__purchase {
+  padding: 8px 4px 0;
+}
+
+.ds-shell .cart-page {
+  --checkout-green: #3f5c38;
+  --checkout-green-dark: #314830;
+  --checkout-background: #f6f3ec;
+}
+
+.ds-shell .cart-page__header h1 {
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+}
+
+.ds-shell .account-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-block: 2.5rem 4rem;
+  padding-inline: max(1.25rem, calc((100% - (980px - 2.5rem)) / 2));
+}
+
+.ds-shell .account-hero,
+.ds-shell .account-shell,
+.ds-shell .account-order-card {
+  border: 0;
+  border-radius: 22px;
+  background: #fffdf9;
+  box-shadow: 0 14px 36px rgb(28 38 31 / 6%);
+}
+
+.ds-shell .account-avatar {
+  background: #1c261f;
+  color: #f7f3ea;
+}
+
+.ds-shell .checkout-page,
+.ds-shell .not-found-page {
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  max-width: none;
+  min-height: 62vh;
+  margin: 0;
+  padding: clamp(2.5rem, 7vw, 5.5rem) 1.25rem 4rem;
+  background:
+    radial-gradient(ellipse at top, rgb(255 255 255 / 72%), transparent 46%),
+    #f6f3ec;
+  box-sizing: border-box;
+}
+
+.ds-shell .checkout-page .vt-panel,
+.ds-shell .not-found-page .vt-panel {
+  width: min(38rem, 100%);
+  margin: 0;
+  padding: clamp(1.6rem, 4vw, 2.6rem);
+  border: 0;
+  border-radius: 28px;
+  background: #fffdf9;
+  box-shadow: var(--ds-elev-2);
+}
+
+.ds-shell .shop-block.wholesale-block {
+  border: 0;
+  border-radius: 28px;
+  background:
+    linear-gradient(135deg, #fffdf9 0%, #f3efe4 100%);
+  box-shadow: 0 16px 40px rgb(28 38 31 / 6%);
+}
+
+.ds-shell .vt-slider__prev,
+.ds-shell .vt-slider__next {
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 253 249 / 92%);
+  box-shadow: 0 10px 24px rgb(28 38 31 / 14%);
+  backdrop-filter: blur(10px);
+}
+
+.ds-shell .vt-slider__prev:hover:not(:disabled),
+.ds-shell .vt-slider__next:hover:not(:disabled) {
+  background: #1c261f;
+  color: #f7f3ea;
+}
+
+.ds-shell .vt-slider__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 0;
+  background: rgb(28 38 31 / 28%);
+  transition:
+    width var(--ds-duration-base) var(--ds-ease-standard),
+    background-color var(--ds-duration-base) var(--ds-ease-standard);
+}
+
+.ds-shell .vt-slider__dot[aria-current="true"] {
+  width: 1.35rem;
+  background: #1c261f;
+}
+
+.ds-shell .cash-checkout {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--ds-elev-2);
+}
+
+@media (max-width: 600px) {
+  .ds-shell .site-header__main-inner {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .ds-shell .site-header__brand strong {
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+  }
+
+  .ds-shell .baby-hero__title,
+  .ds-shell .textile-editorial__title {
+    font-size: clamp(2.1rem, 10vw, 2.8rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .ds-shell .site-header__brand strong {
+    font-size: 0.84rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-shell .textile-editorial__photo,
+  .ds-shell .textile-story__photo,
+  .ds-shell .textile-category-tile__media img,
+  .ds-shell .baby-photo__img,
+  .ds-shell .product-details__photo,
+  .ds-shell .product-card,
+  .ds-shell .vt-slider__dot {
+    transition: none;
+    transform: none;
+  }
+}

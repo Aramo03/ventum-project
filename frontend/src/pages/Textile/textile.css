@@ -22,7 +22,8 @@
 .textile-editorial,
 .textile-categories,
 .textile-story,
-.textile-collection {
+.textile-collection,
+.textile-assurances {
   position: relative;
 }
 
@@ -32,23 +33,33 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  color: #5a645c;
+  color: #6f9a58;
 }
 
 .textile-editorial > :not(.textile-motifs),
 .textile-categories > :not(.textile-motifs),
 .textile-story > :not(.textile-motifs),
-.textile-collection > :not(.textile-motifs) {
+.textile-collection > :not(.textile-motifs),
+.textile-assurances > :not(.textile-motifs) {
   position: relative;
   z-index: 1;
 }
 
 .textile-motif {
   position: absolute;
-  width: 28px;
-  height: 28px;
+  width: 14px;
+  height: 14px;
+  opacity: 0.2;
+  transform: rotate(var(--motif-turn, 0deg));
+}
+
+.textile-motif:nth-child(4n) {
+  color: #b08948;
   opacity: 0.18;
-  transform: rotate(var(--motif-turn, 0deg)) scale(var(--motif-scale, 1));
+}
+
+.textile-motif:nth-child(4n + 2) {
+  opacity: 0.22;
 }
 
 .textile-motif svg {
@@ -57,43 +68,82 @@
   height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.4;
+  stroke-width: 1.25;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.textile-motif--band {
-  top: 16px;
+.textile-motif--band,
+.textile-motif--band2 {
+  top: 6px;
   left: var(--motif-x);
 }
 
-.textile-motif--left {
-  left: 18px;
+.textile-motif--floor,
+.textile-motif--floor2 {
+  bottom: 6px;
+  left: var(--motif-x);
+}
+
+.textile-motif--left,
+.textile-motif--left2 {
+  left: 3px;
   top: var(--motif-y);
 }
 
-.textile-motif--right {
-  right: 18px;
+.textile-motif--right,
+.textile-motif--right2 {
+  right: 3px;
   top: var(--motif-y);
 }
 
-@media (max-width: 1023px) {
+.textile-motif--band2,
+.textile-motif--floor2,
+.textile-motif--left2,
+.textile-motif--right2 {
+  display: none;
+}
+
+@media (min-width: 1024px) {
   .textile-motif {
-    width: 14px;
-    height: 14px;
-    opacity: 0.16;
+    width: 20px;
+    height: 20px;
   }
 
   .textile-motif--band {
     top: 8px;
   }
 
+  .textile-motif--band2 {
+    display: block;
+    top: 34px;
+  }
+
+  .textile-motif--floor {
+    bottom: 8px;
+  }
+
+  .textile-motif--floor2 {
+    display: block;
+    bottom: 34px;
+  }
+
   .textile-motif--left {
-    left: 3px;
+    left: 14px;
+  }
+
+  .textile-motif--left2 {
+    display: block;
+    left: 40px;
   }
 
   .textile-motif--right {
-    right: 3px;
+    right: 14px;
+  }
+
+  .textile-motif--right2 {
+    display: block;
+    right: 40px;
   }
 }
 

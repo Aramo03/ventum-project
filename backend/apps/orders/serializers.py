@@ -14,7 +14,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ["bill_no", "status", "amount", "created_at", "paid_at", "items"]
+        fields = ["bill_no", "status", "payment", "amount", "email", "name", "created_at", "paid_at", "items"]
 
 
 class OrderListSerializer(OrderSerializer):

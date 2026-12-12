@@ -100,6 +100,48 @@ function getProductsFromResponse(data) {
   return []
 }
 
+function matchesSearchText(value, query) {
+  const needle = String(query || '').trim().toLowerCase()
+  if (!needle) return false
+  return String(value || '').toLowerCase().includes(needle)
+}
+
+function buildCategorySuggestions(query, catalogCategories, navItems, labelFor) {
+  const trimmed = String(query || '').trim()
+  if (!trimmed) return []
+
+  const suggestions = []
+  const seen = new Set()
+
+  for (const category of catalogCategories) {
+    const slug = String(category?.slug || '').trim()
+    const name = String(category?.name || '').trim()
+    if (!slug || seen.has(slug)) continue
+    if (!matchesSearchText(name, trimmed) && !matchesSearchText(slug, trimmed)) {
+      continue
+    }
+    seen.add(slug)
+    suggestions.push({ slug, label: name || slug })
+  }
+
+  for (const item of navItems) {
+    const slug = String(item?.slug || '').trim()
+    if (!slug || seen.has(slug)) continue
+    const label = labelFor(item)
+    if (
+      !matchesSearchText(label, trimmed) &&
+      !matchesSearchText(item.label, trimmed) &&
+      !matchesSearchText(slug, trimmed)
+    ) {
+      continue
+    }
+    seen.add(slug)
+    suggestions.push({ slug, label })
+  }
+
+  return suggestions.slice(0, 6)
+}
+
 export default function Header() {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
@@ -132,8 +174,10 @@ export default function Header() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
 
   const [searchResults, setSearchResults] = useState([])
+  const [catalogCategories, setCatalogCategories] = useState([])
   const [isSearchLoading, setIsSearchLoading] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [activeSuggestion, setActiveSuggestion] = useState(-1)
 
   const [canScrollCategories, setCanScrollCategories] = useState(false)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -166,6 +210,7 @@ export default function Header() {
         !searchRef.current.contains(event.target)
       ) {
         setIsSearchOpen(false)
+        setActiveSuggestion(-1)
       }
     }
 
@@ -196,6 +241,7 @@ export default function Header() {
   // SEARCH QUERY SYNC
   useEffect(() => {
     setQuery(urlQuery)
+    setActiveSuggestion(-1)
   }, [urlQuery])
 
   // LIVE PRODUCT SEARCH BY NAME OR SKU
@@ -216,7 +262,7 @@ export default function Header() {
       try {
         const response = await api.get('/api/catalog/products/', {
           params: {
-            q: trimmedQuery,
+            q: trimmedQuery.toLowerCase(),
             store: isBaby ? 'baby' : 'textile',
           },
         })
@@ -242,7 +288,37 @@ export default function Header() {
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [query, isBaby])
+  }, [query, isBaby, activeLanguage])
+
+  // CATEGORY NAMES FOR THE ACTIVE STORE AND LANGUAGE
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadCategories() {
+      try {
+        const response = await api.get('/api/catalog/categories/', {
+          params: {
+            store: isBaby ? 'baby' : 'textile',
+          },
+        })
+
+        if (!cancelled) {
+          setCatalogCategories(getProductsFromResponse(response.data))
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Category search failed:', error)
+          setCatalogCategories([])
+        }
+      }
+    }
+
+    loadCategories()
+
+    return () => {
+      cancelled = true
+    }
+  }, [isBaby, activeLanguage])
 
   // CART COUNT
   useEffect(() => {
@@ -472,15 +548,74 @@ export default function Header() {
     }
   }
 
-  // OPEN PRODUCT
+  const categorySuggestions = buildCategorySuggestions(
+    query,
+    catalogCategories,
+    currentNavItems,
+    navLabel,
+  )
+  const visibleProducts = searchResults.slice(0, 8)
+  const suggestionCount =
+    categorySuggestions.length + visibleProducts.length
+
+  function closeSearch() {
+    setIsSearchOpen(false)
+    setActiveSuggestion(-1)
+  }
+
+  function openCategory(slug) {
+    if (!slug) return
+
+    closeSearch()
+    navigate(categoryTo(slug))
+  }
+
   function openProduct(product) {
-    const identifier = product.sku || product.id
+    const identifier = product?.sku || product?.id
 
     if (!identifier) return
 
-    setIsSearchOpen(false)
-
+    closeSearch()
     navigate(`/product/${encodeURIComponent(identifier)}`)
+  }
+
+  function selectSuggestion(index) {
+    if (index < 0) return
+
+    if (index < categorySuggestions.length) {
+      openCategory(categorySuggestions[index]?.slug)
+      return
+    }
+
+    openProduct(visibleProducts[index - categorySuggestions.length])
+  }
+
+  function moveSuggestion(direction) {
+    if (!suggestionCount) return
+
+    setIsSearchOpen(true)
+    setActiveSuggestion((current) => {
+      if (current < 0) return direction > 0 ? 0 : suggestionCount - 1
+
+      const next = current + direction
+      if (next < 0) return suggestionCount - 1
+      if (next >= suggestionCount) return 0
+      return next
+    })
+  }
+
+  function submitSearch() {
+    if (
+      isSearchOpen &&
+      activeSuggestion >= 0 &&
+      activeSuggestion < suggestionCount
+    ) {
+      selectSuggestion(activeSuggestion)
+      return
+    }
+
+    writeShopQuery(query)
+    closeSearch()
   }
 
   return (
@@ -577,8 +712,7 @@ export default function Header() {
             role="search"
             onSubmit={(event) => {
               event.preventDefault()
-              writeShopQuery(query)
-              setIsSearchOpen(false)
+              submitSearch()
             }}
           >
             <span className="site-header__search-icon">
@@ -599,12 +733,45 @@ export default function Header() {
             <input
               type="search"
               value={query}
+              role="combobox"
+              aria-expanded={Boolean(isSearchOpen && query.trim())}
+              aria-controls="site-header-search-results"
+              aria-autocomplete="list"
+              aria-activedescendant={
+                activeSuggestion >= 0
+                  ? `site-header-search-option-${activeSuggestion}`
+                  : undefined
+              }
               onFocus={() => setIsSearchOpen(true)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.preventDefault()
+                  closeSearch()
+                  return
+                }
+
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  submitSearch()
+                  return
+                }
+
+                if (!isSearchOpen || !query.trim() || !suggestionCount) {
+                  return
+                }
+
+                if (event.key === 'ArrowDown') {
+                  event.preventDefault()
+                  moveSuggestion(1)
+                } else if (event.key === 'ArrowUp') {
+                  event.preventDefault()
+                  moveSuggestion(-1)
+                }
+              }}
               onChange={(event) => {
-                const value = event.target.value
-                setQuery(value)
+                setQuery(event.target.value)
                 setIsSearchOpen(true)
-                writeShopQuery(value)
+                setActiveSuggestion(-1)
               }}
               placeholder={t('searchPlaceholder')}
               aria-label={t('searchPlaceholder')}
@@ -612,52 +779,95 @@ export default function Header() {
             />
 
             {isSearchOpen && query.trim() && (
-              <div className="site-header__search-results">
-                {isSearchLoading ? (
-                  <p>Searching...</p>
-                ) : searchResults.length > 0 ? (
-                  searchResults.slice(0, 8).map((product) => {
-                    const productName = getProductName(
-                      product,
-                      activeLanguage,
-                    )
+              <div
+                id="site-header-search-results"
+                className="site-header__search-results"
+                role="listbox"
+              >
+                {categorySuggestions.length > 0 && (
+                  <div className="site-header__search-label">
+                    {t('searchCategories')}
+                  </div>
+                )}
 
-                    const productImage = getProductImage(product)
-                    const productPrice = getProductPrice(product)
+                {categorySuggestions.map((category, index) => (
+                  <button
+                    key={category.slug}
+                    id={`site-header-search-option-${index}`}
+                    type="button"
+                    role="option"
+                    aria-selected={activeSuggestion === index}
+                    className={`site-header__search-category${
+                      activeSuggestion === index ? ' is-active' : ''
+                    }`}
+                    onMouseEnter={() => setActiveSuggestion(index)}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => openCategory(category.slug)}
+                  >
+                    {category.label}
+                  </button>
+                ))}
 
-                    return (
-                      <button
-                        key={product.sku || product.id}
-                        type="button"
-                        className="site-header__search-product"
-                        onClick={() => openProduct(product)}
-                      >
-                        {productImage ? (
-                          <img
-                            src={productImage}
-                            alt={productName}
-                            className="site-header__search-product-image"
-                          />
-                        ) : (
-                          <span className="site-header__search-product-placeholder">
-                            V
+                {visibleProducts.length > 0 && (
+                  <div className="site-header__search-label">
+                    {t('searchProducts')}
+                  </div>
+                )}
+
+                {visibleProducts.map((product, index) => {
+                  const optionIndex = categorySuggestions.length + index
+                  const productName = getProductName(
+                    product,
+                    activeLanguage,
+                  )
+                  const productImage = getProductImage(product)
+                  const productPrice = getProductPrice(product)
+
+                  return (
+                    <button
+                      key={product.sku || product.id}
+                      id={`site-header-search-option-${optionIndex}`}
+                      type="button"
+                      role="option"
+                      aria-selected={activeSuggestion === optionIndex}
+                      className={`site-header__search-product${
+                        activeSuggestion === optionIndex ? ' is-active' : ''
+                      }`}
+                      onMouseEnter={() => setActiveSuggestion(optionIndex)}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => openProduct(product)}
+                    >
+                      {productImage ? (
+                        <img
+                          src={productImage}
+                          alt={productName}
+                          className="site-header__search-product-image"
+                        />
+                      ) : (
+                        <span className="site-header__search-product-placeholder">
+                          V
+                        </span>
+                      )}
+
+                      <span className="site-header__search-product-info">
+                        <strong>{productName}</strong>
+
+                        {productPrice !== null && (
+                          <span className="site-header__search-product-price">
+                            {productPrice}
                           </span>
                         )}
+                      </span>
+                    </button>
+                  )
+                })}
 
-                        <span className="site-header__search-product-info">
-                          <strong>{productName}</strong>
+                {isSearchLoading && visibleProducts.length === 0 && (
+                  <p>{t('searchLoading')}</p>
+                )}
 
-                          {productPrice !== null && (
-                            <span className="site-header__search-product-price">
-                              {productPrice}
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    )
-                  })
-                ) : (
-                  <p>No products found</p>
+                {!isSearchLoading && suggestionCount === 0 && (
+                  <p>{t('searchEmpty')}</p>
                 )}
               </div>
             )}
