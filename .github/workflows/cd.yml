@@ -1,0 +1,56 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Rebuild Docker on the VPS
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          EXPECTED_HOST_KEY: SHA256:yWWzy1cvjlZpyT4DyFMjDd91/jEAf72Vnrw+NOfkin4
+        run: |
+          set -euo pipefail
+          if [ -z "${SSH_KEY}" ] || [ -z "${DEPLOY_HOST}" ] || [ -z "${DEPLOY_USER}" ]; then
+            echo "Missing DEPLOY_SSH_KEY, DEPLOY_HOST, or DEPLOY_USER."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          scan="$(ssh-keyscan -t ed25519 "$DEPLOY_HOST")"
+          fp="$(printf '%s\n' "$scan" | ssh-keygen -lf -)"
+          case "$fp" in
+            *"$EXPECTED_HOST_KEY"*) ;;
+            *)
+              echo "SSH host key does not match the VPS."
+              echo "$fp"
+              exit 1
+              ;;
+          esac
+          printf '%s\n' "$scan" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$DEPLOY_USER@$DEPLOY_HOST" "bash -s" <<'EOF'
+          set -euo pipefail
+          cd /opt/ventum
+          git fetch origin main
+          git checkout main
+          git reset --hard origin/main
+          docker compose up -d --build
+          docker compose ps
+          EOF
