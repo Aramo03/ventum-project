@@ -89,10 +89,14 @@
   box-shadow: var(--ds-elev-2);
 }
 
+.ds-shell .site-header__language-indicator {
+  background: #1c261f;
+}
+
 .ds-shell .site-header__lang[aria-pressed="true"],
 .ds-shell .site-header--textile .site-header__lang[aria-pressed="true"],
 .ds-shell .site-header--baby .site-header__lang[aria-pressed="true"] {
-  background: #1c261f;
+  background: transparent;
   color: #f7f3ea;
 }
 

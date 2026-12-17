@@ -1,14 +1,11 @@
 import logging
-from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Sum
 from django.shortcuts import render
-from django.utils import timezone
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from rest_framework import serializers
@@ -18,12 +15,9 @@ from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.cart.models import Cart
-from apps.catalog.models import Category, Product, Store
-from apps.content.models import HomeBlock
-from apps.leads.models import NewsletterSubscriber, WholesaleInquiry
-from apps.orders.models import Order
+from apps.leads.models import NewsletterSubscriber
 
+from .cms import studio_context
 from .models import User
 from .serializers import GoogleCredentialSerializer, RegisterSerializer
 
@@ -83,41 +77,32 @@ class PasswordChangeSerializer(serializers.Serializer):
 
 @staff_member_required(login_url="/api/admin/login/")
 def analytics(request):
-    recent_subscriber_cutoff = timezone.now() - timedelta(days=7)
-
-    store_analytics = {}
-    for store_value, store_name in Store.choices:
-        store_products = Product.objects.filter(category__store=store_value)
-        store_analytics[store_value] = {
-            "name": store_name,
-            "published_products": store_products.filter(is_published=True).count(),
-            "unpublished_products": store_products.filter(is_published=False).count(),
-            "categories": Category.objects.filter(store=store_value).count(),
-        }
+    try:
+        days = int(request.GET.get("days", "14"))
+    except (TypeError, ValueError):
+        days = 14
+    if days not in (7, 14, 30):
+        days = 14
 
     context = admin.site.each_context(request)
-    context.update({
-        "store_analytics": store_analytics,
-        "newsletter_total": NewsletterSubscriber.objects.count(),
-        "newsletter_recent": NewsletterSubscriber.objects.filter(
-            created_at__gte=recent_subscriber_cutoff
-        ).count(),
-        "wholesale_total": WholesaleInquiry.objects.count(),
-        "recent_wholesale": WholesaleInquiry.objects.order_by("-created_at")[:5],
-        "user_total": User.objects.count(),
-        "staff_total": User.objects.filter(is_staff=True).count(),
-        "home_block_total": HomeBlock.objects.count(),
-        "orders_total": Order.objects.count(),
-        "orders_pending": Order.objects.filter(status=Order.STATUS_PENDING).count(),
-        "orders_paid": Order.objects.filter(status=Order.STATUS_PAID).count(),
-        "orders_cancelled": Order.objects.filter(status=Order.STATUS_CANCELLED).count(),
-        "orders_revenue": Order.objects.filter(status=Order.STATUS_PAID).aggregate(
-            total=Sum("amount")
-        )["total"]
-        or 0,
-        "recent_orders": Order.objects.select_related("user").order_by("-created_at")[:6],
-        "open_carts": Cart.objects.count(),
-    })
+    context.update(studio_context(days))
+    context["windows"] = [
+        {
+            "label": "7 օր",
+            "href": "/api/admin/analytics/?days=7",
+            "variant": "primary" if days == 7 else "default",
+        },
+        {
+            "label": "14 օր",
+            "href": "/api/admin/analytics/?days=14",
+            "variant": "primary" if days == 14 else "default",
+        },
+        {
+            "label": "30 օր",
+            "href": "/api/admin/analytics/?days=30",
+            "variant": "primary" if days == 30 else "default",
+        },
+    ]
     return render(request, "admin/analytics.html", context)
 
 

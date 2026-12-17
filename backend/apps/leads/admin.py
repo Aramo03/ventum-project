@@ -8,13 +8,14 @@ from .models import NewsletterSubscriber, WholesaleInquiry
 @admin.register(NewsletterSubscriber)
 class NewsletterSubscriberAdmin(ModelAdmin):
     list_display = ("email", "created_at")
+    list_per_page = 50
     list_display_links = ("email",)
     search_fields = ("email",)
     date_hierarchy = "created_at"
     ordering = ("-created_at",)
     readonly_fields = ("created_at",)
     fieldsets = (
-        ("Subscriber", {"fields": ("email", "created_at")}),
+        ("Բաժանորդ", {"fields": ("email", "created_at")}),
     )
 
 
@@ -29,8 +30,8 @@ class WholesaleInquiryAdmin(ModelAdmin):
     empty_value_display = "—"
     readonly_fields = ("created_at",)
     fieldsets = (
-        ("Contact", {"fields": ("name", "phone", "email", "created_at")}),
-        ("Inquiry", {"fields": ("text",)}),
+        ("Կապ", {"fields": ("name", "phone", "email", "created_at")}),
+        ("Հարցում", {"fields": ("text",)}),
     )
 
     def get_readonly_fields(self, request, obj=None):
@@ -38,7 +39,7 @@ class WholesaleInquiryAdmin(ModelAdmin):
             return ("name", "phone", "email", "text", "created_at")
         return ("created_at",)
 
-    @display(description="Message")
+    @display(description="Հաղորդագրություն")
     def message_preview(self, obj):
         text = " ".join(str(obj.text or "").split())
         if len(text) > 72:

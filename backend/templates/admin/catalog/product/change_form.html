@@ -1,0 +1,116 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/product-editor.css' %}">
+{% endblock %}
+
+{% block field_sets %}
+  <div class="pd-editor" id="pd-editor">
+    <div class="pd-editor__bar">
+      <p>Խմբագրեք տեքստը ուղիղ էջի վրա։ Դատարկ դաշտը կայքում վերադառնում է սովորական տեքստին։</p>
+      <div class="pd-tools">
+        <div data-slot="category"></div>
+        <label class="pd-published"><span data-slot="is_published"></span> Կայքում</label>
+      </div>
+      <div class="pd-langs" role="tablist">
+        <button type="button" data-lang="am" class="is-on">ARM</button>
+        <button type="button" data-lang="en">ENG</button>
+        <button type="button" data-lang="ru">RU</button>
+      </div>
+    </div>
+
+    <div class="pd-layout">
+      <section class="pd-gallery">
+        <div class="pd-photo">
+          <div class="pd-badge" data-slot="gallery_badge"></div>
+          <div class="pd-photo__note">Լուսանկարը փոխվում է ներքևից</div>
+        </div>
+        <div class="pd-caption">
+          <div data-slot="gallery_note"></div>
+          <div data-slot="gallery_caption"></div>
+        </div>
+        <div id="pd-images"></div>
+      </section>
+
+      <section class="pd-buy">
+        <div class="pd-meta">
+          <div data-slot="eyebrow"></div>
+          <div class="pd-sku">SKU · <span data-slot="sku"></span></div>
+        </div>
+        <div class="pd-name" data-slot="name"></div>
+        <div class="pd-summary" data-slot="description"></div>
+        <div class="pd-price" data-slot="price"></div>
+
+        <div class="pd-option-head">
+          <div data-slot="size_heading"></div>
+          <label class="pd-guide">
+            <span data-slot="show_size_guide"></span>
+            <span data-slot="size_guide_label"></span>
+          </label>
+        </div>
+        <div class="pd-sizes" data-slot="sizes"></div>
+
+        <div class="pd-option-head">
+          <div data-slot="color_heading"></div>
+        </div>
+        <div class="pd-color" data-slot="color_name"></div>
+
+        <div class="pd-cart" data-slot="add_to_cart"></div>
+        <div class="pd-pay">
+          <div data-slot="card_label"></div>
+          <div data-slot="cash_label"></div>
+        </div>
+        <div class="pd-secondary">
+          <div data-slot="wishlist_label"></div>
+          <div data-slot="share_label"></div>
+        </div>
+        <div class="pd-delivery">
+          <div data-slot="delivery_city"></div>
+          <div data-slot="delivery_change"></div>
+          <div data-slot="delivery_time"></div>
+        </div>
+        <div data-slot="reassurance"></div>
+        <div class="pd-guide-copy">
+          <div data-slot="size_guide_title"></div>
+          <div data-slot="size_guide_text"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="pd-about">
+      <div class="pd-about__head">
+        <div data-slot="about_title"></div>
+        <div data-slot="philosophy"></div>
+      </div>
+      <div class="pd-about__grid">
+        <div class="pd-story">
+          <div data-slot="story_title"></div>
+          <p class="pd-story__hint">Պատմության տեքստը վերևի նկարագրությունն է։</p>
+        </div>
+        <div id="pd-panels"></div>
+      </div>
+      <div class="pd-maker">
+        <div>
+          <label class="pd-visible"><span data-slot="show_maker"></span> Ցույց տալ արտադրողին</label>
+          <div data-slot="maker_title"></div>
+          <div data-slot="maker_text"></div>
+        </div>
+        <div>
+          <label class="pd-visible"><span data-slot="show_help"></span> Ցույց տալ օգնությունը</label>
+          <div data-slot="help_title"></div>
+          <div data-slot="help_email"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="pd-source">
+    {{ block.super }}
+  </div>
+{% endblock %}
+
+{% block after_related_objects %}
+  <script src="{% static 'admin/product-editor.js' %}"></script>
+{% endblock %}

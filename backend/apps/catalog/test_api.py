@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from apps.catalog.models import Category, Product, ProductTranslation
+from apps.catalog.models import Category, Product, ProductSize, ProductTranslation
 
 
 PRODUCTS_URL = "/api/catalog/products/"
@@ -130,3 +130,60 @@ class CatalogApiTests(TestCase):
         self.assertIn("TX-API-001", blank_skus)
         self.assertIn("BB-API-001", blank_skus)
         self.assertIn("TX-API-EN-ONLY", blank_skus)
+
+    def test_detail_sizes_follow_admin_flags_and_language(self):
+        ProductSize.objects.create(
+            product=self.published_textile,
+            label_en="70 x 70 cm",
+            label_ru="70 x 70 см",
+            label_am="70 x 70 սմ",
+            is_visible=True,
+            order=0,
+        )
+        ProductSize.objects.create(
+            product=self.published_textile,
+            label_en="100 x 100 cm",
+            label_ru="100 x 100 см",
+            is_visible=True,
+            is_default=True,
+            order=1,
+        )
+        ProductSize.objects.create(
+            product=self.published_textile,
+            label_en="128 x 128 cm",
+            label_ru="128 x 128 см",
+            is_visible=False,
+            order=2,
+        )
+        self.published_textile.show_size_guide = False
+        self.published_textile.save(update_fields=["show_size_guide"])
+
+        response = self.client.get("/api/catalog/products/TX-API-001/", {"language": "ru"})
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIs(payload["show_size_guide"], False)
+        self.assertEqual(
+            [(row["label"], row["selected"]) for row in payload["sizes"]],
+            [("70 x 70 см", False), ("100 x 100 см", True)],
+        )
+
+    def test_detail_page_copy_and_panels(self):
+        self.published_textile.translations.filter(language="en").update(
+            copy={"eyebrow": "Soft cotton", "add_to_cart": "Buy now"},
+        )
+        from apps.catalog.models import ProductPanel
+
+        ProductPanel.objects.create(
+            product=self.published_textile,
+            order=0,
+            title_en="Weave",
+            highlight_en="Muslin",
+            body_en="Light cloth.",
+        )
+        response = self.client.get("/api/catalog/products/TX-API-001/", {"language": "en"})
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["copy"]["eyebrow"], "Soft cotton")
+        self.assertEqual(payload["copy"]["add_to_cart"], "Buy now")
+        self.assertEqual(payload["panels"][0]["title"], "Weave")
+        self.assertEqual(payload["panels"][0]["body"], "Light cloth.")

@@ -22,7 +22,7 @@ class BaseTranslation(models.Model):
     արդյունքից. տեքստը վերցվում է ``en``-ից, այլապես ցանկացած առկա թարգմանությունից։
     """
 
-    language = models.CharField(max_length=2, choices=LANGUAGE_CHOICES)
+    language = models.CharField(max_length=2, choices=LANGUAGE_CHOICES, verbose_name="Լեզու")
 
     class Meta:
         abstract = True

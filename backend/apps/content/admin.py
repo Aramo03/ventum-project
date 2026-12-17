@@ -24,8 +24,10 @@ class HomeBlockTranslationInline(TabularInline):
 
 @admin.register(HomeBlock)
 class HomeBlockAdmin(ModelAdmin):
-    list_display = ("slot", "display_title", "order")
-    list_display_links = ("slot", "display_title")
+    list_display = ("slot_label", "display_title", "preview", "order")
+    list_display_links = ("slot_label", "display_title")
+    list_per_page = 25
+    save_on_top = True
     list_editable = ("order",)
     list_filter = ("slot",)
     ordering = ("order", "id")
@@ -33,12 +35,27 @@ class HomeBlockAdmin(ModelAdmin):
     empty_value_display = "—"
     inlines = [HomeBlockTranslationInline]
     fieldsets = (
-        ("Homepage block", {"fields": ("slot", "order")}),
+        ("Գլխավորի բլոկ", {"fields": ("slot", "order")}),
     )
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("translations")
 
-    @display(description="Title", ordering="order")
+    @display(description="Վերնագիր", ordering="order")
     def display_title(self, obj):
         return preferred_translation(obj.translations.all()) or "—"
+
+    @display(description="Կայքում")
+    def preview(self, obj):
+        text = preferred_translation(obj.translations.all(), "text")
+        if len(text) > 90:
+            return f"{text[:87]}…"
+        return text or "—"
+
+    @display(
+        description="Տեղ",
+        ordering="slot",
+        label={"hero": "info", "stores": "success"},
+    )
+    def slot_label(self, obj):
+        return obj.slot, obj.get_slot_display()

@@ -1,0 +1,106 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ventum\n"
+"Language: hy\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Search apps and models..."
+msgstr "Փնտրել բաժիններ…"
+
+msgid "Filter navigation items"
+msgstr "Զտել ցանկը"
+
+msgid "Welcome,"
+msgstr "Բարի գալուստ,"
+
+msgid "Welcome back to"
+msgstr "Բարի վերադարձ"
+
+msgid "Log in"
+msgstr "Մուտք"
+
+msgid "Return to site"
+msgstr "Վերադառնալ կայք"
+
+msgid "Dark"
+msgstr "Մուգ"
+
+msgid "Light"
+msgstr "Բաց"
+
+msgid "System"
+msgstr "Համակարգ"
+
+msgid "Go back"
+msgstr "Հետ"
+
+msgid "All applications"
+msgstr "Բոլոր բաժինները"
+
+msgid "Apply Filters"
+msgstr "Կիրառել զտիչները"
+
+msgid "Hide counts"
+msgstr "Թաքցնել քանակը"
+
+msgid "Show counts"
+msgstr "Ցույց տալ քանակը"
+
+msgid "Clear all filters"
+msgstr "Մաքրել զտիչները"
+
+msgid "Type to search"
+msgstr "Փնտրել"
+
+msgid "Filters"
+msgstr "Զտիչներ"
+
+msgid "No results found"
+msgstr "Արդյունք չկա"
+
+msgid "This page yielded into no results. Create a new item or reset your filters."
+msgstr "Այս էջում ոչինչ չի գտնվել։ Ստեղծեք նորը կամ մաքրեք զտիչները։"
+
+msgid "Reset filters"
+msgstr "Մաքրել զտիչները"
+
+msgid "Select all rows"
+msgstr "Ընտրել բոլորը"
+
+msgid "Run"
+msgstr "Կատարել"
+
+msgid "General"
+msgstr "Ընդհանուր"
+
+msgid "Image preview"
+msgstr "Նկարի նախադիտում"
+
+msgid "Choose file to upload"
+msgstr "Ընտրել ֆայլ"
+
+msgid "Record picture"
+msgstr "Գրառման նկար"
+
+msgid "Remove"
+msgstr "Հեռացնել"
+
+msgid "More actions"
+msgstr "Այլ գործողություններ"
+
+msgid "You have been successfully logged out from the administration"
+msgstr "Դուք դուրս եկաք կառավարման վահանակից"
+
+msgid "Log in again"
+msgstr "Նորից մուտք գործել"
+
+msgid "Unknown"
+msgstr "Անհայտ"
+
+msgid "True"
+msgstr "Այո"
+
+msgid "False"
+msgstr "Ոչ"

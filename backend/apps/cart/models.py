@@ -10,13 +10,14 @@ class Cart(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="cart",
+        verbose_name="Օգտատեր",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Ստեղծվել է")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Թարմացվել է")
 
     class Meta:
-        verbose_name = "Cart"
-        verbose_name_plural = "Carts"
+        verbose_name = "Զամբյուղ"
+        verbose_name_plural = "Զամբյուղներ"
 
     def __str__(self):
         return f"Cart for {self.user}"
@@ -32,13 +33,14 @@ class CartItem(models.Model):
         "catalog.Product",
         on_delete=models.PROTECT,
         related_name="cart_items",
+        verbose_name="Ապրանք",
     )
-    qty = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    qty = models.PositiveIntegerField(validators=[MinValueValidator(1)], verbose_name="Քանակ")
 
     class Meta:
         ordering = ("id",)
-        verbose_name = "Cart item"
-        verbose_name_plural = "Cart items"
+        verbose_name = "Զամբյուղի տող"
+        verbose_name_plural = "Զամբյուղի տողեր"
         constraints = [
             models.UniqueConstraint(
                 fields=("cart", "product"),

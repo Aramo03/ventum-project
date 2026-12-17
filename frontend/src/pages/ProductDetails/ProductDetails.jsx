@@ -42,6 +42,20 @@ function Icon({ src, width, height }) {
   return <img className="product-details__icon" src={src} width={width} height={height} alt="" />
 }
 
+function pageText(copy, key, fallback) {
+  if (copy && Object.prototype.hasOwnProperty.call(copy, key)) {
+    return String(copy[key] ?? '').trim()
+  }
+  return fallback
+}
+
+function panelLines(body) {
+  return String(body || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
+
 export default function ProductDetails() {
   const { sku } = useParams()
   const navigate = useNavigate()
@@ -322,17 +336,22 @@ export default function ProductDetails() {
   const previous = extras.oldPrice
   const discount = extras.discount
   const stock = extras.stock
-  const sizes = extras.sizes.length
+  const copy = product.copy && typeof product.copy === 'object' ? product.copy : {}
+  const panels = Array.isArray(product.panels) ? product.panels : []
+  const sizes = Array.isArray(product.sizes)
     ? extras.sizes
     : FALLBACK_SIZES.map((item) => ({ id: item.id, label: t(item.labelKey) }))
+  const showSizeGuide = product.show_size_guide !== false
   const colors = extras.colors.length
     ? extras.colors
-    : [{ id: 'sage', label: t('productDetails.colorName') }]
+    : [{ id: 'sage', label: pageText(copy, 'color_name', t('productDetails.colorName')) }]
   const selected = sizes.find((item) => item.id === selectedSize) || sizes[0]
   const summary = product.description || t('productDetails.summaryFallback')
-  const storyTitle = product.store === 'baby'
-    ? t('productDetails.storyTitle')
-    : t('productDetails.storyTitleTextile')
+  const storyTitle = pageText(
+    copy,
+    'story_title',
+    product.store === 'baby' ? t('productDetails.storyTitle') : t('productDetails.storyTitleTextile'),
+  )
   const storeName = product.store === 'baby'
     ? t('productDetails.storeBaby')
     : t('productDetails.storeTextile')
@@ -378,6 +397,7 @@ export default function ProductDetails() {
                 <div className="product-details__placeholder">{storeName}</div>
               ) : (
                 <Slider
+                  className="product-details__slider"
                   label={t('productDetails.gallery')}
                   index={activeIndex}
                   onIndexChange={setImageIndex}
@@ -400,7 +420,7 @@ export default function ProductDetails() {
                   ))}
                 </Slider>
               )}
-              <span className="product-details__collection">{t('productDetails.collection')}</span>
+              <span className="product-details__collection">{pageText(copy, 'gallery_badge', t('productDetails.collection'))}</span>
               {many ? (
                 <span className="product-details__count">
                   {t('productDetails.imageCount', {
@@ -440,8 +460,8 @@ export default function ProductDetails() {
                   </button>
                 ))}
                 <p className="product-details__note">
-                  <span>{t('productDetails.galleryNote')}</span>
-                  <small>{t('productDetails.galleryCaption')}</small>
+                  <span>{pageText(copy, 'gallery_note', t('productDetails.galleryNote'))}</span>
+                  <small>{pageText(copy, 'gallery_caption', t('productDetails.galleryCaption'))}</small>
                 </p>
               </div>
             ) : null}
@@ -450,7 +470,7 @@ export default function ProductDetails() {
           <section className="product-details__purchase">
             <div className="product-details__intro">
               <div className="product-details__meta">
-                <p className="product-details__eyebrow">{t('productDetails.collection')}</p>
+                <p className="product-details__eyebrow">{pageText(copy, 'eyebrow', t('productDetails.collection'))}</p>
                 <div className="product-details__sku-wrap">
                   <button type="button" className="product-details__sku" onClick={copySku}>
                     <span>
@@ -492,11 +512,13 @@ export default function ProductDetails() {
               {sizes.length > 0 && (
               <div>
                 <div className="product-details__option-head">
-                  <h2>{t('productDetails.size')}</h2>
-                  <button type="button" className="product-details__guide" onClick={() => setGuideOpen(true)}>
-                    <Icon src={rulerIcon} width={14} height={14} />
-                    {t('productDetails.sizeGuide')}
-                  </button>
+                  <h2>{pageText(copy, 'size_heading', t('productDetails.size'))}</h2>
+                  {showSizeGuide ? (
+                    <button type="button" className="product-details__guide" onClick={() => setGuideOpen(true)}>
+                      <Icon src={rulerIcon} width={14} height={14} />
+                      {pageText(copy, 'size_guide_label', t('productDetails.sizeGuide'))}
+                    </button>
+                  ) : null}
                 </div>
                 <div className="product-details__sizes" role="group" aria-label={t('productDetails.size')}>
                   {sizes.map((size) => (
@@ -517,7 +539,7 @@ export default function ProductDetails() {
 
               {colors.length > 0 && (
               <div className="product-details__color">
-                <h2>{t('productDetails.color')}</h2>
+                <h2>{pageText(copy, 'color_heading', t('productDetails.color'))}</h2>
                 {colors.map((color) => (
                   <button
                     key={color.id}
@@ -557,7 +579,7 @@ export default function ProductDetails() {
                     ? t('productDetails.adding')
                     : inCart
                       ? t('productDetails.inCart')
-                      : t('productDetails.addToCart')}
+                      : pageText(copy, 'add_to_cart', t('productDetails.addToCart'))}
                 </span>
                 {price && !pending ? (
                   <>
@@ -575,7 +597,7 @@ export default function ProductDetails() {
                   onClick={purchase}
                   disabled={pending}
                 >
-                  {pending ? t('productDetails.adding') : t('productCard.card')}
+                  {pending ? t('productDetails.adding') : pageText(copy, 'card_label', t('productCard.card'))}
                 </button>
                 <button
                   type="button"
@@ -583,7 +605,7 @@ export default function ProductDetails() {
                   onClick={purchase}
                   disabled={pending}
                 >
-                  {pending ? t('productDetails.adding') : t('productCard.cash')}
+                  {pending ? t('productDetails.adding') : pageText(copy, 'cash_label', t('productCard.cash'))}
                 </button>
               </div>
               <div className="product-details__secondary">
@@ -594,7 +616,7 @@ export default function ProductDetails() {
                   onClick={() => setWished((value) => !value)}
                 >
                   <Icon src={wished ? heartFilledIcon : heartIcon} width={16} height={16} />
-                  {wished ? t('productDetails.wishlisted') : t('productDetails.wishlist')}
+                  {wished ? t('productDetails.wishlisted') : pageText(copy, 'wishlist_label', t('productDetails.wishlist'))}
                 </button>
                 <div className="product-details__share" ref={shareRef}>
                   <button
@@ -604,7 +626,7 @@ export default function ProductDetails() {
                     onClick={() => setShareOpen((value) => !value)}
                   >
                     <Icon src={shareIcon} width={16} height={16} />
-                    {t('productDetails.share')}
+                    {pageText(copy, 'share_label', t('productDetails.share'))}
                   </button>
                   {shareOpen ? (
                     <div
@@ -648,23 +670,23 @@ export default function ProductDetails() {
                 <Icon src={pinIcon} width={16} height={16} />
                 <p>
                   {city === 'yerevan'
-                    ? t('productDetails.deliveryCity')
+                    ? pageText(copy, 'delivery_city', t('productDetails.deliveryCity'))
                     : t('productDetails.deliveryRegions')}
                 </p>
                 <button type="button" onClick={() => setCity((value) => (value === 'yerevan' ? 'regions' : 'yerevan'))}>
-                  {t('productDetails.changeCity')}
+                  {pageText(copy, 'delivery_change', t('productDetails.changeCity'))}
                 </button>
               </div>
               <div>
                 <Icon src={truckIcon} width={16} height={16} />
-                <p>{t('productDetails.deliveryTime')}</p>
+                <p>{pageText(copy, 'delivery_time', t('productDetails.deliveryTime'))}</p>
               </div>
             </div>
 
             {product.store === 'baby' ? (
               <p className="product-details__reassure">
                 <Icon src={packageIcon} width={14} height={14} />
-                <span>{t('productDetails.reassurance')}</span>
+                <span>{pageText(copy, 'reassurance', t('productDetails.reassurance'))}</span>
               </p>
             ) : null}
 
@@ -692,57 +714,50 @@ export default function ProductDetails() {
 
         <section className="product-details__about" aria-labelledby="product-about-title">
           <div className="product-details__about-head">
-            <h2 id="product-about-title">{t('productDetails.about')}</h2>
-            <p>{t('productDetails.philosophy')}</p>
+            <h2 id="product-about-title">{pageText(copy, 'about_title', t('productDetails.about'))}</h2>
+            <p>{pageText(copy, 'philosophy', t('productDetails.philosophy'))}</p>
           </div>
           <div className="product-details__about-grid">
             <div className="product-details__story">
               <h3>{storyTitle}</h3>
               <p>{product.description || t('productDetails.summaryFallback')}</p>
             </div>
-            <article className="product-details__detail">
-              <h3>
-                <Icon src={leafIcon} width={21} height={21} />
-                {t('productDetails.materialsTitle')}
-              </h3>
-              <p className="product-details__highlight">{t('productDetails.materialsHighlight')}</p>
-              <p>{t('productDetails.materialsBody')}</p>
-              <p>
-                {t('productDetails.materialsMeta', {
-                  color: t('productDetails.colorName'),
-                  size: selected?.label || '',
-                })}
-              </p>
-              <p>{t('productDetails.materialsEveryday')}</p>
-            </article>
-            <article className="product-details__detail">
-              <h3>
-                <Icon src={washIcon} width={21} height={21} />
-                {t('productDetails.careTitle')}
-              </h3>
-              <p className="product-details__highlight">{t('productDetails.careHighlight')}</p>
-              <p>{t('productDetails.care1')}</p>
-              <p>{t('productDetails.care2')}</p>
-              <p>{t('productDetails.care3')}</p>
-              <p>{t('productDetails.care4')}</p>
-            </article>
+            {panels.map((panel, index) => (
+              <article className="product-details__detail" key={panel.id}>
+                <h3>
+                  {index === 0 ? <Icon src={leafIcon} width={21} height={21} /> : null}
+                  {index === 1 ? <Icon src={washIcon} width={21} height={21} /> : null}
+                  {panel.title}
+                </h3>
+                {panel.highlight ? <p className="product-details__highlight">{panel.highlight}</p> : null}
+                {panelLines(panel.body).map((line) => <p key={line}>{line}</p>)}
+              </article>
+            ))}
           </div>
+          {(product.show_maker !== false || product.show_help !== false) && (
           <div className="product-details__maker">
+            {product.show_maker !== false ? (
             <div>
-              <img src={makerLogo} width={68} height={51} alt="" />
+              <img className="product-details__logo" src={makerLogo} width={68} height={51} alt="" />
               <div>
-                <strong>{t('productDetails.makerTitle')}</strong>
-                <p>{t('productDetails.makerText')}</p>
+                <strong>{pageText(copy, 'maker_title', t('productDetails.makerTitle'))}</strong>
+                <p>{pageText(copy, 'maker_text', t('productDetails.makerText'))}</p>
               </div>
             </div>
-            <a href={`mailto:${t('productDetails.helpEmail')}`}>
-              <Icon src={messageIcon} width={20} height={20} />
+            ) : <div />}
+            {product.show_help !== false ? (
+            <a className="product-details__help" href={`mailto:${pageText(copy, 'help_email', t('productDetails.helpEmail'))}`}>
+              <span className="product-details__help-mark">
+                <Icon src={messageIcon} width={24} height={24} />
+              </span>
               <span>
-                <strong>{t('productDetails.helpTitle')}</strong>
-                <small>{t('productDetails.helpEmail')}</small>
+                <strong>{pageText(copy, 'help_title', t('productDetails.helpTitle'))}</strong>
+                <small>{pageText(copy, 'help_email', t('productDetails.helpEmail'))}</small>
               </span>
             </a>
+            ) : null}
           </div>
+          )}
         </section>
       </div>
 
@@ -809,8 +824,8 @@ export default function ProductDetails() {
           if (event.target === event.currentTarget) setGuideOpen(false)
         }}
       >
-        <h2>{t('productDetails.sizeGuideTitle')}</h2>
-        <p>{t('productDetails.sizeGuideText')}</p>
+        <h2>{pageText(copy, 'size_guide_title', t('productDetails.sizeGuideTitle'))}</h2>
+        <p>{pageText(copy, 'size_guide_text', t('productDetails.sizeGuideText'))}</p>
         <button type="button" onClick={() => setGuideOpen(false)}>{t('productDetails.close')}</button>
       </dialog>
     </main>

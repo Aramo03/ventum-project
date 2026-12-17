@@ -41,7 +41,7 @@ class AccountUserAdmin(BaseUserAdmin, ModelAdmin):
         "first_name",
         "last_name",
         "is_active",
-        "is_staff",
+        "role_label",
         "order_count",
         "date_joined",
     )
@@ -55,9 +55,9 @@ class AccountUserAdmin(BaseUserAdmin, ModelAdmin):
     filter_horizontal = ("groups", "user_permissions")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Personal info", {"fields": ("first_name", "last_name")}),
+        ("Անձնական", {"fields": ("first_name", "last_name")}),
         (
-            "Access",
+            "Մուտք",
             {
                 "fields": (
                     "is_active",
@@ -68,7 +68,7 @@ class AccountUserAdmin(BaseUserAdmin, ModelAdmin):
                 )
             },
         ),
-        ("Activity", {"fields": ("last_login", "date_joined")}),
+        ("Գործողություն", {"fields": ("last_login", "date_joined")}),
     )
     add_fieldsets = (
         (
@@ -83,6 +83,17 @@ class AccountUserAdmin(BaseUserAdmin, ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(order_count=Count("orders"))
 
-    @display(description="Orders", ordering="order_count")
+    @display(description="Պատվերներ", ordering="order_count")
     def order_count(self, obj):
         return obj.order_count
+
+    @display(
+        description="Դեր",
+        label={"admin": "danger", "staff": "info", "customer": "success"},
+    )
+    def role_label(self, obj):
+        if obj.is_superuser:
+            return "admin", "Ադմին"
+        if obj.is_staff:
+            return "staff", "Աշխատակից"
+        return "customer", "Հաճախորդ"

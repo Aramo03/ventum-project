@@ -1,5 +1,7 @@
 from django.contrib import admin
-from django.db.models import Count
+from django.core.exceptions import ValidationError
+from django.db.models import Count, Q
+from django.forms.models import BaseInlineFormSet
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action, display
@@ -9,9 +11,12 @@ from .models import (
     CategoryTranslation,
     Product,
     ProductImage,
+    ProductPanel,
+    ProductSize,
     ProductTranslation,
     Store,
 )
+from .page_copy import COPY_NAMES, ProductTranslationForm
 
 
 def preferred_translation(rows, attr="name"):
@@ -33,10 +38,30 @@ class CategoryTranslationInline(TabularInline):
 
 class ProductTranslationInline(TabularInline):
     model = ProductTranslation
+    form = ProductTranslationForm
     extra = 0
     min_num = 3
     max_num = 3
-    fields = ("language", "name", "description")
+    fields = ("language", "name", "description", *COPY_NAMES)
+
+
+class ProductPanelInline(TabularInline):
+    model = ProductPanel
+    extra = 1
+    fields = (
+        "order",
+        "is_visible",
+        "title_am",
+        "title_en",
+        "title_ru",
+        "highlight_am",
+        "highlight_en",
+        "highlight_ru",
+        "body_am",
+        "body_en",
+        "body_ru",
+    )
+    ordering = ("order", "id")
 
 
 class ProductImageInline(TabularInline):
@@ -46,10 +71,34 @@ class ProductImageInline(TabularInline):
     ordering = ("order", "id")
 
 
+class ProductSizeFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        defaults = 0
+        for form in self.forms:
+            if not hasattr(form, "cleaned_data"):
+                continue
+            data = form.cleaned_data
+            if not data or data.get("DELETE"):
+                continue
+            if data.get("is_default") and data.get("is_visible", True):
+                defaults += 1
+        if defaults > 1:
+            raise ValidationError("Ընտրված կարող է լինել միայն մեկ չափ։")
+
+
+class ProductSizeInline(TabularInline):
+    model = ProductSize
+    formset = ProductSizeFormSet
+    extra = 0
+    fields = ("order", "label_en", "label_ru", "label_am", "is_visible", "is_default")
+    ordering = ("order", "id")
+
+
 class ProductStoreFilter(admin.SimpleListFilter):
     """List filter titled ``store``. Products inherit the shop from their category."""
 
-    title = "store"
+    title = "Խանութ"
     parameter_name = "store"
 
     def lookups(self, request, model_admin):
@@ -64,7 +113,8 @@ class ProductStoreFilter(admin.SimpleListFilter):
 
 @admin.register(Category)
 class CategoryAdmin(ModelAdmin):
-    list_display = ("display_name", "slug", "store", "parent", "product_count")
+    list_display = ("display_name", "slug", "store_label", "parent", "product_count")
+    list_per_page = 25
     list_display_links = ("display_name", "slug")
     list_filter = ("store",)
     list_filter_submit = True
@@ -74,7 +124,7 @@ class CategoryAdmin(ModelAdmin):
     empty_value_display = "—"
     inlines = [CategoryTranslationInline]
     fieldsets = (
-        ("Category", {"fields": ("store", "slug", "parent")}),
+        ("Կատեգորիա", {"fields": ("store", "slug", "parent")}),
     )
 
     def get_queryset(self, request):
@@ -86,13 +136,21 @@ class CategoryAdmin(ModelAdmin):
             .annotate(product_count=Count("products"))
         )
 
-    @display(description="Name", ordering="slug")
+    @display(description="Անուն", ordering="slug")
     def display_name(self, obj):
         return preferred_translation(obj.translations.all()) or obj.slug
 
-    @display(description="Products", ordering="product_count")
+    @display(description="Ապրանքներ", ordering="product_count")
     def product_count(self, obj):
         return obj.product_count
+
+    @display(
+        description="Խանութ",
+        ordering="store",
+        label={"textile": "info", "baby": "success"},
+    )
+    def store_label(self, obj):
+        return obj.store, obj.get_store_display()
 
 
 @admin.register(Product)
@@ -104,11 +162,14 @@ class ProductAdmin(ModelAdmin):
         "category",
         "store",
         "price_amd",
+        "visible_sizes",
         "is_published",
+        "show_size_guide",
     )
     list_display_links = ("sku", "display_name")
-    list_editable = ("is_published",)
-    list_filter = (ProductStoreFilter, "is_published", "category")
+    list_editable = ("is_published", "show_size_guide")
+    list_per_page = 25
+    list_filter = (ProductStoreFilter, "is_published", "show_size_guide", "category")
     list_filter_submit = True
     list_select_related = ("category",)
     search_fields = ("sku", "translations__name", "translations__description")
@@ -116,12 +177,20 @@ class ProductAdmin(ModelAdmin):
     empty_value_display = "—"
     save_on_top = True
     warn_unsaved_form = True
-    inlines = [ProductTranslationInline, ProductImageInline]
+    change_form_template = "admin/catalog/product/change_form.html"
+    inlines = [ProductTranslationInline, ProductImageInline, ProductSizeInline, ProductPanelInline]
     actions = ("publish_products", "unpublish_products")
     fieldsets = (
         (
-            "Catalog",
+            "Կատալոգ",
             {"fields": ("sku", "category", "price", "is_published")},
+        ),
+        (
+            "Չափերի ուղեցույց",
+            {
+                "fields": ("show_size_guide",),
+                "description": "Անջատեք, որպեսզի չափերի ուղեցույցի հղումը չերևա։ Ամեն չափ ներքևի տող է. հանեք «Ցույց տալ»-ը, և այդ չափը կվերանա էջից։",
+            },
         ),
     )
 
@@ -130,22 +199,27 @@ class ProductAdmin(ModelAdmin):
             super()
             .get_queryset(request)
             .select_related("category")
-            .prefetch_related("translations", "images")
+            .prefetch_related("translations", "images", "sizes", "panels")
+            .annotate(visible_size_count=Count("sizes", filter=Q(sizes__is_visible=True)))
         )
 
-    @display(description="Name", ordering="sku")
+    @display(description="Անուն", ordering="sku")
     def display_name(self, obj):
         return preferred_translation(obj.translations.all()) or obj.sku
 
-    @display(description="Store", ordering="category__store")
+    @display(description="Խանութ", ordering="category__store")
     def store(self, obj):
         return obj.category.get_store_display()
 
-    @display(description="Price", ordering="price")
+    @display(description="Գին", ordering="price")
     def price_amd(self, obj):
-        return f"{obj.price:,.2f} AMD"
+        return f"{obj.price:,.2f} դրամ"
 
-    @display(description="Image")
+    @display(description="Չափեր", ordering="visible_size_count")
+    def visible_sizes(self, obj):
+        return getattr(obj, "visible_size_count", None) or obj.sizes.filter(is_visible=True).count()
+
+    @display(description="Նկար")
     def thumbnail(self, obj):
         image = next((row for row in obj.images.all() if row.image), None)
         if image is None:
@@ -155,12 +229,12 @@ class ProductAdmin(ModelAdmin):
             image.image.url,
         )
 
-    @action(description="Publish selected products")
+    @action(description="Հրապարակել ընտրված ապրանքները")
     def publish_products(self, request, queryset):
         updated = queryset.update(is_published=True)
-        self.message_user(request, f"Published {updated} product(s).")
+        self.message_user(request, f"Հրապարակվել է {updated} ապրանք։")
 
-    @action(description="Hide selected products")
+    @action(description="Թաքցնել ընտրված ապրանքները")
     def unpublish_products(self, request, queryset):
         updated = queryset.update(is_published=False)
-        self.message_user(request, f"Hidden {updated} product(s).")
+        self.message_user(request, f"Թաքցվել է {updated} ապրանք։")

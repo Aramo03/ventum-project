@@ -23,7 +23,7 @@ class OrderAdmin(ModelAdmin):
         "bill_no",
         "customer",
         "status_label",
-        "payment",
+        "payment_label",
         "amount_amd",
         "email",
         "created_at",
@@ -58,7 +58,7 @@ class OrderAdmin(ModelAdmin):
     actions = ("mark_paid", "mark_cancelled")
     fieldsets = (
         (
-            "Order",
+            "Պատվեր",
             {
                 "fields": (
                     "bill_no",
@@ -71,26 +71,26 @@ class OrderAdmin(ModelAdmin):
                 )
             },
         ),
-        ("Customer", {"fields": ("user", "name", "email")}),
+        ("Հաճախորդ", {"fields": ("user", "name", "email")}),
         (
-            "Payment",
+            "Վճարում",
             {
                 "fields": ("idram_trans_id",),
-                "description": "The Idram transaction id is filled when payment succeeds.",
+                "description": "Idram-ի գործարքի համարը լրացվում է, երբ վճարումը հաջողվում է։",
             },
         ),
     )
 
-    @display(description="Customer", ordering="name")
+    @display(description="Հաճախորդ", ordering="name")
     def customer(self, obj):
         return obj.name or obj.email
 
-    @display(description="Amount", ordering="amount")
+    @display(description="Գումար", ordering="amount")
     def amount_amd(self, obj):
-        return f"{obj.amount:,.2f} AMD"
+        return f"{obj.amount:,.2f} դրամ"
 
     @display(
-        description="Status",
+        description="Կարգավիճակ",
         ordering="status",
         label={
             Order.STATUS_PAID: "success",
@@ -101,7 +101,18 @@ class OrderAdmin(ModelAdmin):
     def status_label(self, obj):
         return obj.status, obj.get_status_display()
 
-    @action(description="Mark selected pending orders as paid")
+    @display(
+        description="Վճարում",
+        ordering="payment",
+        label={
+            Order.PAYMENT_CARD: "info",
+            Order.PAYMENT_CASH: "success",
+        },
+    )
+    def payment_label(self, obj):
+        return obj.payment, obj.get_payment_display()
+
+    @action(description="Նշել ընտրված սպասող պատվերները որպես վճարված")
     def mark_paid(self, request, queryset):
         now = timezone.now()
         updated = 0
@@ -111,11 +122,11 @@ class OrderAdmin(ModelAdmin):
                 order.paid_at = now
             order.save(update_fields=("status", "paid_at"))
             updated += 1
-        self.message_user(request, f"Marked {updated} pending order(s) as paid.")
+        self.message_user(request, f"{updated} սպասող պատվեր նշվել է որպես վճարված։")
 
-    @action(description="Cancel selected pending orders")
+    @action(description="Չեղարկել ընտրված սպասող պատվերները")
     def mark_cancelled(self, request, queryset):
         updated = queryset.filter(status=Order.STATUS_PENDING).update(
             status=Order.STATUS_CANCELLED
         )
-        self.message_user(request, f"Cancelled {updated} pending order(s).")
+        self.message_user(request, f"Չեղարկվել է {updated} սպասող պատվեր։")
