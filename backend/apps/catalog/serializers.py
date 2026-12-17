@@ -4,6 +4,7 @@ from rest_framework import serializers
 from apps.core.translations import pick_translation
 
 from .models import Category, Product, ProductImage
+from .page_copy import COPY_NAMES
 
 
 def translated_value(rows, language, field):
@@ -107,9 +108,21 @@ class ProductListSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(ProductListSerializer):
     description = serializers.SerializerMethodField()
     images = ProductImageSerializer(many=True, read_only=True)
+    sizes = serializers.SerializerMethodField()
+    copy = serializers.SerializerMethodField()
+    panels = serializers.SerializerMethodField()
 
     class Meta(ProductListSerializer.Meta):
-        fields = ProductListSerializer.Meta.fields + ("description", "images")
+        fields = ProductListSerializer.Meta.fields + (
+            "description",
+            "images",
+            "show_size_guide",
+            "show_maker",
+            "show_help",
+            "sizes",
+            "copy",
+            "panels",
+        )
 
     @extend_schema_field(serializers.CharField())
     def get_description(self, product):
@@ -118,3 +131,59 @@ class ProductDetailSerializer(ProductListSerializer):
             self.context["language"],
             "description",
         )
+
+    @extend_schema_field(
+        serializers.ListField(
+            child=serializers.DictField(),
+        )
+    )
+    def get_sizes(self, product):
+        language = self.context["language"]
+        rows = []
+        for size in product.sizes.all():
+            if not size.is_visible:
+                continue
+            label = size.label_for(language)
+            if not label:
+                continue
+            rows.append(
+                {
+                    "id": str(size.pk),
+                    "label": label,
+                    "selected": bool(size.is_default),
+                }
+            )
+        return rows
+
+    @extend_schema_field(serializers.DictField())
+    def get_copy(self, product):
+        language = self.context["language"]
+        row = pick_translation(product.translations.all(), language)
+        stored = row.copy if row is not None and isinstance(row.copy, dict) else {}
+        return {
+            name: str(stored.get(name) or "")
+            for name in COPY_NAMES
+            if name in stored
+        }
+
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
+    def get_panels(self, product):
+        language = self.context["language"]
+        rows = []
+        for panel in product.panels.all():
+            if not panel.is_visible:
+                continue
+            title = panel.text_for(language, "title")
+            highlight = panel.text_for(language, "highlight")
+            body = panel.text_for(language, "body")
+            if not (title or highlight or body):
+                continue
+            rows.append(
+                {
+                    "id": panel.pk,
+                    "title": title,
+                    "highlight": highlight,
+                    "body": body,
+                }
+            )
+        return rows

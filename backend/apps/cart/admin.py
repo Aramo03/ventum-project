@@ -23,9 +23,11 @@ class CartAdmin(ModelAdmin):
     ordering = ("-updated_at",)
     readonly_fields = ("created_at", "updated_at")
     empty_value_display = "—"
+    list_per_page = 25
+    save_on_top = True
     inlines = [CartItemInline]
     fieldsets = (
-        ("Cart", {"fields": ("user", "created_at", "updated_at")}),
+        ("Զամբյուղ", {"fields": ("user", "created_at", "updated_at")}),
     )
 
     def get_queryset(self, request):
@@ -39,10 +41,10 @@ class CartAdmin(ModelAdmin):
             )
         )
 
-    @display(description="Lines", ordering="item_count")
+    @display(description="Տողեր", ordering="item_count")
     def item_count(self, obj):
         return obj.item_count or 0
 
-    @display(description="Units", ordering="unit_count")
+    @display(description="Հատ", ordering="unit_count")
     def unit_count(self, obj):
         return obj.unit_count or 0

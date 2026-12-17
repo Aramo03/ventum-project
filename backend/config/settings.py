@@ -67,6 +67,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "apps.accounts.middleware.AdminArmenianLanguage",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -81,7 +82,7 @@ ASGI_APPLICATION = "config.asgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -135,12 +136,18 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "en-us"
+LANGUAGES = [
+    ("hy", "Հայերեն"),
+    ("en", "English"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Asia/Yerevan"
 USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
@@ -224,76 +231,82 @@ IDRAM_PAYMENT_URL = env.str(
 )
 IDRAM_LANGUAGE = env.str("IDRAM_LANGUAGE", default="RU")
 ORDER_NOTIFY_EMAIL = env.str("ORDER_NOTIFY_EMAIL", default="")
+FRONTEND_URL = env.str("FRONTEND_URL", default="http://127.0.0.1:3000")
 
 UNFOLD = {
     "SITE_TITLE": "Ventum",
     "SITE_HEADER": "Ventum",
-    "SITE_SUBHEADER": "Store admin",
+    "SITE_SUBHEADER": "Խանութի կառավարում",
     "SITE_SYMBOL": "storefront",
+    "SITE_URL": FRONTEND_URL,
     "SHOW_BACK_BUTTON": True,
+    "SHOW_HISTORY": True,
+    "THEME": "dark",
+    "BORDER_RADIUS": "18px",
+    "ENVIRONMENT": ["Ստուդիա", "success"],
+    "DASHBOARD_CALLBACK": "apps.accounts.cms.dashboard_callback",
     "COLORS": {
+        "base": {
+            "50": "232 240 232",
+            "100": "196 214 196",
+            "200": "78 98 84",
+            "300": "64 84 70",
+            "400": "148 168 150",
+            "500": "120 140 122",
+            "600": "72 96 78",
+            "700": "32 48 38",
+            "800": "20 32 26",
+            "900": "12 20 16",
+            "950": "7 12 10",
+        },
         "primary": {
-            "50": "244 249 236",
-            "100": "228 241 208",
-            "200": "201 226 166",
-            "300": "168 208 112",
-            "400": "139 192 70",
+            "50": "244 252 232",
+            "100": "226 246 196",
+            "200": "196 232 140",
+            "300": "164 214 86",
+            "400": "140 200 58",
             "500": "118 184 42",
-            "600": "92 148 30",
-            "700": "71 114 26",
-            "800": "58 90 24",
-            "900": "48 74 24",
-            "950": "24 40 10",
+            "600": "92 158 28",
+            "700": "70 122 24",
+            "800": "52 92 22",
+            "900": "36 64 18",
+            "950": "18 34 8",
         },
     },
     "SIDEBAR": {
         "show_search": True,
         "show_all_applications": False,
-        "navigation": [
-            {
-                "title": "Overview",
-                "items": [
-                    {
-                        "title": "Analytics",
-                        "icon": "monitoring",
-                        "link": "/api/admin/analytics/",
-                    }
-                ],
-            },
-            {
-                "title": "Catalog",
-                "items": [
-                    {"title": "Products", "icon": "inventory_2", "link": "/api/admin/catalog/product/"},
-                    {"title": "Categories", "icon": "category", "link": "/api/admin/catalog/category/"},
-                ],
-            },
-            {
-                "title": "Sales",
-                "items": [
-                    {"title": "Orders", "icon": "receipt_long", "link": "/api/admin/orders/order/"},
-                    {"title": "Open carts", "icon": "shopping_cart", "link": "/api/admin/cart/cart/"},
-                ],
-            },
-            {
-                "title": "Customers",
-                "items": [
-                    {"title": "Newsletter", "icon": "mail", "link": "/api/admin/leads/newslettersubscriber/"},
-                    {"title": "Wholesale", "icon": "business", "link": "/api/admin/leads/wholesaleinquiry/"},
-                ],
-            },
-            {
-                "title": "Content",
-                "items": [
-                    {"title": "Homepage", "icon": "web", "link": "/api/admin/content/homeblock/"},
-                ],
-            },
-            {
-                "title": "Access",
-                "items": [
-                    {"title": "Users", "icon": "person", "link": "/api/admin/accounts/user/"},
-                    {"title": "Groups", "icon": "groups", "link": "/api/admin/auth/group/"},
-                ],
-            },
-        ],
+        "navigation": "apps.accounts.cms.navigation",
     },
+    "STYLES": ["apps.accounts.cms.studio_stylesheet"],
+    "TABS": [
+        {
+            "models": ["catalog.product", "catalog.category"],
+            "items": [
+                {"title": "Ապրանքներ", "link": "/api/admin/catalog/product/"},
+                {"title": "Կատեգորիաներ", "link": "/api/admin/catalog/category/"},
+            ],
+        },
+        {
+            "models": ["orders.order", "cart.cart"],
+            "items": [
+                {"title": "Պատվերներ", "link": "/api/admin/orders/order/"},
+                {"title": "Բաց զամբյուղներ", "link": "/api/admin/cart/cart/"},
+            ],
+        },
+        {
+            "models": ["leads.newslettersubscriber", "leads.wholesaleinquiry"],
+            "items": [
+                {"title": "Լրատու", "link": "/api/admin/leads/newslettersubscriber/"},
+                {"title": "Մեծածախ", "link": "/api/admin/leads/wholesaleinquiry/"},
+            ],
+        },
+        {
+            "models": ["accounts.user", "auth.group"],
+            "items": [
+                {"title": "Օգտատերեր", "link": "/api/admin/accounts/user/"},
+                {"title": "Խմբեր", "link": "/api/admin/auth/group/"},
+            ],
+        },
+    ],
 }

@@ -103,5 +103,5 @@ class ProductDetailView(CatalogLanguageMixin, generics.RetrieveAPIView):
             super()
             .get_queryset()
             .select_related("category")
-            .prefetch_related("translations", "images", "category__translations")
+            .prefetch_related("translations", "images", "sizes", "panels", "category__translations")
         )

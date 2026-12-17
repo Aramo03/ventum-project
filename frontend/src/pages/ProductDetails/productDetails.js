@@ -19,12 +19,20 @@ export function storePath(store) {
   return store === 'baby' ? '/baby' : '/textile'
 }
 
+const FLAT_SWATCH = /(?:^|\/)(?:textile-product|baby-product)\.(?:jpe?g|png|webp)(?:$|\?)/i
+
+function isProductPhoto(url) {
+  return Boolean(url) && !FLAT_SWATCH.test(String(url))
+}
+
 export function galleryImages(product) {
   const rows = Array.isArray(product?.images) ? [...product.images] : []
   rows.sort((left, right) => (left?.order ?? 0) - (right?.order ?? 0))
   const withUrl = rows.filter((image) => image?.url)
-  if (withUrl.length) {
-    return withUrl.map((image) => ({
+  const photos = withUrl.filter((image) => isProductPhoto(image.url))
+  const chosen = photos.length ? photos : withUrl
+  if (chosen.length) {
+    return chosen.map((image) => ({
       url: image.url,
       thumb: image.url,
       alt: image.alt || '',
