@@ -7,8 +7,10 @@ import {
   cycleWidthOf,
   flowCopyCount,
   DRAG_THRESHOLD_PX,
+  dragPages,
   dragPassed,
   easeStandard,
+  nearestStrideDelta,
   FLOW_CRUISE_PX,
   FLOW_HOVER_PX,
   flowDot,
@@ -45,6 +47,7 @@ export default function Slider({
   const viewportRef = useRef(null)
   const trackRef = useRef(null)
   const dragRef = useRef(null)
+  const finishDragRef = useRef(null)
   const commitRef = useRef(null)
   const indexRef = useRef(0)
   const hoverRef = useRef(false)
@@ -334,7 +337,20 @@ export default function Slider({
     return () => el.removeEventListener('wheel', onWheel)
   }, [flowing])
 
-  useEffect(() => () => window.clearTimeout(suppressTimer.current), [])
+  useEffect(() => () => {
+    dragRef.current?.detach?.()
+    dragRef.current = null
+    document.documentElement.classList.remove('vt-slider-dragging')
+    window.clearTimeout(suppressTimer.current)
+  }, [])
+
+  useLayoutEffect(() => {
+    const root = viewportRef.current
+    if (!root) return
+    root.querySelectorAll('img, a').forEach((node) => {
+      node.draggable = false
+    })
+  }, [children, flowCopies, narrow])
 
   function onKeyDown(event) {
     const tag = event.target?.tagName
@@ -355,45 +371,111 @@ export default function Slider({
     }
   }
 
+  function pageSpan() {
+    const first = slideNodes.current[0]
+    const second = slideNodes.current[1]
+    if (first && second) {
+      const span = second.offsetLeft - first.offsetLeft
+      if (span > 1 && Number.isFinite(span)) return span
+    }
+    const width = viewportRef.current?.clientWidth || 0
+    return width > 0 ? width / Math.max(shown, 1) : 0
+  }
+
+  function markSwipe(drag, distance, span) {
+    if (!dragPassed(distance, span)) return
+    drag.swept = true
+    suppressClickRef.current = true
+  }
+
+  function holdSwipeClick() {
+    window.clearTimeout(suppressTimer.current)
+    suppressTimer.current = window.setTimeout(() => {
+      suppressClickRef.current = false
+    }, 700)
+  }
+
+  function pointerDistance(drag, event) {
+    if (
+      !event ||
+      event.type === 'lostpointercapture' ||
+      event.type === 'pointercancel' ||
+      !Number.isFinite(event.clientX)
+    ) {
+      return Number(drag.dx) || 0
+    }
+    return event.clientX - drag.x
+  }
+
+  function settleFlow() {
+    const motion = flowRef.current
+    if (!(motion.loop > 0) && !measureFlow()) return
+    const stride = motion.stride
+    if (!(stride > 1)) return
+    const from = Number.isFinite(motion.offset) ? motion.offset : 0
+    const delta = nearestStrideDelta(from, stride)
+    if (delta && beginNudge(delta)) return
+    motion.nudge = null
+    if (delta) motion.offset = wrapOffset(from + delta, motion.loop)
+    paintFlow()
+  }
+
   function onPointerDown(event) {
-    if ((pages <= 1 && !flowing) || event.button !== 0) return
-    const interactive = event.target.closest?.('button, a')
+    if (event.button !== 0 || (pages <= 1 && !flowing)) return
+    const interactive = event.target.closest?.('button, a, input, textarea, select, label')
     if (interactive?.closest('.vt-slider__prev, .vt-slider__next, .vt-slider__dot, .vt-slider__bar')) return
+    const pointerId = event.pointerId
+    const end = (endEvent) => {
+      if (endEvent.pointerId !== pointerId) return
+      detach()
+      finishDragRef.current?.(endEvent)
+    }
+    const detach = () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+    }
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
     dragRef.current = {
       x: event.clientX,
       y: event.clientY,
       lastX: event.clientX,
+      dx: 0,
+      pointerId,
       active: true,
       axis: '',
-      fromSlide: Boolean(interactive),
+      span: 0,
+      swept: false,
+      detach,
     }
   }
 
   function onPointerMove(event) {
     const drag = dragRef.current
-    if (!drag?.active) return
+    if (!drag?.active || event.pointerId !== drag.pointerId) return
     const dx = event.clientX - drag.x
     const dy = event.clientY - drag.y
     if (!drag.axis) {
       if (!passedAxisLock(dx, dy)) return
       drag.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'
       if (drag.axis === 'y') {
+        drag.detach?.()
         dragRef.current = null
         return
       }
+      drag.span = pageSpan()
       try {
         event.currentTarget.setPointerCapture?.(event.pointerId)
       } catch {
         /* The pointer can already be gone. Drag still follows the move events. */
       }
-      drag.lastX = event.clientX
     }
     if (drag.axis !== 'x') return
-    event.preventDefault()
-    if (drag.fromSlide && dragPassed(event.clientX - drag.x, (viewportRef.current?.clientWidth || 0) / shown)) {
-      suppressClickRef.current = true
-    }
-    if (prefersReducedMotion()) return
+    if (event.cancelable) event.preventDefault()
+    drag.dx = dx
+    markSwipe(drag, dx, drag.span || pageSpan())
+    if (trackRef.current) trackRef.current.style.transition = 'none'
+    document.documentElement.classList.add('vt-slider-dragging')
     if (!dragging) setDragging(true)
     if (flowing && (flowRef.current.loop > 0 || measureFlow())) {
       const shift = event.clientX - drag.lastX
@@ -404,28 +486,45 @@ export default function Slider({
       paintFlow()
       return
     }
+    drag.lastX = event.clientX
     setDragX(dx)
   }
 
   function finishDrag(event) {
     const drag = dragRef.current
+    if (!drag?.active) return
+    if (event?.pointerId !== undefined && event.pointerId !== drag.pointerId) return
+    // pointerup, pointercancel, or lostpointercapture — the first one commits.
     dragRef.current = null
-    const wasFlowDrag = dragActiveRef.current
+    drag.detach?.()
+    document.documentElement.classList.remove('vt-slider-dragging')
+    const axis = drag.axis
+    const dx = axis === 'x' ? pointerDistance(drag, event) : 0
+    const span = drag.span || pageSpan()
     dragActiveRef.current = false
+    if (trackRef.current) {
+      trackRef.current.style.transition = ''
+      if (!flowing && axis === 'x') {
+        trackRef.current.classList.remove('is-dragging')
+        void trackRef.current.offsetWidth
+      }
+    }
     setDragging(false)
     setDragX(0)
-    if (suppressClickRef.current) {
-      window.clearTimeout(suppressTimer.current)
-      suppressTimer.current = window.setTimeout(() => {
-        suppressClickRef.current = false
-      }, 0)
+    if (axis !== 'x') return
+    if (drag.swept || dragPassed(dx, span)) {
+      suppressClickRef.current = true
+      holdSwipeClick()
     }
-    if (!drag?.active || drag.axis !== 'x') return
-    if (wasFlowDrag || event?.type === 'lostpointercapture') return
-    const dx = event.clientX - drag.x
-    const width = viewportRef.current?.clientWidth || 0
-    if (dragPassed(dx, width / shown)) step(dx < 0 ? 1 : -1, true)
+    if (flowing) {
+      settleFlow()
+      return
+    }
+    const pagesDelta = dragPages(dx, span)
+    if (pagesDelta) commit(indexRef.current + pagesDelta, true)
   }
+
+  finishDragRef.current = finishDrag
 
   function onFocus(event) {
     const clone = event.target?.closest?.('.vt-slider__slide--clone')
@@ -498,7 +597,12 @@ export default function Slider({
           slideNodes.current[clone ? slides.length + slideIndex : slideIndex] = node
         }}
       >
-        {clone && isValidElement(slide) ? cloneElement(slide, { tabIndex: -1 }) : slide}
+        {isValidElement(slide) && (clone || slide.type === 'img')
+          ? cloneElement(slide, {
+            ...(slide.type === 'img' ? { draggable: false } : null),
+            ...(clone ? { tabIndex: -1 } : null),
+          })
+          : slide}
       </div>
     )
   }
@@ -514,6 +618,12 @@ export default function Slider({
       onPointerMove={onPointerMove}
       onPointerUp={finishDrag}
       onPointerCancel={finishDrag}
+      onDragStartCapture={(event) => {
+        event.preventDefault()
+      }}
+      onSelectStart={(event) => {
+        if (dragRef.current?.axis === 'x') event.preventDefault()
+      }}
       onClickCapture={(event) => {
         if (!suppressClickRef.current) return
         suppressClickRef.current = false
