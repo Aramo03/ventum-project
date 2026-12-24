@@ -20,6 +20,29 @@ export function dragPassed(distance, slideWidth) {
   return moved >= DRAG_THRESHOLD_PX || (width > 0 && moved >= width * DRAG_THRESHOLD_RATIO)
 }
 
+/**
+ * Signed page delta for a horizontal release.
+ * The same 48px / 20% threshold commits each page that was actually entered.
+ * Below the threshold the gesture stays a click (0).
+ */
+export function dragPages(distance, slideWidth) {
+  const width = Number(slideWidth) || 0
+  if (!dragPassed(distance, width)) return 0
+  const moved = Math.abs(Number(distance) || 0)
+  if (!(width > 0)) return distance < 0 ? 1 : -1
+  const whole = Math.floor(moved / width)
+  const remainder = moved - whole * width
+  const pages = whole + (dragPassed(remainder, width) ? 1 : 0)
+  if (!pages) return 0
+  return distance < 0 ? pages : -pages
+}
+
+/** How far a free offset must move to sit on the nearest stride. */
+export function nearestStrideDelta(offset, stride) {
+  if (!(stride > 0) || !Number.isFinite(offset)) return 0
+  return Math.round(offset / stride) * stride - offset
+}
+
 export function passedAxisLock(dx, dy) {
   return Math.abs(dx) >= AXIS_LOCK_PX || Math.abs(dy) >= AXIS_LOCK_PX
 }

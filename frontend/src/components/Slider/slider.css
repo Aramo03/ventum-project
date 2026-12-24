@@ -8,14 +8,44 @@
   height: auto;
 }
 
-.vt-slider.is-dragging {
+.vt-slider.is-dragging,
+.vt-slider.is-dragging * {
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .vt-slider__viewport {
   height: 100%;
   overflow: hidden;
   touch-action: pan-y;
+  cursor: grab;
+}
+
+.vt-slider__slide,
+.vt-slider__slide :is(a, button, img, label) {
+  touch-action: pan-y;
+}
+
+.vt-slider .vt-slider__viewport :is(a, button, img, label) {
+  cursor: grab;
+}
+
+.vt-slider__viewport :is(a, img) {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+.vt-slider.is-dragging,
+.vt-slider.is-dragging .vt-slider__viewport,
+.vt-slider.is-dragging .vt-slider__viewport :is(a, button, img, label) {
+  cursor: grabbing;
+}
+
+html.vt-slider-dragging,
+html.vt-slider-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
 }
 
 .vt-slider__track {
