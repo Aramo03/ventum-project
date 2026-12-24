@@ -1,0 +1,105 @@
+/* Ventum admin. Loaded on top of Unfold. */
+
+.vt-admin-thumb {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f4f6f2;
+}
+
+.vt-admin-thumb--empty {
+  display: grid;
+  place-items: center;
+  color: #6b737a;
+  font-weight: 700;
+}
+
+.vt-admin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.5rem;
+  min-height: 1.6rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #eef1ee;
+  color: #3e4a38;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.vt-admin-badge--on {
+  background: #e4f5cd;
+  color: #2f5014;
+}
+
+.vt-admin-badge--wait {
+  background: #f8f1dc;
+  color: #6b5420;
+}
+
+#content form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+#content form select,
+#content form textarea {
+  min-height: 44px;
+  font-size: 0.95rem;
+}
+
+#content form textarea {
+  min-height: 7rem;
+}
+
+#content .inline-group,
+#content fieldset {
+  margin-top: 1.25rem;
+}
+
+.vt-admin-kpi {
+  animation: vt-admin-enter 200ms ease;
+}
+
+#result_list tbody tr {
+  transition: background-color 120ms ease;
+}
+
+#result_list tbody tr:hover {
+  background: color-mix(in srgb, #6cc218 14%, transparent);
+}
+
+@keyframes vt-admin-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#content .submit-row input,
+#content .submit-row a,
+#content button[name="_save"],
+#content input[name="_save"],
+#content a.deletelink {
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  #content,
+  .results,
+  #result_list {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .vt-admin-thumb {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-admin-kpi,
+  #result_list tbody tr {
+    animation: none;
+    transition: none;
+  }
+}

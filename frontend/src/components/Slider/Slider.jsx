@@ -630,6 +630,9 @@ export default function Slider({
       onDragStartCapture={(event) => {
         event.preventDefault()
       }}
+      onSelectStart={(event) => {
+        if (dragRef.current?.axis === 'x') event.preventDefault()
+      }}
       onClickCapture={(event) => {
         if (!suppressClickRef.current) return
         suppressClickRef.current = false

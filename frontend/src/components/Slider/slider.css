@@ -30,6 +30,10 @@
   outline-offset: -3px;
 }
 
+.vt-slider .vt-slider__viewport :is(a, button, img, label) {
+  cursor: grab;
+}
+
 .vt-slider__viewport :is(a, img) {
   -webkit-user-drag: none;
   user-drag: none;
