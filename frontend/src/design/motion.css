@@ -1,162 +1,63 @@
-/*
-  Shared motion classes. Durations and easing come from tokens.css.
-*/
-
-@keyframes ds-spin {
-  to {
-    transform: rotate(360deg);
-  }
+@keyframes ds-spin { to { transform: rotate(1turn); } }
+@keyframes ds-pulse { 50% { opacity: .5; } }
+@keyframes ds-result {
+  from { opacity: .35; translate: 0 var(--ds-motion-shift); }
 }
-
-@keyframes ds-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(var(--ds-motion-shift));
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes ds-swap {
+  from { opacity: .45; }
 }
-
-@keyframes ds-skeleton-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.55;
-  }
+@keyframes ds-settle {
+  from { transform: scale(1.06); }
 }
-
-.ds-reveal {
-  animation: ds-reveal var(--ds-duration-enter) var(--ds-ease-enter) both;
+@keyframes ds-drift {
+  from { transform: scale(1.08) translateY(-3%); }
+  to { transform: scale(1.08) translateY(3%); }
 }
 
 .ds-skeleton {
-  animation: ds-skeleton-pulse var(--ds-duration-skeleton) var(--ds-ease-standard) infinite;
+  animation: ds-pulse var(--ds-duration-skeleton) var(--ds-ease-standard) infinite;
 }
 
-.ds-btn__spinner,
-.ds-field__spinner {
+.ds-btn__spinner, .ds-field__spinner {
   animation: ds-spin var(--ds-duration-spin) linear infinite;
 }
 
+.ds-result, .ds-reveal {
+  animation: ds-result var(--ds-duration-enter) var(--ds-ease-enter);
+}
+
+.ds-swap { animation: ds-swap var(--ds-duration-base) var(--ds-ease-standard); }
+
 .ds-hit {
-  transition:
-    transform var(--ds-duration-fast) var(--ds-ease-standard),
-    background-color var(--ds-duration-fast) var(--ds-ease-standard),
-    color var(--ds-duration-fast) var(--ds-ease-standard),
-    box-shadow var(--ds-duration-fast) var(--ds-ease-standard);
+  transition-property: color, background-color, border-color, opacity, scale;
+  transition-duration: var(--ds-duration-fast);
+  transition-timing-function: var(--ds-ease-standard);
 }
 
-.ds-hit:hover {
-  transform: translateY(calc(var(--ds-motion-shift) * -0.25));
-}
-
-.ds-hit:active {
-  transform: scale(var(--ds-motion-scale));
-}
-
-.ds-hit:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
-}
-
-.ds-hit:disabled,
-.ds-hit[aria-disabled='true'],
-.ds-hit:disabled:hover,
-.ds-hit:disabled:active,
-.ds-hit[aria-disabled='true']:hover,
-.ds-hit[aria-disabled='true']:active {
-  transform: none;
-}
-
-@keyframes ds-result {
-  from {
-    opacity: 0;
-    transform: translateY(var(--ds-motion-shift));
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@media (hover: hover) {
+  :where(.ds-hit):hover:not(:disabled, [aria-disabled="true"]) {
+    text-decoration-color: currentColor;
+    opacity: .78;
   }
 }
 
-.ds-result {
-  animation: ds-result var(--ds-duration-enter) var(--ds-ease-enter) both;
-}
+.ds-hit:active:not(:disabled, [aria-disabled="true"]) { scale: var(--ds-motion-scale); }
 
-@keyframes ds-swap {
-  from {
-    opacity: 0;
-    transform: translateY(var(--ds-motion-shift));
+/* Editorial crops move within their frames; copy never waits for a scroll event. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .ds-drift {
+      animation: ds-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
   }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.ds-swap {
-  animation: ds-swap var(--ds-duration-base) var(--ds-ease-standard) both;
-}
-
-@keyframes ds-result-fade {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-html[data-motion="io"] .ds-reveal:not(.is-inview) {
-  animation: none;
-  opacity: 0;
-  transform: translateY(var(--ds-motion-shift));
-}
-
-html[data-motion="io"] .ds-reveal.is-inview {
-  animation: ds-reveal var(--ds-duration-slow) var(--ds-ease-enter) both;
-}
-
-.ds-page-fade {
-  animation: ds-reveal var(--ds-duration-enter) var(--ds-ease-enter) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-motion="io"] .ds-reveal:not(.is-inview),
-  html[data-motion="io"] .ds-reveal.is-inview {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  .ds-page-fade {
-    animation: none;
-  }
-
-  .ds-reveal {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  .ds-skeleton {
-    animation: none;
-  }
-
-  .ds-result {
-    animation: ds-result-fade var(--ds-duration-enter) var(--ds-ease-enter) both;
-  }
-
-  .ds-swap {
-    animation: none;
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

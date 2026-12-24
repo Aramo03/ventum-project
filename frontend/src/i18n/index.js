@@ -20,8 +20,9 @@ const detectLanguage = detector.detect.bind(detector)
 const cacheLanguage = detector.cacheUserLanguage.bind(detector)
 
 detector.detect = () => {
-  const found = detectLanguage()
-  if (!found) return undefined
+  const detected = detectLanguage()
+  const found = Array.isArray(detected) ? detected[0] : detected
+  if (!found) return 'am'
   const base = languageBase(found)
   return isKnownLanguage(base) ? base : found
 }
@@ -59,19 +60,11 @@ i18n.use(detector).use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
-function applyDocumentLang() {
-  let stored = ''
-  try {
-    stored = localStorage.getItem('i18nextLng') || ''
-  } catch {
-    stored = ''
-  }
-  const base = languageBase(stored)
-  const lang = isKnownLanguage(base)
-    ? base
-    : base || languageBase(i18n.resolvedLanguage || i18n.language) || 'en'
+function applyDocumentLang(language) {
   if (typeof document === 'undefined') return
-  document.documentElement.lang = lang
+  // The API calls Armenian "am"; browsers and screen readers use ISO 639 "hy".
+  const base = languageBase(language || i18n.resolvedLanguage || i18n.language)
+  document.documentElement.lang = base === 'am' ? 'hy' : isKnownLanguage(base) ? base : 'en'
 }
 
 applyDocumentLang()

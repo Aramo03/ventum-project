@@ -4,6 +4,7 @@ export const NEWSLETTER_STATES = {
   ERROR: "error",
   LOADING: "loading",
   SUCCESS: "success",
+  ALREADY: "already",
   DISABLED: "disabled",
 };
 

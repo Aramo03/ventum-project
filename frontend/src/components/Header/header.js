@@ -1,7 +1,11 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { fetchList } from '../../api/pages.js'
+
 export const LANGUAGES = [
-  { code: 'am', label: 'ARM' },
-  { code: 'en', label: 'ENG' },
-  { code: 'ru', label: 'RU' },
+  { code: 'am', label: 'ՀԱՅ', name: 'Հայերեն' },
+  { code: 'en', label: 'EN', name: 'English' },
+  { code: 'ru', label: 'RU', name: 'Русский' },
 ]
 
 export const NAV_ITEMS = [
@@ -33,23 +37,33 @@ export function knownLanguage(code) {
     : ''
 }
 
-export function activeLanguageCode(resolved) {
-  let stored = ''
-
-  try {
-    stored = localStorage.getItem('i18nextLng') || ''
-  } catch {
-    stored = ''
-  }
-
-  if (stored && !knownLanguage(stored)) return ''
-
-  return knownLanguage(stored) || knownLanguage(resolved)
+export function useMenuCategories(store) {
+  const { i18n, t } = useTranslation()
+  const [categories, setCategories] = useState(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    setCategories(null)
+    fetchList('/api/catalog/categories/', { store }, controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) setCategories(items.filter((item) => item.store === store))
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          const fallback = store === 'baby' ? BABY_NAV_ITEMS : NAV_ITEMS
+          setCategories(fallback.map(({ key, slug }) => ({ name: t(key), slug })))
+        }
+      })
+    return () => controller.abort()
+  }, [store, i18n.language, t])
+  return categories
 }
 
-export function shopPathname(pathname) {
-  if (String(pathname || '').startsWith('/baby')) return '/baby'
-  return '/textile'
+export function collectionLink(store, params = {}) {
+  return {
+    pathname: `/${store}`,
+    search: new URLSearchParams(params).toString(),
+    hash: `#${store}-collection`,
+  }
 }
 
 export const PHONE = '+374 10 55 44 33'

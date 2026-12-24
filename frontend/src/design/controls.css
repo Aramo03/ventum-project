@@ -9,20 +9,73 @@
   Parent or control sets data-brand="textile" | "baby".
 */
 
+.ds-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  color: var(--ds-accent);
+  font-size: var(--ds-type-small);
+  font-weight: 650;
+  text-underline-offset: .3em;
+}
+
+.ds-link:is(:hover, :focus-visible) { text-decoration: underline; }
+
+.ds-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 50%;
+}
+
+.ds-icon:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ds-icon:disabled { opacity: .45; }
+
+.ds-label {
+  display: grid;
+  align-content: start;
+  gap: .45rem;
+  min-width: 0;
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.ds-input {
+  display: block;
+  width: 100%;
+  min-height: 3.125rem;
+  padding: .75rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--ds-ink) 52%, transparent);
+  border-radius: 3px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: 450 1rem/1.45 var(--ds-font-body);
+  transition: border-color var(--ds-duration-base) var(--ds-ease-standard);
+}
+
+.ds-input::placeholder { color: var(--ds-muted); opacity: 1; }
+.ds-input:focus { border-color: var(--ds-accent); }
+.ds-input[aria-invalid="true"] { border-color: var(--ds-danger); }
+.ds-input:disabled { background: var(--ds-wash); }
+textarea.ds-input { resize: vertical; }
+.ds-error { color: var(--ds-danger); font-size: var(--ds-type-small); }
+
 .ds-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  padding: 0.65rem 1.1rem;
+  gap: .8rem;
+  min-height: 3.125rem;
+  padding: .8rem 1.4rem;
   border: 1px solid var(--ds-action);
   border-radius: var(--ds-radius-control);
   background: var(--ds-action);
   color: var(--ds-on-action);
-  font: inherit;
-  font-weight: 650;
-  line-height: 1;
+  font: 620 var(--ds-type-small)/1.45 var(--ds-font-body);
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   box-shadow: var(--ds-elev-0);
@@ -63,7 +116,7 @@
 .ds-btn.is-pressed {
   background: var(--ds-action-pressed);
   border-color: var(--ds-action-pressed);
-  transform: translateY(1px) scale(var(--ds-motion-scale));
+  transform: scale(var(--ds-motion-scale));
 }
 
 .ds-btn--cash:active,
@@ -75,7 +128,7 @@
 
 .ds-btn:focus-visible,
 .ds-btn.is-focus {
-  outline: 3px solid color-mix(in srgb, var(--ds-action) 55%, white);
+  outline: 2px solid var(--ds-action);
   outline-offset: 3px;
 }
 

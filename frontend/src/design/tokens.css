@@ -1,44 +1,47 @@
-/*
-  Ventum design tokens from Figma Design system 6-12117.
-  Screens set data-brand="textile" | "baby" and read the semantic variables.
-*/
-
 :root {
-  /* Textile — Leaf / White / Charcoal */
-  --ds-textile-ink: #2f353b;
-  --ds-textile-muted: #6b737a;
-  --ds-textile-accent: #6cc218;
-  --ds-textile-canvas: #ffffff;
-  --ds-textile-text: #2f353b;
+  --ds-textile-ink: #182d28;
+  --ds-textile-muted: #586762;
+  --ds-textile-accent: #205447;
+  --ds-textile-canvas: #f8f8f3;
+  --ds-textile-text: var(--ds-textile-ink);
+  --ds-baby-ink: #462b26;
+  --ds-baby-muted: #795f54;
+  --ds-baby-accent: #914838;
+  --ds-baby-canvas: #fcf6ee;
+  --ds-baby-text: var(--ds-baby-ink);
+  --ds-baby-detail: #e9b797;
 
-  /* Baby — Sage / Cream / Soft gold */
-  --ds-baby-ink: #6e8b57;
-  --ds-baby-muted: #8fa37a;
-  --ds-baby-accent: #6e8b57;
-  --ds-baby-canvas: #faf7f0;
-  --ds-baby-text: #3e4a38;
-  --ds-baby-detail: #c5a66b;
-
+  --ds-canvas: #faf9f4;
   --ds-ink: var(--ds-textile-ink);
+  --ds-text: var(--ds-ink);
   --ds-muted: var(--ds-textile-muted);
   --ds-accent: var(--ds-textile-accent);
-  --ds-brand-canvas: var(--ds-textile-canvas);
-  --ds-text: var(--ds-textile-text);
-  --ds-detail: var(--ds-textile-accent);
+  --ds-brand-canvas: var(--ds-canvas);
+  --ds-detail: #cedac3;
+  --ds-action: #193e35;
+  --ds-action-hover: #285c4e;
+  --ds-action-pressed: #102e26;
+  --ds-on-action: #fffef8;
+  --ds-selected: var(--ds-action);
+  --ds-selected-fg: var(--ds-on-action);
+  --ds-surface: #fffefa;
+  --ds-wash: #e7ebe2;
+  --ds-line: #ced3ca;
+  --ds-cover: #142e28;
+  --ds-cover-muted: #c4d2c7;
+  --ds-danger: #9c2c20;
 
-  /* Brand action: Textile = bright leaf, Baby overrides to dark olive */
-  --ds-action: #6cc218;
-  --ds-action-hover: #5fad15;
-  --ds-action-pressed: #549912;
-  --ds-on-action: #ffffff;
-  --ds-selected: #6cc218;
-  --ds-selected-fg: #ffffff;
-  --ds-surface: #ffffff;
-  --ds-line: #e4e4e4;
-  --ds-canvas: #f6f3ec;
-  --ds-cover: #2f353b;
-  --ds-cover-muted: #c5c9cd;
-  --ds-danger: #b42318;
+  --ds-font-body: "Noto Sans Armenian", Manrope, "Segoe UI", system-ui, sans-serif;
+  --ds-font-display: "Noto Serif Armenian", "Cormorant Garamond", Georgia, serif;
+  --ds-type-display: clamp(3.25rem, 7vw, 8rem);
+  --ds-type-title: clamp(2.55rem, 4.6vw, 5.75rem);
+  --ds-type-heading: clamp(1.65rem, 2.1vw, 2.5rem);
+  --ds-type-body: 1rem;
+  --ds-type-small: 0.875rem;
+  --ds-type-caption: 0.75rem;
+  --ds-heading-line: 1.03;
+  --ds-heading-weight: 500;
+  --ds-heading-track: -0.04em;
 
   --ds-space-1: 0.25rem;
   --ds-space-2: 0.5rem;
@@ -48,43 +51,46 @@
   --ds-space-6: 2rem;
   --ds-space-7: 3rem;
   --ds-space-8: 4rem;
-
-  /* Textile default = square corners; Baby overrides to soft / pill */
-  --ds-radius-control: 4px;
-  --ds-radius-card: 8px;
-  --ds-radius-pill: 4px;
-
-  --ds-elev-0: none;
-  --ds-elev-1: 0 10px 30px rgb(28 38 31 / 6%);
-  --ds-elev-2: 0 24px 60px rgb(28 38 31 / 10%);
-
+  --ds-page-x: 20px;
+  --ds-section-y: 32px;
+  --ds-gutter: clamp(0.875rem, 1.7vw, 2.25rem);
+  --ds-header-height: 4rem;
+  --ds-reading-width: 105rem;
+  --ds-radius-control: 3px;
+  --ds-radius-card: 2px;
+  --ds-radius-pill: 999px;
   --ds-media-ratio: 4 / 3;
-
-  --ds-font-body: "Noto Sans Armenian", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --ds-font-display: "Noto Serif Armenian", "Noto Serif", "Iowan Old Style", Palatino, Georgia, serif;
-  --ds-type-display: clamp(3rem, 6vw, 4.75rem);
-  --ds-type-title: clamp(2rem, 3.4vw, 2.75rem);
-  --ds-type-heading: 1.35rem;
-  --ds-type-body: 1rem;
-  --ds-type-small: 0.875rem;
-  --ds-type-caption: 0.75rem;
+  --ds-elev-0: none;
+  --ds-elev-1: 0 8px 26px rgb(23 36 30 / 8%);
+  --ds-elev-2: 0 18px 54px rgb(23 36 30 / 16%);
 
   --ds-duration-fast: 120ms;
   --ds-duration-base: 200ms;
   --ds-duration-enter: 280ms;
   --ds-duration-slow: 400ms;
+  --ds-duration-unfold: 720ms;
+  --ds-duration-settle: 980ms;
   --ds-duration-spin: 700ms;
   --ds-duration-skeleton: 1.2s;
-
   --ds-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ds-ease-exit: cubic-bezier(0.4, 0, 1, 1);
-
+  --ds-ease-cloth: cubic-bezier(.2, .72, .16, 1);
   --ds-motion-shift: 0.75rem;
   --ds-motion-scale: 0.98;
+  --ds-photo-time: var(--ds-duration-unfold);
+}
 
-  --ds-page-x: 20px;
-  --ds-section-y: 32px;
+:root:lang(hy) {
+  --ds-type-title: clamp(1.9rem, 3.45vw, 4.25rem);
+  --ds-type-heading: clamp(1.35rem, 1.75vw, 2rem);
+  --ds-heading-line: 1.22;
+  --ds-heading-weight: 430;
+  --ds-heading-track: -0.025em;
+}
+
+@media (min-width: 768px) {
+  :root { --ds-header-height: 5rem; }
 }
 
 @media (min-width: 1024px) {
@@ -94,51 +100,31 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --ds-motion-shift: 0;
-    --ds-motion-scale: 1;
-  }
-}
-
-[data-brand="textile"] {
-  --ds-ink: var(--ds-textile-ink);
-  --ds-muted: var(--ds-textile-muted);
-  --ds-accent: var(--ds-textile-accent);
+:is([data-shop="textile"], [data-brand="textile"]) {
   --ds-brand-canvas: var(--ds-textile-canvas);
-  --ds-text: var(--ds-textile-text);
-  --ds-detail: var(--ds-textile-accent);
-  --ds-action: #6cc218;
-  --ds-action-hover: #5fad15;
-  --ds-action-pressed: #549912;
-  --ds-on-action: #ffffff;
-  --ds-selected: #6cc218;
-  --ds-selected-fg: #ffffff;
-  --ds-surface: #ffffff;
-  /* Square corners — Figma Textile */
-  --ds-radius-control: 4px;
-  --ds-radius-card: 8px;
-  --ds-radius-pill: 4px;
 }
 
-[data-brand="baby"] {
-  --ds-ink: #3e4a38;
+:is([data-shop="baby"], [data-brand="baby"]) {
+  --ds-ink: var(--ds-baby-ink);
+  --ds-text: var(--ds-ink);
   --ds-muted: var(--ds-baby-muted);
   --ds-accent: var(--ds-baby-accent);
   --ds-brand-canvas: var(--ds-baby-canvas);
-  --ds-text: var(--ds-baby-text);
   --ds-detail: var(--ds-baby-detail);
-  /* Dark olive primary — Figma Baby controls / Pay by card */
-  --ds-action: #5c6b3a;
-  --ds-action-hover: #516033;
-  --ds-action-pressed: #46552c;
-  --ds-on-action: #ffffff;
-  --ds-selected: #d6dec8;
-  --ds-selected-fg: #3e4a38;
-  --ds-surface: #ffffff;
-  --ds-line: #e2e0d8;
-  /* Soft / round — Figma Baby */
+  --ds-action: #854333;
+  --ds-action-hover: #693528;
+  --ds-action-pressed: #56291f;
+  --ds-selected: var(--ds-action);
+  --ds-wash: #f2e4d6;
+  --ds-line: #dfcdbf;
   --ds-radius-control: 999px;
-  --ds-radius-card: 24px;
-  --ds-radius-pill: 999px;
+  --ds-radius-card: 18px;
+  --ds-photo-time: var(--ds-duration-settle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-motion-shift: 0px;
+    --ds-motion-scale: 1;
+  }
 }

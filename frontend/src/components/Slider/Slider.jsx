@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 
 import {
   AUTOPLAY_MS,
@@ -66,7 +67,7 @@ export default function Slider({
     stride: 0,
     nudge: null,
   })
-  const [narrow, setNarrow] = useState(false)
+  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 1023px)').matches)
   const [uncontrolled, setUncontrolled] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [dragX, setDragX] = useState(0)
@@ -356,6 +357,10 @@ export default function Slider({
     const tag = event.target?.tagName
     if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target?.isContentEditable) return
     if (pages <= 1 && !flowing) return
+    if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
+      // Keep focus in the carousel when the previous slide becomes inert.
+      event.currentTarget.focus({ preventScroll: true })
+    }
     if (event.key === 'ArrowRight') {
       event.preventDefault()
       step(1, true)
@@ -487,7 +492,7 @@ export default function Slider({
       return
     }
     drag.lastX = event.clientX
-    setDragX(dx)
+    if (!reduceMotion) setDragX(dx)
   }
 
   function finishDrag(event) {
@@ -554,20 +559,22 @@ export default function Slider({
     <button
       type="button"
       className="vt-slider__prev ds-hit"
+      aria-label={t('slider.prev')}
       disabled={!wraps && index <= 0}
       onClick={() => step(-1, true)}
     >
-      {t('slider.prev')}
+      <ArrowLeft size={19} aria-hidden="true" />
     </button>
   )
   const nextButton = (
     <button
       type="button"
       className="vt-slider__next ds-hit"
+      aria-label={t('slider.next')}
       disabled={!wraps && index >= pages - 1}
       onClick={() => step(1, true)}
     >
-      {t('slider.next')}
+      <ArrowRight size={19} aria-hidden="true" />
     </button>
   )
   const dotButtons = dots && pages > 1 ? (
@@ -591,6 +598,7 @@ export default function Slider({
         className={clone ? 'vt-slider__slide vt-slider__slide--clone' : 'vt-slider__slide'}
         key={clone ? `clone-${copy}-${slide.key ?? slideIndex}` : (slide.key ?? slideIndex)}
         data-index={slideIndex}
+        inert={clone || (!flowing && (slideIndex < index || slideIndex >= index + shown))}
         aria-hidden={clone ? 'true' : undefined}
         ref={(node) => {
           if (copy > 1) return
@@ -611,7 +619,8 @@ export default function Slider({
     <section
       className={rootClass}
       role="region"
-      aria-roledescription="carousel"
+      aria-roledescription={t('slider.region')}
+      tabIndex={many ? 0 : undefined}
       aria-label={label}
       onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}

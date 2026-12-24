@@ -1,6 +1,26 @@
 import { api } from '../../api/client'
 
 export const CART_UPDATED_EVENT = 'cart-updated'
+const PAYMENT_KEY = 'ventum_checkout_payment'
+
+// A store button may suggest a method, never initiate checkout. This is the
+// method name only; account, contact and payment fields are not cached here.
+export function rememberPayment(method) {
+  try {
+    if (method === 'card' || method === 'cash') sessionStorage.setItem(PAYMENT_KEY, method)
+    else sessionStorage.removeItem(PAYMENT_KEY)
+  } catch {
+    // Checkout still works with browser storage disabled.
+  }
+}
+
+export function initialPayment() {
+  try {
+    return sessionStorage.getItem(PAYMENT_KEY) === 'card' ? 'card' : 'cash'
+  } catch {
+    return 'cash'
+  }
+}
 
 export function notifyCartUpdated() {
   if (typeof window !== 'undefined') {
@@ -56,13 +76,25 @@ export async function checkout(payload = {}) {
   return response.data
 }
 
+export function checkoutPayload(locale, payment, fulfillment) {
+  const base = locale.split('-')[0]
+  const language = base === 'hy' ? 'am' : base
+  return {
+    ...(['am', 'en', 'ru'].includes(language) ? { language } : {}),
+    payment: fulfillment === 'pickup' ? 'cash' : payment,
+    fulfillment,
+  }
+}
+
 export function submitPaymentForm(paymentUrl, fields) {
   if (
     typeof paymentUrl !== 'string' ||
     !paymentUrl.trim() ||
     !fields ||
     typeof fields !== 'object' ||
-    Array.isArray(fields)
+    Array.isArray(fields) ||
+    !Object.keys(fields).length ||
+    !['http:', 'https:'].includes(new URL(paymentUrl).protocol)
   ) {
     throw new Error('Invalid payment response.')
   }

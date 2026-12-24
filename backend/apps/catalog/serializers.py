@@ -116,6 +116,7 @@ class ProductDetailSerializer(ProductListSerializer):
         fields = ProductListSerializer.Meta.fields + (
             "description",
             "images",
+            "in_stock",
             "show_size_guide",
             "show_maker",
             "show_help",

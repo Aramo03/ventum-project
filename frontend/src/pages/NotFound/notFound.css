@@ -1,3 +1,23 @@
 .not-found-page {
-  padding: 1rem 1.25rem 3rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6vw;
+  align-items: center;
+}
+.lost-thread {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 430 min(16vw, 18rem)/1 var(--ds-font-display);
+  background: var(--ds-wash) url("/editorial/gauze.webp") center / cover;
+  color: white;
+  background-blend-mode: multiply;
+  padding: .35em 0 .5em;
+  border-image: fill 0 linear-gradient(rgb(18 45 38 / 62%) 0 100%);
+}
+.lost-thread svg { width: .58em; margin: .25em .05em 0; }
+@media (max-width: 700px) {
+  .not-found-page { grid-template-columns: 1fr; align-content: start; gap: 0; }
+  .not-found-page .ds-message { min-height: auto; }
+  .lost-thread { font-size: 30vw; }
 }

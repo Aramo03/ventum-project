@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
@@ -16,7 +17,7 @@ from .models import (
     ProductTranslation,
     Store,
 )
-from .page_copy import COPY_NAMES, ProductTranslationForm
+from .page_copy import COPY_NAMES, DEFAULT_COPY, ProductTranslationForm
 
 
 def preferred_translation(rows, attr="name"):
@@ -93,6 +94,23 @@ class ProductSizeInline(TabularInline):
     extra = 0
     fields = ("order", "label_en", "label_ru", "label_am", "is_visible", "is_default")
     ordering = ("order", "id")
+
+
+class ProductAdminForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = "__all__"
+
+    def clean(self):
+        cleaned = super().clean()
+        sku = cleaned.get("sku")
+        if "sku" not in self.errors and not str(sku or "").strip():
+            self.add_error("sku", "skipped")
+        if "price" not in self.errors and cleaned.get("price") is None:
+            self.add_error("price", "skipped")
+        if "category" not in self.errors and not cleaned.get("category"):
+            self.add_error("category", "skipped")
+        return cleaned
 
 
 class ProductStoreFilter(admin.SimpleListFilter):
@@ -177,13 +195,14 @@ class ProductAdmin(ModelAdmin):
     empty_value_display = "—"
     save_on_top = True
     warn_unsaved_form = True
+    form = ProductAdminForm
     change_form_template = "admin/catalog/product/change_form.html"
     inlines = [ProductTranslationInline, ProductImageInline, ProductSizeInline, ProductPanelInline]
     actions = ("publish_products", "unpublish_products")
     fieldsets = (
         (
             "Կատալոգ",
-            {"fields": ("sku", "category", "price", "is_published")},
+            {"fields": ("sku", "category", "price", "in_stock", "is_published")},
         ),
         (
             "Չափերի ուղեցույց",
@@ -193,6 +212,16 @@ class ProductAdmin(ModelAdmin):
             },
         ),
     )
+
+    def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
+        context["pd_pay_copy"] = {
+            code: {
+                "card_label": DEFAULT_COPY[code]["card_label"],
+                "cash_label": DEFAULT_COPY[code]["cash_label"],
+            }
+            for code in ("am", "en", "ru")
+        }
+        return super().render_change_form(request, context, add, change, form_url, obj)
 
     def get_queryset(self, request):
         return (

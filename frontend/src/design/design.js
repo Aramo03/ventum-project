@@ -48,9 +48,9 @@ export const PALETTES = [
     tagline: 'Crisp / Natural / Precise',
     principles: ['Crisp', 'Natural', 'Precise'],
     colors: [
-      { role: 'Leaf / Primary', token: '--ds-textile-accent', value: '#6CC218' },
-      { role: 'White / Surface', token: '--ds-textile-canvas', value: '#FFFFFF' },
-      { role: 'Charcoal / Ink', token: '--ds-textile-ink', value: '#2F353B' },
+      { role: 'Pine / Primary', token: '--ds-textile-accent', value: '#205447' },
+      { role: 'Limestone / Surface', token: '--ds-textile-canvas', value: '#F8F8F3' },
+      { role: 'Evergreen / Ink', token: '--ds-textile-ink', value: '#182D28' },
     ],
   },
   {
@@ -61,9 +61,9 @@ export const PALETTES = [
     tagline: 'Cozy / Gentle / Caring',
     principles: ['Cozy', 'Gentle', 'Caring'],
     colors: [
-      { role: 'Sage / Primary', token: '--ds-baby-accent', value: '#6E8B57' },
-      { role: 'Cream / Canvas', token: '--ds-baby-canvas', value: '#FAF7F0' },
-      { role: 'Soft gold / Detail', token: '--ds-baby-detail', value: '#C5A66B' },
+      { role: 'Clay / Primary', token: '--ds-baby-accent', value: '#914838' },
+      { role: 'Cream / Canvas', token: '--ds-baby-canvas', value: '#FCF6EE' },
+      { role: 'Apricot / Detail', token: '--ds-baby-detail', value: '#E9B797' },
     ],
   },
 ]

@@ -1,4 +1,5 @@
 import { api, setAuthToken } from '../../api/client.js'
+import { fetchList } from '../../api/pages.js'
 
 export async function fetchCurrentUser() {
   const response = await api.get('/api/auth/me/')
@@ -15,9 +16,8 @@ export async function changePassword(payload) {
   return response.data
 }
 
-export async function fetchOrders() {
-  const response = await api.get('/api/orders/')
-  return response.data
+export function fetchOrders(signal) {
+  return fetchList('/api/orders/', {}, signal)
 }
 
 export async function fetchOrderDetails(billNo) {
@@ -70,14 +70,24 @@ export async function loginWithGoogle(credential) {
 
 export function safeReturnPath(from) {
   if (typeof from !== 'string') return ''
-  if (!from.startsWith('/') || from.startsWith('//')) return ''
+  if (!from.startsWith('/') || from.startsWith('//') || from.includes('\\')) return ''
   return from
 }
 
-export function formatAccountAmount(amount, currency) {
-  const value = Number(amount)
-  const safe = Number.isFinite(value) ? Math.round(value) : 0
-  return `${safe.toLocaleString('en-US')} ${currency}`
+const errorKeys = {
+  email_taken: 'account.emailTaken',
+  password_mismatch: 'account.passwordMismatch',
+  invalid_password: 'account.invalidPassword',
+  google_unavailable: 'account.googleUnavailable',
+  google_invalid: 'account.googleInvalid',
+  google_email_unverified: 'account.googleEmailUnverified',
+  current_password_invalid: 'account.currentPasswordInvalid',
+}
+
+export function accountError(error, fallback) {
+  const code = error.response?.data?.code
+  if (Object.hasOwn(errorKeys, code)) return errorKeys[code]
+  return error.response?.status === 401 ? 'account.invalidCredentials' : fallback
 }
 
 function accountLocale(language) {
