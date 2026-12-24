@@ -1,0 +1,13 @@
+.item-quantity {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .125rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-control);
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-quantity output { min-width: 2rem; text-align: center; }
+.item-quantity .ds-icon { border-radius: inherit; }

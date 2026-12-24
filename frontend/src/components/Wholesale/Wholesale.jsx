@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { ArrowUpRight, Minus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { submitWholesaleInquiry } from './wholesale.js'
 import './wholesale.css'
@@ -16,7 +16,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function Wholesale({ brand = 'textile' }) {
   const { t } = useTranslation()
-  const { hash } = useLocation()
   const formRef = useRef(null)
   const [isOpen, setIsOpen] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
@@ -24,22 +23,7 @@ export default function Wholesale({ brand = 'textile' }) {
   const [feedback, setFeedback] = useState(null)
 
   useEffect(() => {
-    if (hash !== '#wholesale') return
-
-    const frame = requestAnimationFrame(() => {
-      document.getElementById('wholesale')?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'auto'
-          : 'smooth',
-        block: 'start',
-      })
-    })
-
-    return () => cancelAnimationFrame(frame)
-  }, [hash])
-
-  useEffect(() => {
-    if (!isOpen || brand !== 'textile') return
+    if (!isOpen) return
 
     const frame = requestAnimationFrame(() => {
       const formElement = formRef.current
@@ -55,7 +39,7 @@ export default function Wholesale({ brand = 'textile' }) {
     })
 
     return () => cancelAnimationFrame(frame)
-  }, [brand, isOpen])
+  }, [isOpen])
 
   function updateField(field) {
     return (event) => {
@@ -66,6 +50,7 @@ export default function Wholesale({ brand = 'textile' }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (isSubmitting) return
     setFeedback(null)
 
     const values = Object.fromEntries(
@@ -122,14 +107,14 @@ export default function Wholesale({ brand = 'textile' }) {
 
   return (
     <section
-      className="wholesale-block shop-block"
+      className="wholesale-block ds-wrap ds-section"
       data-brand={brand}
       id="wholesale"
       aria-labelledby="wholesale-title"
     >
       <div className="wholesale-block__offer">
-        <p className="wholesale-block__eyebrow">{t('wholesaleBlock.eyebrow')}</p>
-        <h2 id="wholesale-title">{t('wholesaleBlock.title')}</h2>
+        <p className="ds-kicker">{t('wholesaleBlock.eyebrow')}</p>
+        <h2 id="wholesale-title" className="ds-title">{t('wholesaleBlock.title')}</h2>
         <p className="wholesale-block__description">
           {t('wholesaleBlock.description')}
         </p>
@@ -137,31 +122,33 @@ export default function Wholesale({ brand = 'textile' }) {
 
       <div className="wholesale-block__action-wrap">
         <button
-          aria-controls="wholesale-form"
+          aria-controls={isOpen ? 'wholesale-form' : undefined}
           aria-expanded={isOpen}
-          className="vt-button wholesale-block__action ds-hit"
+          className="ds-btn ds-btn--cash"
           disabled={isSubmitting}
           onClick={toggleForm}
           type="button"
         >
           {isOpen ? t('wholesaleBlock.close') : t('wholesaleBlock.action')}
+          {isOpen ? <Minus size={18} aria-hidden="true" /> : <ArrowUpRight size={18} aria-hidden="true" />}
         </button>
       </div>
 
       {isOpen && (
         <form
-          className="wholesale-block__form"
+          className="wholesale-block__form ds-result"
           id="wholesale-form"
           ref={formRef}
           aria-busy={isSubmitting}
           noValidate
           onSubmit={handleSubmit}
         >
-          <h3>{t('wholesaleBlock.formTitle')}</h3>
+          <h3 className="ds-heading">{t('wholesaleBlock.formTitle')}</h3>
           <div className="wholesale-block__fields">
-            <label className="wholesale-block__field">
+            <label className="ds-label">
               <span>{t('wholesaleBlock.name')}</span>
               <input
+                className="ds-input"
                 autoComplete="name"
                 name="name"
                 onChange={updateField('name')}
@@ -171,9 +158,10 @@ export default function Wholesale({ brand = 'textile' }) {
               />
             </label>
             {brand === 'textile' && (
-              <label className="wholesale-block__field">
+              <label className="ds-label">
                 <span>{t('wholesaleBlock.company')}</span>
                 <input
+                  className="ds-input"
                   autoComplete="organization"
                   name="company"
                   onChange={updateField('company')}
@@ -183,9 +171,10 @@ export default function Wholesale({ brand = 'textile' }) {
                 />
               </label>
             )}
-            <label className="wholesale-block__field wholesale-block__field--wide">
+            <label className="ds-label">
               <span>{t('wholesaleBlock.phone')}</span>
               <input
+                className="ds-input"
                 autoComplete="tel"
                 name="phone"
                 onChange={updateField('phone')}
@@ -194,9 +183,10 @@ export default function Wholesale({ brand = 'textile' }) {
                 value={form.phone}
               />
             </label>
-            <label className="wholesale-block__field wholesale-block__field--wide">
+            <label className="ds-label">
               <span>{t('wholesaleBlock.email')}</span>
               <input
+                className="ds-input"
                 autoComplete="email"
                 aria-describedby={
                   feedback?.field === 'email' ? 'wholesale-feedback' : undefined
@@ -209,9 +199,10 @@ export default function Wholesale({ brand = 'textile' }) {
                 value={form.email}
               />
             </label>
-            <label className="wholesale-block__field wholesale-block__field--wide">
+            <label className="ds-label wholesale-block__message">
               <span>{t('wholesaleBlock.message')}</span>
               <textarea
+                className="ds-input"
                 name="text"
                 onChange={updateField('text')}
                 required
@@ -222,7 +213,7 @@ export default function Wholesale({ brand = 'textile' }) {
           </div>
 
           <button
-            className="vt-button wholesale-block__submit ds-hit"
+            className="ds-btn"
             disabled={isSubmitting}
             type="submit"
           >

@@ -2,10 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
+import './index.css'
+import './i18n/index.js'
 import { store } from './store'
 import App from './App.jsx'
-import './i18n/index.js'
-import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

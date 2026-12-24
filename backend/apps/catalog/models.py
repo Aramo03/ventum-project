@@ -77,6 +77,11 @@ class Product(models.Model):
         verbose_name="Գին (դրամ)",
         help_text="Գինը հայկական դրամով։",
     )
+    in_stock = models.BooleanField(
+        default=True,
+        verbose_name="Առկա է",
+        help_text="Անջատեք, եթե ապրանքն այս պահին առկա չէ։",
+    )
     sku = models.CharField(max_length=64, unique=True, verbose_name="Արտիկուլ")
     is_published = models.BooleanField(default=False, verbose_name="Կայքում")
     show_size_guide = models.BooleanField(

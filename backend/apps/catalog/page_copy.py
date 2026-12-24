@@ -178,17 +178,32 @@ def _form_namespace():
                 continue
             self.fields[field_name].initial = stored.get(field_name) or defaults.get(field_name, "")
 
+    def clean(self):
+        cleaned = forms.ModelForm.clean(self)
+        for field_name in ("name", "description"):
+            if field_name in self.errors:
+                continue
+            if not str(cleaned.get(field_name) or "").strip():
+                self.add_error(field_name, "skipped")
+        return cleaned
+
     def save(self, commit=True):
+        previous = self.instance.copy if isinstance(getattr(self.instance, "copy", None), dict) else {}
         obj = forms.ModelForm.save(self, commit=False)
-        obj.copy = {
+        stored = {
             name: str(self.cleaned_data.get(name) or "").strip()
             for name in COPY_NAMES
         }
+        for name in ("card_label", "cash_label"):
+            if name in previous:
+                stored[name] = previous[name]
+        obj.copy = stored
         if commit:
             obj.save()
         return obj
 
     namespace["__init__"] = __init__
+    namespace["clean"] = clean
     namespace["save"] = save
     return namespace
 

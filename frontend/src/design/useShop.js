@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 const STORAGE_KEY = 'ventum_shop'
+const PRODUCT_SHOP_EVENT = 'ventum-product-shop'
+
+export function rememberProductShop(shop) {
+  if (shop !== 'baby' && shop !== 'textile') return
+  writeStoredShop(shop)
+  window.dispatchEvent(new CustomEvent(PRODUCT_SHOP_EVENT, { detail: shop }))
+}
 
 function readStoredShop() {
   try {
@@ -43,28 +50,18 @@ function keepsLastShop(pathname) {
  */
 export function useShop() {
   const { pathname } = useLocation()
-  const [shop, setShop] = useState(() => {
-    const fromPath = shopFromPath(pathname)
-    if (fromPath) return fromPath
-    if (keepsLastShop(pathname)) return readStoredShop()
-    return null
-  })
+  const [lastShop, setLastShop] = useState(readStoredShop)
+  const current = shopFromPath(pathname)
 
   useEffect(() => {
-    const fromPath = shopFromPath(pathname)
-    if (fromPath) {
-      writeStoredShop(fromPath)
-      setShop(fromPath)
-      return
+    if (current) {
+      writeStoredShop(current)
+      setLastShop(current)
     }
+    const onProduct = (event) => setLastShop(event.detail)
+    window.addEventListener(PRODUCT_SHOP_EVENT, onProduct)
+    return () => window.removeEventListener(PRODUCT_SHOP_EVENT, onProduct)
+  }, [current])
 
-    if (keepsLastShop(pathname)) {
-      setShop(readStoredShop())
-      return
-    }
-
-    setShop(null)
-  }, [pathname])
-
-  return shop
+  return current || (keepsLastShop(pathname) ? lastShop : null)
 }

@@ -1,25 +1,100 @@
-/*
-  App shell. Imported once from App.jsx.
-  Do not put .ds-shell in design.css — that file loads only with lazy /design.
-*/
-
-.ds-shell {
+.ds-shell,
+.ds-content {
   display: flex;
   flex-direction: column;
-  flex: 1 0 auto;
-  width: 100%;
-  min-height: 100vh;
+  min-width: 0;
+  color: var(--ds-ink);
+  background: var(--ds-brand-canvas);
 }
 
-.ds-shell > main,
-.ds-shell > .ds-page-fade,
-.ds-shell > .ds-page-fade > main {
-  flex: 1 0 auto;
-  min-height: min-content;
+.ds-shell { min-height: 100svh; }
+.ds-content, .ds-content > main { flex: 1 0 auto; }
+.ds-content:focus { outline: none; box-shadow: none; }
+
+.ds-skip {
+  position: fixed;
+  top: 0.75rem;
+  left: var(--ds-page-x);
+  z-index: 15;
+  padding: 0.75rem 1rem;
+  color: var(--ds-on-action);
+  background: var(--ds-action);
+  transform: translateY(-160%);
 }
 
-.ds-shell > .ds-page-fade {
-  display: flex;
-  flex-direction: column;
+.ds-skip:focus { transform: none; }
+
+.ds-wrap {
   width: 100%;
+  max-width: var(--ds-reading-width);
+  margin-inline: auto;
+  padding-inline: var(--ds-page-x);
 }
+
+.ds-section { padding-block: var(--ds-section-y); }
+
+.ds-loading {
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  text-align: center;
+  color: var(--ds-muted);
+}
+
+.ds-loading__mark {
+  font: 550 2rem/1 var(--ds-font-display);
+  color: var(--ds-ink);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.ds-title,
+.ds-heading {
+  font: var(--ds-heading-weight) var(--ds-type-title)/var(--ds-heading-line) var(--ds-font-display);
+  letter-spacing: var(--ds-heading-track);
+}
+
+.ds-heading { font-size: var(--ds-type-heading); }
+
+.ds-kicker {
+  font: 650 .7rem/1.55 var(--ds-font-body);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.ds-kicker:lang(hy) { letter-spacing: .105em; }
+
+.ds-muted { color: var(--ds-muted); }
+
+.ds-price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.ds-no-photo {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+  gap: .25rem;
+  background: var(--ds-wash);
+  color: var(--ds-muted);
+  font: 550 .8rem/1.2 var(--ds-font-body);
+}
+
+.ds-no-photo svg { width: min(42%, 4.25rem); }
+
+.ds-message {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 1.25rem;
+  min-height: min(52svh, 32rem);
+  padding-block: var(--ds-section-y);
+}
+
+.ds-message p:not(.ds-kicker) { color: var(--ds-muted); max-width: 42rem; }
+.ds-message h1 { max-width: 22ch; }
+.ds-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }

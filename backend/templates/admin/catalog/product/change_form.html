@@ -11,7 +11,11 @@
     <div class="pd-editor__bar">
       <p>Խմբագրեք տեքստը ուղիղ էջի վրա։ Դատարկ դաշտը կայքում վերադառնում է սովորական տեքստին։</p>
       <div class="pd-tools">
-        <div data-slot="category"></div>
+        <div class="pd-tool-field">
+          <span class="pd-req" data-req="category"></span>
+          <div data-slot="category"></div>
+          <p class="pd-miss" data-miss="category" hidden></p>
+        </div>
         <label class="pd-published"><span data-slot="is_published"></span> Կայքում</label>
       </div>
       <div class="pd-langs" role="tablist">
@@ -37,30 +41,40 @@
       <section class="pd-buy">
         <div class="pd-meta">
           <div data-slot="eyebrow"></div>
-          <div class="pd-sku">SKU · <span data-slot="sku"></span></div>
+          <div class="pd-anchor">
+            <div class="pd-sku">
+              SKU · <span data-slot="sku"></span>
+              <span class="pd-req" data-req="sku"></span>
+            </div>
+            <p class="pd-miss" data-miss="sku" hidden></p>
+          </div>
         </div>
-        <div class="pd-name" data-slot="name"></div>
-        <div class="pd-summary" data-slot="description"></div>
-        <div class="pd-price" data-slot="price"></div>
-
-        <div class="pd-option-head">
-          <div data-slot="size_heading"></div>
-          <label class="pd-guide">
-            <span data-slot="show_size_guide"></span>
-            <span data-slot="size_guide_label"></span>
+        <div class="pd-anchor">
+          <span class="pd-req" data-req="name"></span>
+          <div class="pd-name" data-slot="name"></div>
+          <p class="pd-miss" data-miss="name" hidden></p>
+        </div>
+        <div class="pd-anchor">
+          <span class="pd-req" data-req="description"></span>
+          <div class="pd-summary" data-slot="description"></div>
+          <p class="pd-miss" data-miss="description" hidden></p>
+        </div>
+        <div class="pd-offer">
+          <div class="pd-anchor">
+            <span class="pd-req" data-req="price"></span>
+            <div class="pd-price" data-slot="price"></div>
+            <p class="pd-miss" data-miss="price" hidden></p>
+          </div>
+          <label class="pd-stock">
+            <span data-slot="in_stock"></span>
+            <span data-stock-label></span>
           </label>
         </div>
-        <div class="pd-sizes" data-slot="sizes"></div>
-
-        <div class="pd-option-head">
-          <div data-slot="color_heading"></div>
-        </div>
-        <div class="pd-color" data-slot="color_name"></div>
 
         <div class="pd-cart" data-slot="add_to_cart"></div>
         <div class="pd-pay">
-          <div data-slot="card_label"></div>
-          <div data-slot="cash_label"></div>
+          <div class="pd-pay__btn" data-pay="card_label"></div>
+          <div class="pd-pay__btn" data-pay="cash_label"></div>
         </div>
         <div class="pd-secondary">
           <div data-slot="wishlist_label"></div>
@@ -72,10 +86,6 @@
           <div data-slot="delivery_time"></div>
         </div>
         <div data-slot="reassurance"></div>
-        <div class="pd-guide-copy">
-          <div data-slot="size_guide_title"></div>
-          <div data-slot="size_guide_text"></div>
-        </div>
       </section>
     </div>
 
@@ -109,6 +119,7 @@
   <div id="pd-source">
     {{ block.super }}
   </div>
+  {{ pd_pay_copy|json_script:"pd-pay-copy" }}
 {% endblock %}
 
 {% block after_related_objects %}

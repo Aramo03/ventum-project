@@ -19,9 +19,53 @@
 .pd-editor__bar {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   justify-content: space-between;
   margin-bottom: 22px;
+}
+
+.pd-tools,
+.pd-published,
+.pd-sku {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.pd-tools {
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 280px;
+}
+
+.pd-tool-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 320px;
+  min-width: 200px;
+}
+
+.pd-tools [data-slot="category"] {
+  min-width: 200px;
+}
+
+.pd-published {
+  white-space: nowrap;
+}
+
+.pd-sku {
+  color: #617a51;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pd-sku [data-slot="sku"] {
+  min-width: 148px;
+  width: 148px;
 }
 
 .pd-editor__bar p {
@@ -107,7 +151,6 @@
 }
 
 .pd-meta,
-.pd-option-head,
 .pd-pay,
 .pd-secondary,
 .pd-delivery,
@@ -119,76 +162,217 @@
   justify-content: space-between;
 }
 
-.pd-live,
-.pd-editor input.pd-live,
+.pd-editor input.pd-live:not([type="checkbox"]),
 .pd-editor textarea.pd-live,
-.pd-editor select.pd-live {
-  background: transparent !important;
-  border: 1px dashed transparent !important;
+.pd-editor select.pd-live:not(.select2-hidden-accessible) {
+  background: #f7f4ee !important;
+  border: 1px solid #c5cbbf !important;
   border-radius: 10px !important;
   box-shadow: none !important;
+  box-sizing: border-box !important;
   color: #243024 !important;
-  min-height: 0 !important;
-  padding: 4px 6px !important;
+  height: 44px !important;
+  line-height: 1.4 !important;
+  max-height: 44px;
+  min-height: 44px !important;
+  padding: 8px 12px !important;
   width: 100%;
 }
 
-.pd-editor .pd-live:hover,
-.pd-editor .pd-live:focus {
-  background: #f7f4ee !important;
-  border-color: #617a51 !important;
+.pd-editor textarea.pd-live {
+  height: 96px !important;
+  max-height: 160px;
+  min-height: 96px !important;
+  overflow: auto;
+  resize: vertical;
+}
+
+.pd-editor .pd-live::placeholder {
+  color: #7d8874 !important;
+  opacity: 1;
+}
+
+.pd-editor input.pd-live:not([type="checkbox"]):focus,
+.pd-editor textarea.pd-live:focus,
+.pd-editor select.pd-live:not(.select2-hidden-accessible):focus {
+  border-color: #3f5c38 !important;
+  box-shadow: 0 0 0 3px rgb(63 92 56 / 22%) !important;
   outline: none !important;
 }
 
-.pd-name .pd-live {
+.pd-editor input.pd-live.is-empty:not([type="checkbox"]),
+.pd-editor textarea.pd-live.is-empty,
+.pd-editor select.pd-live.is-empty:not(.select2-hidden-accessible),
+.pd-editor input.pd-live:required:placeholder-shown,
+.pd-editor textarea.pd-live:required:placeholder-shown {
+  border-color: #243024 !important;
+}
+
+.pd-editor input.pd-live.is-empty:not([type="checkbox"]):focus,
+.pd-editor textarea.pd-live.is-empty:focus,
+.pd-editor select.pd-live.is-empty:not(.select2-hidden-accessible):focus {
+  border-color: #243024 !important;
+  box-shadow: 0 0 0 3px rgb(36 48 36 / 18%) !important;
+  outline: none !important;
+}
+
+.pd-editor input.pd-live[type="checkbox"] {
+  accent-color: #3f5c38;
+  height: 16px !important;
+  margin: 0 !important;
+  min-height: 16px !important;
+  width: 16px !important;
+}
+
+.pd-editor .select2-container {
+  min-width: 200px;
+  width: 100% !important;
+}
+
+.pd-editor .select2-container--admin-autocomplete .select2-selection--single {
+  align-items: center;
+  background: #f7f4ee !important;
+  border: 1px solid #c5cbbf !important;
+  border-radius: 10px !important;
+  display: flex !important;
+  height: 44px !important;
+  min-height: 44px !important;
+}
+
+.pd-editor .select2-container--admin-autocomplete .select2-selection__rendered {
+  color: #243024 !important;
+  line-height: 42px !important;
+  padding-left: 12px !important;
+}
+
+.pd-editor .select2-container--admin-autocomplete .select2-selection__placeholder {
+  color: #7d8874 !important;
+}
+
+.pd-editor .select2-container--admin-autocomplete.select2-container--focus .select2-selection--single,
+.pd-editor .select2-container--admin-autocomplete.select2-container--open .select2-selection--single {
+  border-color: #3f5c38 !important;
+  box-shadow: 0 0 0 3px rgb(63 92 56 / 22%) !important;
+}
+
+.pd-editor .select2-container.is-empty .select2-selection--single {
+  border-color: #243024 !important;
+}
+
+.pd-editor .select2-container.is-empty.select2-container--focus .select2-selection--single,
+.pd-editor .select2-container.is-empty.select2-container--open .select2-selection--single {
+  border-color: #243024 !important;
+  box-shadow: 0 0 0 3px rgb(36 48 36 / 18%) !important;
+}
+
+.pd-anchor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pd-req {
+  color: #8d2a22;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.pd-miss {
+  color: #8d2a22;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.pd-offer {
+  align-items: flex-end;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.pd-stock {
+  align-items: center;
+  color: #3f5c38;
+  display: inline-flex;
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+  gap: 8px;
+  min-height: 52px;
+  white-space: nowrap;
+}
+
+.pd-stock.is-out {
+  color: #8d2a22;
+}
+
+.pd-editor .pd-name input.pd-live {
   font-size: 32px !important;
   font-weight: 700 !important;
+  height: 56px !important;
+  max-height: 72px;
+  min-height: 56px !important;
 }
 
-.pd-price .pd-live,
-.pd-cart .pd-live {
+.pd-editor .pd-price input.pd-live {
   font-size: 28px !important;
   font-weight: 700 !important;
+  height: 52px !important;
+  max-height: 64px;
+  max-width: 240px;
+  min-height: 52px !important;
 }
 
-.pd-cart .pd-live,
-.pd-pay .pd-live,
-.pd-secondary .pd-live {
+.pd-editor .pd-cart input.pd-live,
+.pd-editor .pd-secondary input.pd-live {
   background: #fff !important;
   border: 1px solid #3f5c38 !important;
   border-radius: 12px !important;
+  height: 46px !important;
+  max-height: 46px;
   min-height: 46px !important;
   text-align: center;
 }
 
-.pd-cart .pd-live {
+.pd-editor .pd-cart input.pd-live {
   background: #3f5c38 !important;
   color: #fff !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+}
+
+.pd-editor .pd-cart input.pd-live::placeholder {
+  color: rgb(255 255 255 / 78%) !important;
+}
+
+.pd-pay__btn {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #3f5c38;
+  border-radius: 12px;
+  color: #243024;
+  display: flex;
+  font-size: 16px;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 12px;
+  user-select: none;
+}
+
+.pd-editor .related-widget-wrapper-link {
+  display: none !important;
 }
 
 .pd-pay,
 .pd-secondary {
   display: grid;
   grid-template-columns: 1fr 1fr;
-}
-
-.pd-sizes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.pd-size {
-  align-items: center;
-  display: flex;
-  min-width: 140px;
-}
-
-.pd-size .pd-live {
-  border: 1px solid #e3e6de !important;
-  border-radius: 12px !important;
-  min-height: 44px !important;
-  text-align: center;
 }
 
 .pd-remove,
@@ -243,10 +427,10 @@
   font-weight: 650 !important;
 }
 
-.pd-guide-copy textarea,
-.pd-summary textarea,
-.pd-panel__body textarea {
-  min-height: 88px !important;
+.pd-editor .pd-summary textarea.pd-live,
+.pd-editor .pd-panel__body textarea.pd-live {
+  height: 96px !important;
+  min-height: 96px !important;
 }
 
 #pd-source,
@@ -258,7 +442,6 @@
   clip: rect(0, 0, 0, 0) !important;
 }
 
-.pd-size.is-deleted,
 .pd-panel.is-deleted {
   display: none;
 }
@@ -316,6 +499,32 @@
 #pd-images td {
   color: #243024 !important;
   min-width: 0;
+}
+
+#pd-images input:not([type="checkbox"]):not([type="radio"]),
+#pd-images select,
+#pd-images textarea {
+  background: #f7f4ee !important;
+  border: 1px solid #c5cbbf !important;
+  border-radius: 10px !important;
+  color: #243024 !important;
+  height: 44px !important;
+  max-height: 44px;
+  max-width: 100%;
+}
+
+#pd-images input[type="file"] {
+  background: #fff !important;
+  height: auto !important;
+  max-height: none;
+  padding: 8px !important;
+}
+
+#pd-images a,
+#pd-images button,
+#pd-images .deletelink {
+  background: transparent !important;
+  color: #8d2a22 !important;
 }
 
 #pd-images .overflow-x-auto,

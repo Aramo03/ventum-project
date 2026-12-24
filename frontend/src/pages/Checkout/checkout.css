@@ -1,21 +1,22 @@
-.checkout-page {
-  padding: 1rem 1.25rem 3rem;
-}
-
-.checkout-card__meta {
+.checkout-result {
   display: grid;
-  gap: 0.35rem;
-  margin: 0;
-  color: var(--vt-text);
+  align-items: center;
+  justify-items: center;
+  padding-inline: var(--ds-page-x);
+  background: var(--ds-wash);
 }
 
-.checkout-card__lines {
-  margin: 0.35rem 0 0;
-  padding-left: 1.1rem;
+.return-slip {
+  width: min(100%, 43rem);
+  min-width: 0;
+  padding: clamp(1.35rem, 4vw, 4rem);
+  background: var(--ds-surface);
+  border-top: .3rem solid var(--ds-action);
 }
-
-.checkout-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
+.return-slip__mark { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.return-slip__mark svg { width: 3.6rem; flex: none; }
+.return-slip__mark p { text-align: right; }
+.return-slip h1 { margin-block: 1.5rem; font-size: clamp(2rem, 4vw, 3.8rem); }
+.return-slip h1:lang(hy) { font-size: clamp(1.55rem, 3.2vw, 2.8rem); }
+.return-slip .order-slip { margin-block: 1rem; }
+.return-slip .ds-actions { gap: .5rem 1.5rem; border-top: 1px dashed var(--ds-muted); padding-top: 1.5rem; margin-top: 1.25rem; }

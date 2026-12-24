@@ -1,248 +1,120 @@
-import { useId, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { api } from "../../api/client";
-import { useShop } from "../../design/useShop.js";
-import {
-  NEWSLETTER_STATES,
-  isValidEmail,
-  resolveBrandName,
-  resolveFooterVariant,
-} from "./footer";
-import "./footer.css";
+import { useId, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { ArrowUpRight, ArrowRight, Phone } from 'lucide-react'
+import { api } from '../../api/client.js'
+import ThreadMark from '../../design/ThreadMark.jsx'
+import { LANGUAGES, PHONE } from '../Header/header.js'
+import { NEWSLETTER_STATES as state, isValidEmail, resolveBrandName, resolveFooterVariant } from './footer.js'
+import './footer.css'
 
-export default function Footer({ shop, t, children }) {
-  const { pathname } = useLocation();
-  const { t: i18nTranslate } = useTranslation();
-  const routeShop = useShop();
-  const activeShop = shop || routeShop;
-  const inputId = useId();
-  const variant = resolveFooterVariant(pathname, activeShop);
-  const brandName = resolveBrandName(activeShop);
+function Newsletter({ store }) {
+  const { t } = useTranslation()
+  const id = useId()
+  const [email, setEmail] = useState('')
+  const [status, setStatus] = useState(state.IDLE)
+  const busy = status === state.LOADING || status === state.DISABLED
+  const message = {
+    [state.INVALID]: 'footer.newsletterInvalid',
+    [state.ERROR]: 'footer.submitError',
+    [state.SUCCESS]: 'footer.newsletterSuccess',
+    [state.ALREADY]: 'footer.newsletterAlready',
+  }[status]
 
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState(NEWSLETTER_STATES.IDLE);
-  const [messageKey, setMessageKey] = useState("");
-  const [isFocused, setIsFocused] = useState(false);
-
-  const translate = typeof t === "function" ? t : i18nTranslate;
-  const year = new Date().getFullYear();
-
-  async function handleNewsletterSubmit(event) {
-    event.preventDefault();
-    if (
-      status === NEWSLETTER_STATES.LOADING ||
-      status === NEWSLETTER_STATES.DISABLED
-    ) {
-      return;
-    }
-
-    const trimmedEmail = email.trim();
-    if (!isValidEmail(trimmedEmail)) {
-      setStatus(NEWSLETTER_STATES.INVALID);
-      setMessageKey("footer.newsletterInvalid");
-      return;
-    }
-
-    setMessageKey("");
-    setStatus(NEWSLETTER_STATES.LOADING);
+  async function subscribe(event) {
+    event.preventDefault()
+    if (busy) return
+    if (!isValidEmail(email)) return setStatus(state.INVALID)
+    setStatus(state.LOADING)
     try {
-      await api.post("/api/leads/newsletter/", {
-        email: trimmedEmail,
-        store:
-          typeof activeShop === "string"
-            ? activeShop
-            : activeShop?.slug || activeShop?.store || "",
-      });
-      setStatus(NEWSLETTER_STATES.SUCCESS);
-      setMessageKey("footer.newsletterSuccess");
-      setEmail("");
-    } catch {
-      setStatus(NEWSLETTER_STATES.ERROR);
-      setMessageKey("footer.submitError");
+      await api.post('/api/leads/newsletter/', { email: email.trim(), store })
+      setStatus(state.SUCCESS)
+      setEmail('')
+    } catch (error) {
+      const messages = error.response?.data?.email
+      const duplicate = Array.isArray(messages) && messages.some((item) => /already (subscribed|exists)/i.test(item))
+      setStatus(duplicate ? state.ALREADY : state.ERROR)
     }
   }
-
-  function handleEmailChange(event) {
-    setEmail(event.target.value);
-    if (
-      status === NEWSLETTER_STATES.INVALID ||
-      status === NEWSLETTER_STATES.ERROR ||
-      status === NEWSLETTER_STATES.SUCCESS
-    ) {
-      setStatus(NEWSLETTER_STATES.IDLE);
-      setMessageKey("");
-    }
-  }
-
-  const fieldStateClass = isFocused ? "is-focused" : "";
 
   return (
-    <footer
-      className={`vt-footer vt-footer--${variant}`}
-      data-footer-variant={variant}
-      data-brand={brandName}
-    >
-      <div className="vt-footer__inner">
-        {variant === "gateway" && (
-          <div className="vt-footer__legal" aria-label="Legal">
-            <div className="vt-footer__legal-copy">
-              <span className="vt-footer__copyright">
-                © {year} {brandName}. {translate("footer.rights")}
-              </span>
-              <span className="vt-footer__legal-pair">
-                <span className="vt-footer__sep" aria-hidden="true">
-                  ·
-                </span>
-                <a href="#privacy-policy" className="vt-footer__legal-link ds-hit">
-                  {translate("footer.privacy")}
-                </a>
-              </span>
-              <span className="vt-footer__legal-pair">
-                <span className="vt-footer__sep" aria-hidden="true">
-                  ·
-                </span>
-                <a href="#terms-of-service" className="vt-footer__legal-link ds-hit">
-                  {translate("footer.terms")}
-                </a>
-              </span>
-            </div>
+    <form className="newsletter" data-state={status} onSubmit={subscribe} aria-busy={busy} noValidate>
+      <label className="ds-heading" htmlFor={id}>{t('footer.newsletterTitle')}</label>
+      <p>{t('footer.newsletterHint')}</p>
+      <div className="newsletter__line">
+        <input
+          type="email" name="email" id={id} required autoComplete="email"
+          placeholder={t('footer.newsletterPlaceholder')}
+          disabled={busy} value={email} aria-invalid={status === state.INVALID}
+          aria-describedby={message ? `${id}-message` : undefined}
+          onChange={(event) => { setEmail(event.target.value); setStatus(state.IDLE) }}
+        />
+        <button className="ds-hit" type="submit" disabled={busy}
+          aria-label={busy ? t('common.loading') : t('footer.newsletterSubmit')}>
+          {busy ? <span className="ds-btn__spinner" /> : <ArrowRight size={25} aria-hidden="true" />}
+        </button>
+      </div>
+      {message && (
+        <p className="ds-result" id={`${id}-message`} role={status === state.SUCCESS || status === state.ALREADY ? 'status' : 'alert'}>
+          {t(message)}
+        </p>
+      )}
+    </form>
+  )
+}
+
+export default function Footer({ shop }) {
+  const { pathname, hash } = useLocation()
+  const { t, i18n } = useTranslation()
+  const variant = resolveFooterVariant(pathname, shop)
+  const name = resolveBrandName(shop)
+  const contact = `tel:${PHONE.replaceAll(' ', '')}`
+  const showContact = hash === '#privacy-policy' || hash === '#terms-of-service'
+
+  return (
+    <footer className={`colophon colophon--${variant}`}>
+      <div className="ds-wrap">
+        {variant === 'store' && (
+          <div className="colophon__main">
+            <Link className="colophon__logo" to="/">
+              <ThreadMark />
+              <span>{name}</span>
+            </Link>
+            <nav aria-label={t('footer.navigation')}>
+              <Link to={`/${shop}#${shop}-collection`}>{t('allProducts')}</Link>
+              <Link to={`/${shop}#brand-story`}>{t('ourStory')}</Link>
+              <Link to={`/${shop}#wholesale`}>{t('wholesale')}</Link>
+              <Link to={shop === 'textile' ? '/baby' : '/textile'}>
+                {shop === 'textile' ? t('stores.baby') : t('stores.textile')}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </nav>
+            <Newsletter key={shop} store={shop} />
           </div>
         )}
-
-        {variant === "store" && (
-          <div className="vt-footer__store">
-            <div className="vt-footer__info">
-              <p className="vt-footer__brand">{brandName}</p>
-              <p className="vt-footer__tagline">
-                {translate(
-                  "careInEveryThread",
-                  "Հոգածություն ամեն թելում։",
-                )}
-              </p>
+        <div className="colophon__line">
+          <span>© {new Date().getFullYear()} {name}</span>
+          {variant !== 'compact' && (
+            <div className="colophon__links">
+              <a href="#privacy-policy">{t('footer.privacy')}</a>
+              <a href="#terms-of-service">{t('footer.terms')}</a>
             </div>
-
-            <form
-              className="vt-newsletter"
-              data-state={status}
-              aria-busy={status === NEWSLETTER_STATES.LOADING || undefined}
-              onSubmit={handleNewsletterSubmit}
-              noValidate
-            >
-              <label htmlFor={inputId} className="vt-newsletter__label">
-                {translate("footer.newsletterTitle")}
-              </label>
-              <div className={`vt-newsletter__row ${fieldStateClass}`}>
-                <input
-                  id={inputId}
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  disabled={
-                    status === NEWSLETTER_STATES.LOADING ||
-                    status === NEWSLETTER_STATES.DISABLED
-                  }
-                  aria-invalid={status === NEWSLETTER_STATES.INVALID}
-                  aria-describedby={
-                    status === NEWSLETTER_STATES.INVALID ||
-                    status === NEWSLETTER_STATES.ERROR ||
-                    status === NEWSLETTER_STATES.SUCCESS
-                      ? `${inputId}-message`
-                      : undefined
-                  }
-                  placeholder={translate(
-                    "footer.newsletterPlaceholder",
-                    "Email",
-                  )}
-                  className="vt-newsletter__input"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  onChange={handleEmailChange}
-                />
-                <button
-                  type="submit"
-                  disabled={
-                    status === NEWSLETTER_STATES.LOADING ||
-                    status === NEWSLETTER_STATES.DISABLED
-                  }
-                  className="vt-newsletter__submit ds-hit"
-                >
-                  {status === NEWSLETTER_STATES.LOADING
-                    ? translate("common.loading")
-                    : translate("footer.newsletterSubmit")}
-                </button>
-              </div>
-              {(status === NEWSLETTER_STATES.INVALID ||
-                status === NEWSLETTER_STATES.ERROR) && (
-                <p
-                  id={`${inputId}-message`}
-                  className="vt-newsletter__msg vt-newsletter__msg--error ds-result"
-                  role="alert"
-                >
-                  {translate(messageKey || "footer.newsletterInvalid")}
-                </p>
-              )}
-              {status === NEWSLETTER_STATES.SUCCESS && (
-                <p
-                  id={`${inputId}-message`}
-                  className="vt-newsletter__msg vt-newsletter__msg--success ds-result"
-                  role="status"
-                >
-                  {translate(messageKey || "footer.newsletterSuccess")}
-                </p>
-              )}
-            </form>
-
-            {children}
-
-            <hr className="vt-footer__divider" />
-
-            <div className="vt-footer__legal" aria-label="Legal">
-              <div className="vt-footer__legal-copy">
-                <span className="vt-footer__copyright">
-                  © {year} {brandName}. {translate("footer.rights")}
-                </span>
-                <span className="vt-footer__legal-pair">
-                  <span className="vt-footer__sep" aria-hidden="true">
-                    ·
-                  </span>
-                  <a href="#privacy-policy" className="vt-footer__legal-link ds-hit">
-                    {translate("footer.privacy")}
-                  </a>
-                </span>
-                <span className="vt-footer__legal-pair">
-                  <span className="vt-footer__sep" aria-hidden="true">
-                    ·
-                  </span>
-                  <a href="#terms-of-service" className="vt-footer__legal-link ds-hit">
-                    {translate("footer.terms")}
-                  </a>
-                </span>
-              </div>
-              <div className="vt-footer__cards" aria-label={translate("footer.payments")}>
-                <span className="vt-footer__mark vt-footer__mark--visa">Visa</span>
-                <span className="vt-footer__mark vt-footer__mark--mastercard">Mastercard</span>
-              </div>
-            </div>
+          )}
+          <a className="colophon__phone" href={contact}><Phone size={15} aria-hidden="true" />{PHONE}</a>
+          <div className="colophon__languages" role="group" aria-label={t('nav.language')}>
+            {LANGUAGES.map(({ code, label, name }) => (
+              <button type="button" key={code} lang={code === 'am' ? 'hy' : code}
+                aria-label={name} aria-pressed={code === i18n.resolvedLanguage}
+                onClick={() => i18n.changeLanguage(code)}>{label}</button>
+            ))}
           </div>
-        )}
-
-        {variant === "compact" && (
-          <div className="vt-footer__compact">
-            <p className="vt-footer__tagline">
-              {translate(
-                "careInEveryThread",
-                "Հոգածություն ամեն թելում։",
-              )}
-            </p>
-            <p className="vt-footer__copyright">
-              © {new Date().getFullYear()} {brandName}
-            </p>
-          </div>
+        </div>
+        {showContact && (
+          <p className="colophon__legal ds-result" id={hash.slice(1)}>
+            {t('nav.legalContact')} <a href={contact}>{PHONE}</a>
+          </p>
         )}
       </div>
     </footer>
-  );
+  )
 }

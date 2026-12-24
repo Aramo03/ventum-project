@@ -1,0 +1,18 @@
+.order-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .86rem;
+  font-weight: 620;
+  color: #83460a;
+}
+.order-status::before { content: ""; flex: none; width: .44rem; height: .44rem; background: currentColor; border-radius: 50%; }
+.order-status[data-status="paid"] { color: #205447; }
+.order-status[data-status="cancelled"] { color: var(--ds-muted); }
+.order-slip { font-size: var(--ds-type-small); }
+.order-slip > p, .order-slip small { color: var(--ds-muted); margin-top: .25rem; }
+.order-slip small { display: block; font-size: .8rem; }
+.order-slip ul { margin-block: 1.5rem; border-top: 1px solid var(--ds-line); }
+.order-slip li, .order-slip__total { display: flex; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }
+.order-slip li { padding-block: 1rem; border-bottom: 1px solid var(--ds-line); }
+.order-slip__total { font-size: 1.1rem; font-weight: 600; }

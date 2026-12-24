@@ -1,15 +1,12 @@
-import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import Header from './components/Header/Header.jsx'
-import { activeLanguageCode } from './components/Header/header.js'
 import Footer from './components/Footer/Footer.jsx'
 import Gateway from './pages/Gateway/Gateway.jsx'
 import { useShop } from './design/useShop.js'
-import './design/shell.css'
-import './design/motion.css'
-import './design/atelier.css'
+import { CartSnapshot } from './store/CartSnapshot.jsx'
 
 const Textile = lazy(() => import('./pages/Textile/Textile.jsx'))
 const Baby = lazy(() => import('./pages/Baby/Baby.jsx'))
@@ -18,10 +15,7 @@ const ProductDetails = lazy(() =>
   import('./pages/ProductDetails/ProductDetails.jsx'),
 )
 const Account = lazy(() => import('./pages/Account/Account.jsx'))
-const CheckoutSuccess = lazy(() =>
-  import('./pages/Checkout/CheckoutSuccess.jsx'),
-)
-const CheckoutFail = lazy(() => import('./pages/Checkout/CheckoutFail.jsx'))
+const CheckoutResult = lazy(() => import('./pages/Checkout/CheckoutResult.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound/NotFound.jsx'))
 const Design = lazy(() => import('./design/Design.jsx'))
 
@@ -60,9 +54,13 @@ function pageTitleKey(pathname) {
 export default function App() {
   const { t, i18n } = useTranslation()
   const { pathname, hash } = useLocation()
+  const content = useRef(null)
+  const previousPath = useRef(pathname)
 
   useLayoutEffect(() => {
-    if (!hash) window.scrollTo(0, 0)
+    if (!hash) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (previousPath.current !== pathname) content.current?.focus({ preventScroll: true })
+    previousPath.current = pathname
   }, [pathname, hash])
   const shop = useShop()
   const gluedPath = repairedPath(pathname)
@@ -75,56 +73,6 @@ export default function App() {
 
     document.title = t(pageTitleKey(pathname))
   }, [pathname, t, i18n.language])
-
-  useEffect(() => {
-    const root = document.documentElement
-    root.dataset.motion = 'io'
-    const seen = new WeakSet()
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          entry.target.classList.add('is-inview')
-          io.unobserve(entry.target)
-        })
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-    )
-
-    const scan = () => {
-      document.querySelectorAll('.ds-reveal').forEach((node) => {
-        if (seen.has(node) || node.classList.contains('is-inview')) return
-        seen.add(node)
-        io.observe(node)
-      })
-    }
-
-    scan()
-    const host = document.getElementById('root')
-    const changes = host
-      ? new MutationObserver(scan)
-      : null
-    if (host && changes) {
-      changes.observe(host, { childList: true, subtree: true })
-    }
-
-    return () => {
-      io.disconnect()
-      changes?.disconnect()
-      delete root.dataset.motion
-    }
-  }, [pathname])
-
-  useEffect(() => {
-    const chosen = activeLanguageCode(i18n.resolvedLanguage || i18n.language)
-    let stored = ''
-    try {
-      stored = localStorage.getItem('i18nextLng') || ''
-    } catch {
-      stored = ''
-    }
-    document.documentElement.lang = chosen || stored.split('-')[0] || 'en'
-  }, [i18n.language, i18n.resolvedLanguage])
 
   const page = gluedPath ? (
     <Navigate to={gluedPath} replace />
@@ -144,8 +92,8 @@ export default function App() {
         <Route path="/account" element={<Account />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/product/:sku" element={<ProductDetails />} />
-        <Route path="/checkout/success" element={<CheckoutSuccess />} />
-        <Route path="/checkout/fail" element={<CheckoutFail />} />
+        <Route path="/checkout/success" element={<CheckoutResult variant="success" />} />
+        <Route path="/checkout/fail" element={<CheckoutResult variant="fail" />} />
         <Route path="/design" element={<Design />} />
         <Route path="/404" element={<NotFound />} />
         <Route path="*" element={<NotFound />} />
@@ -154,12 +102,15 @@ export default function App() {
   )
 
   return (
-    <div className="ds-shell" {...(shop ? { 'data-shop': shop } : {})}>
-      <Header />
-      <div key={pathname} className="ds-page-fade">
-        {page}
+    <CartSnapshot>
+      <div className="ds-shell" data-shop={shop || undefined}>
+        <a className="ds-skip" href="#storefront">{t('nav.skip')}</a>
+        <Header shop={shop} />
+        <div key={pathname} id="storefront" className="ds-content" ref={content} tabIndex={-1}>
+          {page}
+        </div>
+        <Footer shop={shop} />
       </div>
-      <Footer />
-    </div>
+    </CartSnapshot>
   )
 }
