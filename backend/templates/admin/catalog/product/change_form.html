@@ -36,6 +36,7 @@
           <div data-slot="gallery_caption"></div>
         </div>
         <div id="pd-images"></div>
+        <p class="pd-miss" data-miss="image" hidden></p>
       </section>
 
       <section class="pd-buy">
@@ -55,7 +56,6 @@
           <p class="pd-miss" data-miss="name" hidden></p>
         </div>
         <div class="pd-anchor">
-          <span class="pd-req" data-req="description"></span>
           <div class="pd-summary" data-slot="description"></div>
           <p class="pd-miss" data-miss="description" hidden></p>
         </div>
@@ -73,8 +73,8 @@
 
         <div class="pd-cart" data-slot="add_to_cart"></div>
         <div class="pd-pay">
-          <div class="pd-pay__btn" data-pay="card_label"></div>
-          <div class="pd-pay__btn" data-pay="cash_label"></div>
+          <div class="pd-pay__btn" data-slot="card_label"></div>
+          <div class="pd-pay__btn" data-slot="cash_label"></div>
         </div>
         <div class="pd-secondary">
           <div data-slot="wishlist_label"></div>
@@ -119,7 +119,6 @@
   <div id="pd-source">
     {{ block.super }}
   </div>
-  {{ pd_pay_copy|json_script:"pd-pay-copy" }}
 {% endblock %}
 
 {% block after_related_objects %}

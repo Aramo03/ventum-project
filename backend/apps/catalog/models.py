@@ -120,8 +120,8 @@ class ProductTranslation(BaseTranslation):
         on_delete=models.CASCADE,
         related_name="translations",
     )
-    name = models.CharField(max_length=255, verbose_name="Անուն")
-    description = models.TextField(verbose_name="Նկարագրություն")
+    name = models.CharField(max_length=255, blank=True, verbose_name="Անուն")
+    description = models.TextField(blank=True, verbose_name="Նկարագրություն")
     copy = models.JSONField(default=dict, blank=True, verbose_name="Էջի տեքստեր")
 
     class Meta:

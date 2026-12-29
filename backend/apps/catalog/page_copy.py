@@ -120,6 +120,14 @@ DEFAULT_COPY = {
     },
 }
 
+# Only reusable interface copy is prefilled; never invent a product's colour or dimensions.
+def default_copy(language):
+    return {
+        key: value for key, value in DEFAULT_COPY.get(language, {}).items()
+        if key not in {"color_name", "size_guide_text"}
+    }
+
+
 PANEL_SEED = (
     {
         "order": 0,
@@ -171,8 +179,11 @@ def _form_namespace():
     def __init__(self, *args, **kwargs):
         forms.ModelForm.__init__(self, *args, **kwargs)
         stored = self.instance.copy if isinstance(getattr(self.instance, "copy", None), dict) else {}
-        language = getattr(self.instance, "language", "") or ""
-        defaults = DEFAULT_COPY.get(language, {})
+        language = self.initial.get("language") or getattr(self.instance, "language", "")
+        defaults = default_copy(language)
+        if language:
+            self.fields["language"].disabled = True
+        self.fields["name"].required = language == "am"
         for field_name in COPY_NAMES:
             if field_name not in self.fields:
                 continue
@@ -180,23 +191,17 @@ def _form_namespace():
 
     def clean(self):
         cleaned = forms.ModelForm.clean(self)
-        for field_name in ("name", "description"):
-            if field_name in self.errors:
-                continue
-            if not str(cleaned.get(field_name) or "").strip():
-                self.add_error(field_name, "skipped")
+        if cleaned.get("language") == "am" and "name" not in self.errors:
+            if not str(cleaned.get("name") or "").strip():
+                self.add_error("name", "Լրացրեք ապրանքի անունը։")
         return cleaned
 
     def save(self, commit=True):
-        previous = self.instance.copy if isinstance(getattr(self.instance, "copy", None), dict) else {}
         obj = forms.ModelForm.save(self, commit=False)
         stored = {
             name: str(self.cleaned_data.get(name) or "").strip()
             for name in COPY_NAMES
         }
-        for name in ("card_label", "cash_label"):
-            if name in previous:
-                stored[name] = previous[name]
         obj.copy = stored
         if commit:
             obj.save()

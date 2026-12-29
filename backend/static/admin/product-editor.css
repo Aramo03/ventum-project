@@ -202,17 +202,15 @@
 
 .pd-editor input.pd-live.is-empty:not([type="checkbox"]),
 .pd-editor textarea.pd-live.is-empty,
-.pd-editor select.pd-live.is-empty:not(.select2-hidden-accessible),
-.pd-editor input.pd-live:required:placeholder-shown,
-.pd-editor textarea.pd-live:required:placeholder-shown {
-  border-color: #243024 !important;
+.pd-editor select.pd-live.is-empty:not(.select2-hidden-accessible) {
+  border-color: #b42318 !important;
 }
 
 .pd-editor input.pd-live.is-empty:not([type="checkbox"]):focus,
 .pd-editor textarea.pd-live.is-empty:focus,
 .pd-editor select.pd-live.is-empty:not(.select2-hidden-accessible):focus {
-  border-color: #243024 !important;
-  box-shadow: 0 0 0 3px rgb(36 48 36 / 18%) !important;
+  border-color: #b42318 !important;
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 20%) !important;
   outline: none !important;
 }
 
@@ -256,13 +254,13 @@
 }
 
 .pd-editor .select2-container.is-empty .select2-selection--single {
-  border-color: #243024 !important;
+  border-color: #b42318 !important;
 }
 
 .pd-editor .select2-container.is-empty.select2-container--focus .select2-selection--single,
 .pd-editor .select2-container.is-empty.select2-container--open .select2-selection--single {
-  border-color: #243024 !important;
-  box-shadow: 0 0 0 3px rgb(36 48 36 / 18%) !important;
+  border-color: #b42318 !important;
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 20%) !important;
 }
 
 .pd-anchor {
@@ -541,3 +539,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Invalid file inputs and moved widgets are marked only after validation. */
+#pd-images input.is-empty,
+.pd-editor [aria-invalid="true"]:not([type="checkbox"]):not(.select2-hidden-accessible) {
+  border-color: #b42318 !important;
+  box-shadow: 0 0 0 2px rgb(180 35 24 / 20%) !important;
+}
+.pd-pay__btn .pd-live { text-align: center; width: 100%; }
