@@ -4,11 +4,11 @@ from rest_framework import serializers
 from apps.core.translations import pick_translation
 
 from .models import Category, Product, ProductImage
-from .page_copy import COPY_NAMES
+from .page_copy import COPY_NAMES, default_copy
 
 
 def translated_value(rows, language, field):
-    row = pick_translation(rows, language)
+    row = pick_translation(rows, language, field=field)
     if row is None:
         return ""
     return getattr(row, field)
@@ -159,12 +159,13 @@ class ProductDetailSerializer(ProductListSerializer):
     @extend_schema_field(serializers.DictField())
     def get_copy(self, product):
         language = self.context["language"]
-        row = pick_translation(product.translations.all(), language)
+        row = next((row for row in product.translations.all() if row.language == language), None)
         stored = row.copy if row is not None and isinstance(row.copy, dict) else {}
+        defaults = default_copy(language)
         return {
-            name: str(stored.get(name) or "")
+            name: value
             for name in COPY_NAMES
-            if name in stored
+            if (value := str(stored.get(name) or defaults.get(name) or "").strip())
         }
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))

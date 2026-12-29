@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 
 def _product_name(product, language):
     from apps.core.translations import pick_translation
-    translation = pick_translation(product.translations.all(), language)
+    translation = pick_translation(product.translations.all(), language, field="name")
     return translation.name if translation else product.sku
 
 class CheckoutView(APIView):

@@ -7,6 +7,8 @@
     "name",
     "description",
     "add_to_cart",
+    "card_label",
+    "cash_label",
     "wishlist_label",
     "share_label",
     "delivery_city",
@@ -21,7 +23,9 @@
     "help_title",
     "help_email",
   ];
-  const required = new Set(["sku", "price", "category", "name", "description"]);
+  const required = new Set(["sku", "price", "category"]);
+  const serverErrors = new Map();
+  const isRequired = (key, code) => required.has(key) || (key === "name" && code === "am");
   const marks = { am: "պարտադիր", en: "Required", ru: "обязательно" };
   const missed = {
     am: "Այս դաշտը բաց է թողնված",
@@ -32,11 +36,6 @@
     am: { yes: "Առկա է", no: "Առկա չէ" },
     en: { yes: "In stock", no: "Out of stock" },
     ru: { yes: "В наличии", no: "Нет в наличии" },
-  };
-  const payFallback = {
-    am: { card_label: "Քարտ", cash_label: "Կանխիկ" },
-    en: { card_label: "Card", cash_label: "Cash" },
-    ru: { card_label: "Карта", cash_label: "Наличные" },
   };
   let checking = false;
   const placeholders = {
@@ -264,12 +263,14 @@
 
   function syncEmpty(field) {
     if (skipField(field)) return;
-    const mustFill = field.classList.contains("pd-required") || field.required;
-    const empty = String(field.value || "").trim() === "";
-    field.classList.toggle("is-empty", mustFill && empty);
+    const mustFill = field.classList.contains("pd-required");
+    const invalid = (checking && ((mustFill && blank(field)) || !field.validity.valid)) || serverErrors.has(field.name);
+    field.classList.toggle("is-empty", invalid);
+    if (invalid) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
     const box = field.nextElementSibling;
     if (box && box.classList.contains("select2-container")) {
-      box.classList.toggle("is-empty", mustFill && empty);
+      box.classList.toggle("is-empty", invalid);
     }
   }
 
@@ -293,7 +294,7 @@
     if (skipField(field)) return;
     const key = fieldKey(field);
     const text = (placeholders[code] || placeholders.am)[key] || "";
-    if (required.has(key)) field.classList.add("pd-required");
+    field.classList.toggle("pd-required", isRequired(key, code));
     if (field.tagName === "SELECT") setSelectPlaceholder(field, text);
     else if (text && "placeholder" in field) field.placeholder = text;
     if (field.tagName === "TEXTAREA") {
@@ -302,24 +303,6 @@
     }
     if (field.closest("#pd-images")) field.classList.add("pd-live");
     syncEmpty(field);
-  }
-
-  function payCopy() {
-    const node = document.getElementById("pd-pay-copy");
-    if (!node) return payFallback;
-    try {
-      const data = JSON.parse(node.textContent);
-      return data && data.am ? data : payFallback;
-    } catch (error) {
-      return payFallback;
-    }
-  }
-
-  function paintPay(code) {
-    const copy = payCopy()[code] || payFallback[code];
-    document.querySelectorAll("[data-pay]").forEach((node) => {
-      node.textContent = copy[node.dataset.pay] || "";
-    });
   }
 
   function paintStock(code) {
@@ -335,18 +318,18 @@
     const mark = marks[code] || marks.am;
     const note = missed[code] || missed.am;
     document.querySelectorAll("[data-req]").forEach((node) => {
-      node.textContent = mark;
+      node.textContent = isRequired(node.dataset.req, code) ? mark : "";
     });
     document.querySelectorAll("[data-miss]").forEach((node) => {
       if (!node.hidden) node.textContent = note;
     });
   }
 
-  function setMiss(key, on) {
+  function setMiss(key, on, message) {
     const node = document.querySelector(`[data-miss="${key}"]`);
     if (!node) return;
     node.hidden = !on;
-    if (on) node.textContent = missed[current] || missed.am;
+    if (on) node.textContent = message || missed[current] || missed.am;
   }
 
   function translationField(code, key) {
@@ -362,55 +345,61 @@
     return !String(field?.value || "").trim();
   }
 
+  function imageRows() {
+    return rows("images").filter((row) => !row.querySelector("[name$='-DELETE']")?.checked);
+  }
+
+  function hasImage() {
+    return imageRows().some((row) => {
+      const file = row.querySelector("input[type='file']");
+      const id = row.querySelector("input[name$='-id']");
+      return file?.files?.length || (id?.value && !row.querySelector("input[name$='-clear']")?.checked);
+    });
+  }
+
   function problems() {
     const found = [];
-    if (blank(document.getElementById("id_sku"))) found.push({ key: "sku" });
-    if (blank(document.getElementById("id_category"))) found.push({ key: "category" });
-    if (blank(document.getElementById("id_price"))) found.push({ key: "price" });
-    ["am", "en", "ru"].forEach((code) => {
-      const name = translationField(code, "name");
-      const description = translationField(code, "description");
-      if (name === undefined) return;
-      if (blank(name)) found.push({ key: "name", lang: code });
-      if (blank(description)) found.push({ key: "description", lang: code });
+    const check = (key, field, lang) => {
+      if (!field || blank(field) || !field.validity.valid || serverErrors.has(field.name)) {
+        found.push({ key, field, lang, message: field && serverErrors.get(field.name) });
+      }
+    };
+    ["sku", "category", "price"].forEach((key) => check(key, document.getElementById(`id_${key}`)));
+    check("name", translationField("am", "name"), "am");
+    if (!hasImage()) found.push({ key: "image", field: imageRows()[0]?.querySelector("input[type='file']") });
+    // Include actual server validation errors, including non-empty duplicate SKU and invalid files.
+    serverErrors.forEach((message, name) => {
+      const field = document.getElementsByName(name)[0];
+      if (!field || found.some((item) => item.field === field)) return;
+      const lang = ["am", "en", "ru"].find((code) => translationField(code, fieldKey(field)) === field);
+      found.push({ key: fieldKey(field), field, lang, message });
     });
     return found;
   }
 
   function showProblems(found) {
     checking = true;
-    const langHit = found.find((item) => item.lang);
-    if (langHit && langHit.lang !== current) place(langHit.lang);
-    else applyMiss();
-    document.querySelector(".pd-miss:not([hidden])")?.scrollIntoView({ block: "center" });
-  }
-
-  function fieldHasServerError(field) {
-    if (!field) return false;
-    let node = field.parentElement;
-    for (let depth = 0; depth < 4 && node; depth += 1) {
-      if (node.classList.contains("errors")) return true;
-      if (node.querySelector(":scope > .text-red-600, :scope > .errorlist")) return true;
-      node = node.parentElement;
-    }
-    return false;
+    const first = found[0];
+    place(first?.lang || current);
+    if (first?.field) {
+      const target = first.field.classList.contains("select2-hidden-accessible")
+        ? first.field.nextElementSibling : first.field;
+      target?.scrollIntoView({ block: "center" });
+      if (target === first.field) first.field.focus({ preventScroll: true });
+    } else document.querySelector(".pd-miss:not([hidden])")?.scrollIntoView({ block: "center" });
   }
 
   function collectServerErrors() {
-    const keys = [];
-    let lang = "";
-    ["sku", "price", "category"].forEach((name) => {
-      if (fieldHasServerError(document.getElementById(`id_${name}`))) keys.push(name);
+    const form = document.getElementById("pd-editor")?.closest("form");
+    if (!form) return;
+    form.querySelectorAll("input, textarea, select").forEach((field) => {
+      if (!field.name || field.type === "hidden") return;
+      const container = field.closest(`.field-${CSS.escape(fieldKey(field))}`) || field.closest("td") || field.parentElement;
+      const error = container?.querySelector(".errorlist, .mt-1.text-red-600.text-sm");
+      if (field.getAttribute("aria-invalid") === "true" || container?.classList.contains("errors") || error) {
+        serverErrors.set(field.name, error?.textContent?.trim() || "");
+      }
     });
-    ["am", "en", "ru"].forEach((code) => {
-      ["name", "description"].forEach((key) => {
-        const field = translationField(code, key);
-        if (!field || !fieldHasServerError(field)) return;
-        if (!lang) lang = code;
-        if (code === lang) keys.push(key);
-      });
-    });
-    return { lang, keys };
   }
 
   function paintEditor(code) {
@@ -431,7 +420,6 @@
     placePanels(code);
     placeImages();
     paintEditor(code);
-    paintPay(code);
     paintStock(code);
     paintMarks(code);
     park("translations-group");
@@ -441,10 +429,26 @@
   }
 
   function applyMiss() {
-    ["sku", "category", "price", "name", "description"].forEach((key) => setMiss(key, false));
+    ["sku", "category", "price", "name", "description", "image"].forEach((key) => setMiss(key, false));
     if (!checking) return;
-    problems().forEach((item) => {
-      if (!item.lang || item.lang === current) setMiss(item.key, true);
+    paintEditor(current);
+    const issues = problems();
+    issues.forEach((item) => {
+      if (item.lang && item.lang !== current) return;
+      setMiss(item.key, true, item.message);
+      if (item.field) {
+        item.field.classList.add("is-empty");
+        item.field.setAttribute("aria-invalid", "true");
+        const select2 = item.field.nextElementSibling;
+        if (select2?.classList.contains("select2-container")) select2.classList.add("is-empty");
+      }
+    });
+    imageRows().forEach((row) => {
+      const file = row.querySelector("input[type='file']");
+      if (file && !issues.some((item) => item.field === file)) {
+        file.classList.remove("is-empty");
+        file.removeAttribute("aria-invalid");
+      }
     });
   }
 
@@ -455,14 +459,16 @@
     const onEdit = (event) => {
       const field = event.target;
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
-        paintField(field, current);
+        serverErrors.delete(field.name);
         if (field.id === "id_in_stock") paintStock(current);
-        const key = fieldKey(field);
-        if (required.has(key) && !blank(field)) setMiss(key, false);
+        paintField(field, current);
+        if (checking) applyMiss();
       }
     };
     root.addEventListener("input", onEdit);
     root.addEventListener("change", onEdit);
+    const category = document.getElementById("id_category");
+    if (category && window.django?.jQuery) window.django.jQuery(category).on("change", () => onEdit({ target: category }));
   }
 
   function guardSubmit(event) {
@@ -477,7 +483,7 @@
   }
 
   function boot() {
-    const server = collectServerErrors();
+    collectServerErrors();
     document.querySelectorAll(".pd-langs button").forEach((button) => {
       button.addEventListener("click", () => place(button.dataset.lang));
     });
@@ -490,8 +496,10 @@
     }, true);
     form?.addEventListener("submit", guardSubmit, true);
     watch();
-    if (server.keys.length) checking = true;
-    place(server.lang || "am");
+    checking = serverErrors.size > 0;
+    const serverLang = ["am", "en", "ru"].find((code) =>
+      slots.some((key) => serverErrors.has(translationField(code, key)?.name)));
+    place(serverLang || "am");
     window.setTimeout(() => place(current), 0);
   }
 

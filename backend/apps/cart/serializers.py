@@ -27,7 +27,7 @@ def cart_representation(cart, language):
         total += line_total
         count += item.qty
 
-        translation = pick_translation(product.translations.all(), language)
+        translation = pick_translation(product.translations.all(), language, field="name")
 
         items.append(
             {
