@@ -34,13 +34,12 @@ class OrderListAndDetailApiTests(APITestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_orders_list_empty_returns_200_empty_list(self):
+    def test_orders_list_empty_returns_200_empty_page(self):
         self._authenticate(self.user)
         url = reverse("orders:order-list")
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data, [])
-        self.assertIsInstance(response.data, list)
+        self.assertEqual(response.data, {"count": 0, "next": None, "previous": None, "results": []})
 
     def test_orders_list_returns_user_orders_newest_first_with_items_and_dates(self):
         older_order = Order.objects.create(
@@ -94,15 +93,38 @@ class OrderListAndDetailApiTests(APITestCase):
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 2)
-        self.assertEqual(response.data[0]["bill_no"], "BILL-002")
-        self.assertEqual(response.data[1]["bill_no"], "BILL-001")
+        self.assertEqual(response.data["count"], 2)
+        self.assertIsNone(response.data["next"])
+        self.assertIsNone(response.data["previous"])
+        rows = response.data["results"]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["bill_no"], "BILL-002")
+        self.assertEqual(rows[1]["bill_no"], "BILL-001")
 
-        first_item = response.data[0]["items"][0]
+        first_item = rows[0]["items"][0]
         for field in ("sku", "name", "qty", "line_total"):
             self.assertIn(field, first_item)
         for field in ("bill_no", "status", "amount", "created_at", "paid_at", "items"):
-            self.assertIn(field, response.data[0])
+            self.assertIn(field, rows[0])
+
+    def test_orders_pagination_counts_only_own_orders_and_preserves_order(self):
+        for i in range(13):
+            Order.objects.create(user=self.user, bill_no=f"PAGE-{i:02}", amount=Decimal("100.00"))
+        Order.objects.create(user=self.other_user, bill_no="PAGE-FOREIGN", amount=Decimal("100.00"))
+        self._authenticate(self.user)
+        url = reverse("orders:order-list")
+        first = self.client.get(url)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.data["count"], 13)
+        self.assertEqual(len(first.data["results"]), 12)
+        self.assertEqual(first.data["results"][0]["bill_no"], "PAGE-12")
+        self.assertIsNotNone(first.data["next"])
+        second = self.client.get(url, {"page": 2})
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.data["count"], 13)
+        self.assertEqual([row["bill_no"] for row in second.data["results"]], ["PAGE-00"])
+        self.assertIsNone(second.data["next"])
+        self.assertIsNotNone(second.data["previous"])
 
     def test_foreign_order_detail_returns_404_and_own_returns_200(self):
         foreign_order = Order.objects.create(
