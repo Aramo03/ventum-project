@@ -352,7 +352,9 @@
   function hasImage() {
     return imageRows().some((row) => {
       const file = row.querySelector("input[type='file']");
-      const id = row.querySelector("input[name$='-id']");
+      // Unfold renders the hidden ID in a different row from the file widget.
+      const prefix = file?.name.replace(/-image$/, "");
+      const id = prefix && document.getElementsByName(`${prefix}-id`)[0];
       return file?.files?.length || (id?.value && !row.querySelector("input[name$='-clear']")?.checked);
     });
   }
@@ -439,6 +441,7 @@
       if (item.field) {
         item.field.classList.add("is-empty");
         item.field.setAttribute("aria-invalid", "true");
+        if (item.field.type === "file") item.field.closest("td")?.classList.add("pd-file-invalid");
         const select2 = item.field.nextElementSibling;
         if (select2?.classList.contains("select2-container")) select2.classList.add("is-empty");
       }
@@ -448,6 +451,7 @@
       if (file && !issues.some((item) => item.field === file)) {
         file.classList.remove("is-empty");
         file.removeAttribute("aria-invalid");
+        file.closest("td")?.classList.remove("pd-file-invalid");
       }
     });
   }

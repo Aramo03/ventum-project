@@ -541,9 +541,12 @@
 }
 
 /* Invalid file inputs and moved widgets are marked only after validation. */
+#pd-images .pd-file-invalid,
 #pd-images input.is-empty,
 .pd-editor [aria-invalid="true"]:not([type="checkbox"]):not(.select2-hidden-accessible) {
   border-color: #b42318 !important;
   box-shadow: 0 0 0 2px rgb(180 35 24 / 20%) !important;
 }
 .pd-pay__btn .pd-live { text-align: center; width: 100%; }
+
+#pd-images .pd-file-invalid { outline: 1px solid #b42318; border-radius: 8px; }
