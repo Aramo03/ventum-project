@@ -1,100 +1,69 @@
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
+from django.urls import reverse
 from rest_framework.test import APIClient
-
-from apps.accounts.models import Address
 
 User = get_user_model()
 
 
-class AddressApiTests(TestCase):
-    def setUp(self):
-        self.client = APIClient()
-        self.user = User.objects.create_user(email="addr@example.com", password="secret-pass-1")
-        self.other = User.objects.create_user(email="other-addr@example.com", password="secret-pass-1")
+class AddressRouteTests(TestCase):
+    """The current checkout has no server-side saved-address book."""
 
-    def test_addresses_require_a_token(self):
-        self.assertEqual(self.client.get("/api/addresses/").status_code, 401)
-        self.assertEqual(self.client.post("/api/addresses/", {}, format="json").status_code, 401)
-
-    def test_create_list_default_and_hide_from_other_user(self):
-        self.client.force_authenticate(user=self.user)
-        first = self.client.post(
-            "/api/addresses/",
-            {"label": "Home", "city": "Yerevan", "street": "Abovyan 1", "note": ""},
-            format="json",
-        )
-        second = self.client.post(
-            "/api/addresses/",
-            {"label": "Work", "city": "Gyumri", "street": "Rizhkov 2", "is_default": True},
-            format="json",
-        )
-        self.assertEqual(first.status_code, 201)
-        self.assertTrue(first.data["is_default"])
-        self.assertEqual(second.status_code, 201)
-        self.assertTrue(second.data["is_default"])
-        self.assertFalse(Address.objects.get(pk=first.data["id"]).is_default)
-        listing = self.client.get("/api/addresses/")
-        self.assertEqual(len(listing.data), 2)
-        self.client.force_authenticate(user=self.other)
-        missing = self.client.get(f"/api/addresses/{second.data['id']}/")
-        self.assertEqual(missing.status_code, 404)
-        self.assertEqual(self.client.delete(f"/api/addresses/{second.data['id']}/").status_code, 404)
-
-    def test_delete_promotes_another_default(self):
-        self.client.force_authenticate(user=self.user)
-        first = self.client.post(
-            "/api/addresses/",
-            {"label": "Home", "city": "Yerevan", "street": "Abovyan 1"},
-            format="json",
-        )
-        second = self.client.post(
-            "/api/addresses/",
-            {"label": "Work", "city": "Gyumri", "street": "Rizhkov 2"},
-            format="json",
-        )
-        self.client.delete(f"/api/addresses/{first.data['id']}/")
-        self.assertTrue(Address.objects.get(pk=second.data["id"]).is_default)
+    def test_retired_address_routes_are_not_exposed(self):
+        client = APIClient()
+        user = User.objects.create_user(email="addr@example.com", password="secret-pass-1")
+        for actor in (None, user):
+            client.force_authenticate(user=actor)
+            self.assertEqual(client.get("/api/addresses/").status_code, 404)
+            self.assertEqual(client.post("/api/addresses/", {}, format="json").status_code, 404)
+            self.assertEqual(client.delete("/api/addresses/1/").status_code, 404)
 
 
 class ChangePasswordTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
         self.user = User.objects.create_user(email="pass@example.com", password="Old-pass-1")
         self.client.force_authenticate(user=self.user)
+        self.url = reverse("password_change")
+
+    def payload(self, current="Old-pass-1", password="New-pass-2", confirm="New-pass-2"):
+        return {"current_password": current, "password": password, "password_confirm": confirm}
+
+    def test_password_change_requires_authentication(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.post(self.url, self.payload(), format="json")
+        self.assertEqual(response.status_code, 401)
 
     def test_wrong_current_password(self):
-        response = self.client.post(
-            "/api/auth/change-password/",
-            {"current_password": "nope", "new_password": "New-pass-2", "new_password_confirm": "New-pass-2"},
-            format="json",
-        )
+        response = self.client.post(self.url, self.payload(current="nope"), format="json")
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.data["code"], "wrong_password")
+        self.assertEqual(response.data["code"], "current_password_invalid")
+        self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Old-pass-1"))
 
     def test_short_password_uses_validator(self):
-        response = self.client.post(
-            "/api/auth/change-password/",
-            {"current_password": "Old-pass-1", "new_password": "short", "new_password_confirm": "short"},
-            format="json",
-        )
+        response = self.client.post(self.url, self.payload(password="short", confirm="short"), format="json")
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.data["code"], "invalid_password")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Old-pass-1"))
+
+    def test_password_mismatch_does_not_change_password(self):
+        response = self.client.post(self.url, self.payload(confirm="different-password"), format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["code"], "password_mismatch")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Old-pass-1"))
 
     def test_success_keeps_the_same_user(self):
-        response = self.client.post(
-            "/api/auth/change-password/",
-            {
-                "current_password": "Old-pass-1",
-                "new_password": "New-pass-2",
-                "new_password_confirm": "New-pass-2",
-            },
-            format="json",
-        )
+        response = self.client.post(self.url, self.payload(), format="json")
         self.assertEqual(response.status_code, 200)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("New-pass-2"))
-        me = self.client.get("/api/auth/me/")
+        self.assertFalse(self.user.check_password("Old-pass-1"))
+        me = self.client.get(reverse("current_user"))
         self.assertEqual(me.status_code, 200)
         self.assertEqual(me.data["email"], "pass@example.com")
+        self.assertNotIn("password", me.data)

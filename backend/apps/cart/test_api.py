@@ -72,7 +72,7 @@ class CartApiTests(TestCase):
         self.assertEqual(second.data["count"], 1)
         self.assertEqual(second.data["items"][0]["qty"], 1)
 
-    def test_quantity_cannot_rise_above_one(self):
+    def test_patch_quantity_updates_totals(self):
         self.client.force_authenticate(user=self.user)
         self.client.post(
             "/api/cart/items/",
@@ -84,6 +84,36 @@ class CartApiTests(TestCase):
             {"qty": 2},
             format="json",
         )
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["items"][0]["qty"], 2)
+        self.assertEqual(response.data["count"], 2)
+        self.assertEqual(response.data["total"], "24000.00")
+        self.assertEqual(response.data["items"][0]["line_total"], "24000.00")
         cart = self.client.get("/api/cart/")
-        self.assertEqual(cart.data["items"][0]["qty"], 1)
+        self.assertEqual(cart.data["items"][0]["qty"], 2)
+
+    def test_quantity_limits_and_zero_removal(self):
+        self.client.force_authenticate(user=self.user)
+        item_url = f"/api/cart/items/{self.published.sku}/"
+        self.assertEqual(self.client.post("/api/cart/items/", {"sku": self.published.sku, "qty": 2}, format="json").status_code, 400)
+        self.client.post("/api/cart/items/", {"sku": self.published.sku, "qty": 1}, format="json")
+        max_qty = self.client.patch(item_url, {"qty": 999}, format="json")
+        self.assertEqual(max_qty.status_code, 200)
+        self.assertEqual(max_qty.data["items"][0]["qty"], 999)
+        for invalid in (-1, 1000):
+            with self.subTest(qty=invalid):
+                self.assertEqual(self.client.patch(item_url, {"qty": invalid}, format="json").status_code, 400)
+                self.assertEqual(self.client.get("/api/cart/").data["items"][0]["qty"], 999)
+        removed = self.client.patch(item_url, {"qty": 0}, format="json")
+        self.assertEqual(removed.status_code, 200)
+        self.assertEqual(removed.data, {"count": 0, "total": "0.00", "items": []})
+
+    def test_cart_quantity_cannot_be_changed_by_another_user(self):
+        self.client.force_authenticate(user=self.user)
+        self.client.post("/api/cart/items/", {"sku": self.published.sku, "qty": 1}, format="json")
+        other = User.objects.create_user(email="other-cart@example.com", password="secret-pass")
+        self.client.force_authenticate(user=other)
+        self.assertEqual(self.client.patch(f"/api/cart/items/{self.published.sku}/", {"qty": 2}, format="json").status_code, 404)
+        self.assertEqual(self.client.get("/api/cart/").data["count"], 0)
+        self.client.force_authenticate(user=self.user)
+        self.assertEqual(self.client.get("/api/cart/").data["items"][0]["qty"], 1)
