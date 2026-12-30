@@ -17,7 +17,7 @@ from .models import (
     ProductTranslation,
     Store,
 )
-from .page_copy import COPY_NAMES, DEFAULT_COPY, ProductTranslationForm
+from .page_copy import COPY_NAMES, ProductTranslationForm
 
 
 def preferred_translation(rows, attr="name"):
@@ -37,13 +37,45 @@ class CategoryTranslationInline(TabularInline):
     fields = ("language", "name")
 
 
+class ProductTranslationFormSet(BaseInlineFormSet):
+    """Make all language tabs available, but require only the Armenian name."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        present = set(self.get_queryset().values_list("language", flat=True))
+        self.initial_extra = [{"language": code} for code in ("am", "en", "ru") if code not in present]
+        self.extra = len(self.initial_extra)
+
+    def _construct_form(self, i, **kwargs):
+        if i >= self.initial_form_count():
+            index = i - self.initial_form_count()
+            if index < len(self.initial_extra) and self.initial_extra[index]["language"] == "am":
+                kwargs["empty_permitted"] = False
+        return super()._construct_form(i, **kwargs)
+
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        if not any(
+            form.cleaned_data.get("language") == "am" and form.cleaned_data.get("name", "").strip()
+            for form in self.forms
+        ):
+            raise ValidationError("Լրացրեք ապրանքի հայերեն անունը։")
+
+
 class ProductTranslationInline(TabularInline):
     model = ProductTranslation
     form = ProductTranslationForm
+    formset = ProductTranslationFormSet
+    can_delete = False
     extra = 0
-    min_num = 3
+    min_num = 0
     max_num = 3
     fields = ("language", "name", "description", *COPY_NAMES)
+
+    def get_formset(self, request, obj=None, **kwargs):
+        kwargs["validate_max"] = True
+        return super().get_formset(request, obj, **kwargs)
 
 
 class ProductPanelInline(TabularInline):
@@ -68,6 +100,12 @@ class ProductPanelInline(TabularInline):
 class ProductImageInline(TabularInline):
     model = ProductImage
     extra = 0
+    min_num = 1
+
+    def get_formset(self, request, obj=None, **kwargs):
+        kwargs["validate_min"] = True
+        return super().get_formset(request, obj, **kwargs)
+
     fields = ("image", "alt", "order")
     ordering = ("order", "id")
 
@@ -212,16 +250,6 @@ class ProductAdmin(ModelAdmin):
             },
         ),
     )
-
-    def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
-        context["pd_pay_copy"] = {
-            code: {
-                "card_label": DEFAULT_COPY[code]["card_label"],
-                "cash_label": DEFAULT_COPY[code]["cash_label"],
-            }
-            for code in ("am", "en", "ru")
-        }
-        return super().render_change_form(request, context, add, change, form_url, obj)
 
     def get_queryset(self, request):
         return (
